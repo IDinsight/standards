@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/IDinsight/standards/compare/v0.15.0...v0.15.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* address five code scanning alerts in the installer and runtime ([#102](https://github.com/IDinsight/standards/issues/102)) ([c104f1d](https://github.com/IDinsight/standards/commit/c104f1d535e2008a71466158420730289ee07732))
+
 ## [0.15.0](https://github.com/IDinsight/standards/compare/v0.14.1...v0.15.0) (2026-10-28)
 
 
