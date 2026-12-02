@@ -1,9 +1,9 @@
 // Cycle-owned workflow artifacts: provenance blocks, fixed paths, header
 // fields, and the identifiers (AC, DEV, F, D, DOC) used inside them.
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { CYCLE_ID, fieldPairs, git } from './core.mjs';
+import { CYCLE_ID, fieldPairs, git, readWorkflowFile } from './core.mjs';
 import { requiredCompletionPhases } from './completion.mjs';
 
 export const ARTIFACT_TYPES = new Set([
@@ -71,12 +71,14 @@ export function provenanceBlock(artifact, cycle, reviewKind) {
     ...(artifact === 'REVIEW' ? [`ReviewKind: ${reviewKind}`] : []), '-->'].join('\n');
 }
 
+const PROVENANCE_START = /^<!--\s*STANDARDS(\s|$)/;
+
 // Read the provenance block at the start of a file. Returns null when the file
 // has none, `{ error }` when it starts like one but is malformed, and
 // `{ artifact, cycle, reviewKind }` otherwise.
 export function parseProvenance(text) {
   const start = text.replace(/^\uFEFF/, '');
-  if (!/^<!--\s*STANDARDS(\s|$)/.test(start)) return null;
+  if (!PROVENANCE_START.test(start)) return null;
   const end = start.indexOf('-->');
   if (end === -1) return { error: 'the provenance block is never closed with `-->`' };
   const lines = start.slice(0, end).split(/\r?\n/).slice(1).map((line) => line.trim()).filter(Boolean);
@@ -134,8 +136,10 @@ async function walkMarkdown(root, relative = '') {
   }
   for (const entry of entries) {
     const child = relative ? `${relative}/${entry.name}` : entry.name;
-    if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name)) found.push(...await walkMarkdown(root, child));
-    else if (entry.isFile() && entry.name.endsWith('.md')) found.push(child);
+    if (relative === '.standards' && child !== RECORDS_ROOT) continue;
+    if (entry.isDirectory() && (child === '.standards' || !SKIPPED_FOLDERS.has(entry.name))) {
+      for (const file of await walkMarkdown(root, child)) found.push(file);
+    } else if (entry.isFile() && entry.name.endsWith('.md')) found.push(child);
   }
   return found;
 }
@@ -148,27 +152,43 @@ async function walkMarkdown(root, relative = '') {
 export async function markdownFiles(root) {
   const listed = await git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.md']);
   const files = listed === null
-    ? [...await walkMarkdown(root), ...await walkMarkdown(root, RECORDS_ROOT)]
+    ? await walkMarkdown(root)
     : listed.split('\0').filter(Boolean);
   const scanned = (file) => file.startsWith(`${RECORDS_ROOT}/`) || !SKIPPED_FOLDERS.has(file.split('/')[0]);
   return [...new Set(files)].filter(scanned).sort();
 }
 
+// The marker can straddle the prefix after optional whitespace.
+function couldStartProvenance(prefix) {
+  return PROVENANCE_START.test(prefix)
+    || (prefix.startsWith('<!--') && 'STANDARDS'.startsWith(prefix.slice(4).trimStart()));
+}
+
 // Every file whose first line opens a STANDARDS provenance block. A file that
 // cannot be read (no permission, a symlink loop, too large) is skipped and
 // passed to `onUnreadable`, so one bad file never stops the scan.
-export async function scanArtifacts(root, { onUnreadable = () => {} } = {}) {
+export async function scanArtifacts(root, { onUnreadable = () => {}, activeCycle } = {}) {
   const artifacts = [];
   for (const file of await markdownFiles(root)) {
     let text;
     try {
-      text = await readFile(path.join(root, file), 'utf8');
+      text = await readWorkflowFile(root, file, { acceptPrefix: couldStartProvenance });
+      if (text === null) continue;
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'EISDIR') onUnreadable(file, error);
+      if (error.code !== 'EISDIR') onUnreadable(file, error);
       continue;
     }
     const provenance = parseProvenance(text);
-    if (provenance) artifacts.push({ path: file, text, provenance });
+    if (!provenance) continue;
+    if (activeCycle === undefined || provenance.cycle === activeCycle) {
+      artifacts.push({ path: file, text, provenance });
+    } else {
+      // Historical records supply provenance and cross-record heading targets.
+      // Copy the extracted strings so slices cannot retain the whole Markdown body.
+      const entryIds = activeCycle && !provenance.error
+        ? new Set(headingIds(text, `(?:${QUALIFIED_PREFIXES.join('|')})`)) : undefined;
+      artifacts.push(structuredClone({ path: file, provenance, entryIds }));
+    }
   }
   return artifacts;
 }

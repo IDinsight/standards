@@ -9,7 +9,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readText } from './lib/core.mjs';
+import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
 import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, bareIds, developmentSteps, fixedPath, fixedRecords, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles } from './lib/records.mjs';
 import { modeFromFile, parseState, validateState } from './lib/state.mjs';
 import { checkVerificationWorkflow } from './lib/verification.mjs';
@@ -560,7 +560,7 @@ function checkReferences(artifact, { byPath, planIds, report }) {
     const target = referencedRecord(byPath, artifact.path, reference.file);
     const prefix = reference.id.replace(/-\d+$/, '');
     if (!target) report(artifact.path, `refers to ${reference.file}#${reference.id}, but ${reference.file} is not a STANDARDS record.`);
-    else if (!headingIds(target.text, prefix).includes(reference.id)) {
+    else if (!(target.entryIds?.has(reference.id) ?? headingIds(target.text, prefix).includes(reference.id))) {
       report(artifact.path, `refers to ${reference.file}#${reference.id}, but that file has no ${reference.id}.`);
     }
   }
@@ -570,7 +570,7 @@ function checkReferences(artifact, { byPath, planIds, report }) {
 // instead of an exception: null when it does not exist.
 async function readRecord(root, relative) {
   try {
-    return { text: await readText(root, relative) };
+    return { text: await readWorkflowFile(root, relative) };
   } catch (error) {
     return { error: error.code === 'EISDIR' ? 'is a folder, not a file' : `could not be read (${error.code ?? error.message})` };
   }
@@ -889,8 +889,10 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
     // Reported above as missing runtime files.
   }
   for (const name of new Set([...RUNTIME_FILES, ...standardsFiles])) {
-    const text = name in files ? files[name] : (await readRecord(root, `.standards/${name}`)).text;
-    if (text && /^<<<<<<< /m.test(text)) conflicted.add(`.standards/${name}`);
+    const file = `.standards/${name}`;
+    const { text, error } = name in files ? { text: files[name] } : await readRecord(root, file);
+    if (error) notes.push(`${file} ${error}, so it could not be checked for merge conflicts.`);
+    if (text && /^<<<<<<< /m.test(text)) conflicted.add(file);
   }
   if (conflicted.size) {
     for (const file of [...conflicted].sort()) {
@@ -931,7 +933,10 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
     checkState(state, { committed, mode, report });
   }
 
+  const activeCycle = state && state.active.id !== 'UNSET' && !TERMINAL_STATES.has(state.WorkflowState)
+    ? state.active.id : null;
   const artifacts = await scanArtifacts(root, {
+    activeCycle,
     onUnreadable: (file, error) => notes.push(`Could not read ${file} (${error.code ?? error.message}), so it was not checked.`),
   });
   for (const artifact of artifacts) {
@@ -946,9 +951,9 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
 async function main(args) {
   const json = args.length === 1 && args[0] === '--json';
   if (args.length && !json) throw new UsageError('Usage: node .standards/bin/check.mjs [--json]');
-  const root = await projectRootFor(import.meta.url);
   let result;
   try {
+    const root = await projectRootFor(import.meta.url);
     result = await runCheck(root);
   } catch (error) {
     // Report an unexpected failure as a problem, so --json output stays JSON.
