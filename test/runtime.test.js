@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { chmod, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile, mkdir } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, truncate, utimes, writeFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -12,8 +12,9 @@ import { stopMessage } from '../runtime/hook.mjs';
 import { runCheck } from '../runtime/check.mjs';
 import { resetProject } from '../lib/reset.js';
 import { uninstallProject } from '../lib/uninstaller.js';
+import { writeNew } from '../runtime/lib/core.mjs';
 import { parseState } from '../runtime/lib/state.mjs';
-import { fixedPath, provenanceBlock, recordSection } from '../runtime/lib/records.mjs';
+import { fixedPath, provenanceBlock, recordSection, scanArtifacts } from '../runtime/lib/records.mjs';
 
 const read = (root, relative) => readFile(path.join(root, relative), 'utf8');
 async function write(root, relative, value) {
@@ -1136,6 +1137,49 @@ test('artifact init writes provenance and the template header, and is safe to re
   assert.equal((await tool(root, 'artifact', 'init', 'DEVELOPMENT', '--dir', 'plans')).code, 1);
 }));
 
+test('artifact init rejects path-shaped cycle IDs before creating record folders', () => project(async (root) => {
+  await startCycle(root);
+  for (const id of ['team/cycle', 'team\\cycle', '..']) {
+    await editStateFields(root, { Id: id });
+    const result = await tool(root, 'artifact', 'init', 'SCOPE');
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /Invalid Active Work\.Id/);
+  }
+  await assert.rejects(stat(path.join(root, '.standards/docs/scope')), { code: 'ENOENT' });
+}));
+
+test('writeNew rejects non-relative destinations before creating parents', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'standards-write-test-'));
+  try {
+    for (const name of ['unused/../note.md', path.join(root, 'note.md'), 'C:/note.md', 'dir\\note.md']) {
+      await assert.rejects(writeNew(root, name, 'note'), /expected a project-relative path/);
+    }
+    assert.deepEqual(await readdir(root), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('artifact init rejects a linked record or linked record folder even when provenance matches', () => project(async (root) => {
+  const id = await startCycle(root);
+  const records = path.join(root, 'project-records');
+  const scope = path.join(root, '.standards/docs/scope');
+  const filename = `${id}.md`;
+  await write(root, `project-records/${filename}`, provenanceBlock('SCOPE', id));
+  await mkdir(path.dirname(scope), { recursive: true });
+  await symlink(records, scope, 'dir');
+  const linkedFolder = await tool(root, 'artifact', 'init', 'SCOPE');
+  assert.equal(linkedFolder.code, 1);
+  assert.match(linkedFolder.stderr, /not a normal folder/);
+
+  await rm(scope);
+  await mkdir(scope);
+  await symlink(path.join(records, filename), path.join(scope, filename), 'file');
+  const linkedFile = await tool(root, 'artifact', 'init', 'SCOPE');
+  assert.equal(linkedFile.code, 1);
+  assert.match(linkedFile.stderr, /expected a regular file/);
+}));
+
 test('artifact init never overwrites another file and needs an active cycle', () => project(async (root) => {
   assert.match((await tool(root, 'artifact', 'init', 'SCOPE')).stderr, /no active cycle/);
   const id = await startCycle(root, { state: 'TESTING' });
@@ -1445,7 +1489,9 @@ function withStdin(command, args, { cwd, input, env = {} }) {
 }
 
 const hook = (root, event, input) =>
-  withStdin(process.execPath, [path.join(root, '.standards/bin/hook.mjs'), event], { cwd: root, input: { cwd: root, ...input } });
+  withStdin(process.execPath, [path.join(root, '.standards/bin/hook.mjs'), event], {
+    cwd: root, env: { HOME: root, USERPROFILE: root }, input: { cwd: root, ...input },
+  });
 
 test('the hook script handles only the stop event', () => project(async (root) => {
   const result = await hook(root, 'pre-tool-use', { tool_name: 'Edit', tool_input: { file_path: 'app.py' } });
@@ -1576,9 +1622,64 @@ test('during a rerun, the design is held once Architect hands off, not while it 
 test('without stop_hook_active, stop falls back to sending the agent back once per turn', () => project(async (root) => {
   await write(root, 'docs/notes/broken.md', '<!-- STANDARDS\nArtifact: NOPE\nCycle: x-1\n-->\n');
   const session = randomUUID();
-  assert.equal((await hook(root, 'stop', { session_id: session, turn_id: 't1' })).code, 2);
-  assert.equal((await hook(root, 'stop', { session_id: session, turn_id: 't1' })).code, 0);
-  assert.equal((await hook(root, 'stop', { session_id: session, turn_id: 't2' })).code, 2);
+  const dir = path.join(root, '.standards-hook-markers');
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const midnight = (Math.floor(now / dayMs) + 1) * dayMs;
+  // Set each child process's clock independently so the test can span midnight
+  // and exercise expiration without depending on the time it runs.
+  const stop = (turn, time = now) => withStdin(process.execPath, [
+    '--import', `data:text/javascript,Date.now=()=>${time}`, path.join(root, '.standards/bin/hook.mjs'), 'stop',
+  ], { cwd: root, env: { HOME: root, USERPROFILE: root }, input: { session_id: session, turn_id: turn } });
+  const once = async (...stops) => {
+    const results = await Promise.all(stops);
+    assert.deepEqual(results.map(({ code }) => code).sort(), [0, 2]);
+  };
+  await once(stop('t1'), stop('t1'));
+  const markers = await readdir(dir);
+  assert.equal(markers.length, 2);
+  for (const name of markers) {
+    assert.match(name, /^turn-[a-f0-9]{32}-[0-9]+\.marker$/);
+    if (process.geteuid) assert.equal((await stat(path.join(dir, name))).mode & 0o077, 0);
+  }
+  if (process.geteuid) assert.equal((await stat(dir)).mode & 0o077, 0);
+
+  assert.equal((await stop('t1')).code, 0);
+  await once(stop('t2', midnight - 1), stop('t2', midnight + 1));
+  assert.equal((await stop('t1', midnight + 1)).code, 0);
+
+  const unrelated = path.join(dir, 'notes');
+  await writeFile(unrelated, '');
+  const old = new Date(now - 25 * 60 * 60 * 1000);
+  await utimes(unrelated, old, old);
+  for (const name of markers) await utimes(path.join(dir, name), old, old);
+  await once(stop('t1', midnight + 1), stop('t1', midnight + 1));
+  assert.equal((await stop('t1', midnight + 1)).code, 0);
+  // Yesterday's file remains available to concurrent callers. The older slot
+  // is eligible for cleanup, and the unrelated file is preserved.
+  const remaining = await readdir(dir);
+  assert.equal(markers.filter((name) => remaining.includes(name)).length, 1);
+  assert.equal(await readFile(unrelated, 'utf8'), '');
+}));
+
+test('stop allows completion when its fallback marker directory is unsafe', () => project(async (root) => {
+  await write(root, 'docs/notes/broken.md', '<!-- STANDARDS\nArtifact: NOPE\nCycle: x-1\n-->\n');
+  const dir = path.join(root, '.standards-hook-markers');
+  const target = path.join(root, 'other');
+  await mkdir(target);
+  await symlink(target, dir, process.platform === 'win32' ? 'junction' : 'dir');
+  const input = { session_id: randomUUID() };
+  assert.equal((await hook(root, 'stop', input)).code, 0);
+  assert.deepEqual(await readdir(target), []);
+  assert.equal((await hook(root, 'stop', { ...input, stop_hook_active: false })).code, 2);
+
+  if (process.geteuid) {
+    await rm(dir);
+    await mkdir(dir);
+    await chmod(dir, 0o777);
+    assert.equal((await hook(root, 'stop', input)).code, 0);
+    assert.deepEqual(await readdir(dir), []);
+  }
 }));
 
 test('stop always checks outside git', () => project(async (root) => {
@@ -2483,6 +2584,93 @@ test('conflict markers anywhere in .standards/ stop the check', () => project(as
   await write(root, '.standards/CONTEXT.md', '# Context\n<<<<<<< ours\nA\n=======\nB\n>>>>>>> theirs\n');
   hasProblem(await check(root), /\.standards\/CONTEXT\.md: has an unresolved merge conflict/);
 }));
+
+test('check skips a tracked Markdown symlink during discovery and when named by the workflow', () => project(async (root) => {
+  await startCycle(root);
+  await write(root, 'notes.txt', '<!-- STANDARDS\nArtifact: UNKNOWN\nCycle: x-1\n-->\n');
+  await symlink('notes.txt', path.join(root, 'linked.md'));
+  const added = await git(root, 'add', '--', 'linked.md');
+  assert.equal(added.code, 0, added.stderr);
+  await editStateFields(root, { Scope: 'linked.md' });
+  const result = await check(root);
+  assert.ok(result.notes.some((note) => note.includes('Could not read linked.md (expected a regular file)')));
+  hasProblem(result, /Active Work\.Scope points to linked\.md, which could not be read \(expected a regular file\)/);
+  assert.ok(!messages(result).some((line) => line.includes('unknown Artifact `UNKNOWN`')));
+}, { withGit: true }));
+
+test('check bounds Markdown reads while recognizing records at the size and prefix boundaries', () => project(async (root) => {
+  const limit = 4 * 1024 * 1024;
+  const id = await startCycle(root);
+  const report = fixedPath('VERIFICATION', id);
+  const marker = '<!-- STANDARDS\nArtifact: UNKNOWN\nCycle: x-1\n-->\n';
+  await write(root, report, marker);
+  await truncate(path.join(root, report), limit + 1);
+  await write(root, 'ordinary.md', '# Project notes\n');
+  await truncate(path.join(root, 'ordinary.md'), limit + 1);
+  // Split the marker at the first 4 KiB, including the UTF-8 byte-order mark.
+  await write(root, 'boundary.md', '\uFEFF' + marker.replace('<!-- ', '<!--' + ' '.repeat(4085)));
+  await truncate(path.join(root, 'boundary.md'), limit);
+  const result = await check(root);
+  assert.ok(result.notes.some((note) => note.includes(report) && note.includes('4 MiB')));
+  assert.ok(messages(result).some((line) => line.startsWith(report + ':') && line.includes('4 MiB')));
+  assert.ok(!result.notes.some((note) => note.includes('ordinary.md')));
+  hasProblem(result, /boundary\.md: has a malformed provenance block \(unknown Artifact `UNKNOWN`\)/);
+}));
+
+test('check resolves archived heading references without retaining the archived record body', () => project(async (root) => {
+  const { id, report } = await standardCycle(root);
+  await write(root, 'archive/review.md', provenanceBlock('REVIEW', 'previous-cycle', 'IMPLEMENTATION')
+    + '\n### F-021 — Reviewed\n');
+  await write(root, report, await read(root, report) + '\nSee archive/review.md#F-021 and archive/review.md#F-022.\n');
+  const records = await scanArtifacts(root, { activeCycle: id });
+  assert.equal(records.find((record) => record.path === 'archive/review.md').text, undefined);
+  assert.equal(records.find((record) => record.path === report).text, await read(root, report));
+  const result = await check(root);
+  hasProblem(result, /archive\/review\.md#F-022, but that file has no F-022/);
+  assert.ok(!messages(result).some((message) => message.includes('has no F-021')));
+}));
+
+test('check reports an auxiliary file it could not inspect for merge conflicts', () => project(async (root) => {
+  await write(root, '.standards/NOTES.md', '# Notes\n');
+  await truncate(path.join(root, '.standards/NOTES.md'), 4 * 1024 * 1024 + 1);
+  const result = await check(root);
+  assert.equal(result.code, 0);
+  assert.ok(result.notes.some((note) => /NOTES\.md .*4 MiB.*could not be checked for merge conflicts/.test(note)));
+}));
+
+test('scanner commands enforce the workflow file limit during startup', () => project(async (root) => {
+  const tooLarge = 4 * 1024 * 1024 + 1;
+  await truncate(path.join(root, '.standards/STATE.md'), tooLarge);
+  const cycle = await tool(root, 'cycle', 'new', '--request', 'Write documentation');
+  assert.equal(cycle.code, 1);
+  assert.match(cycle.stderr, /4 MiB workflow file limit/);
+
+  await truncate(path.join(root, '.standards/PROTOCOL.md'), tooLarge);
+  const checkResult = await check(root);
+  assert.equal(checkResult.code, 1);
+  hasProblem(checkResult, /4 MiB workflow file limit/);
+  const stop = await hook(root, 'stop', { stop_hook_active: true });
+  assert.equal(stop.code, 1);
+  assert.match(stop.stderr, /4 MiB workflow file limit/);
+}));
+
+test('discovery skips a linked records folder with and without a Git index entry', async () => {
+  for (const withGit of [false, true]) {
+    await project(async (root) => {
+      const record = '.standards/docs/note.md';
+      await write(root, record, '<!-- STANDARDS\nArtifact: UNKNOWN\nCycle: x-1\n-->\n');
+      if (withGit) {
+        const added = await git(root, 'add', '--force', '--', record);
+        assert.equal(added.code, 0, added.stderr);
+      }
+      await rename(path.join(root, '.standards/docs'), path.join(root, '.standards/archive'));
+      await symlink('archive', path.join(root, '.standards/docs'), 'dir');
+      const result = await check(root);
+      assert.deepEqual(messages(result), []);
+      if (withGit) assert.ok(result.notes.some((note) => note.includes(record) && note.includes('not a normal folder')));
+    }, { withGit });
+  }
+});
 
 test('records under .standards/docs/ are scanned, but other runtime files are not', async () => {
   for (const withGit of [false, true]) {

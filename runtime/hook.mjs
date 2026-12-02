@@ -12,7 +12,7 @@
 // them. During recovery it holds the record of the state whose role made the
 // last handoff instead, except while in SCOPING.
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -20,7 +20,8 @@ import { runCheck } from './check.mjs';
 import { git, isMain, projectRootFor } from './lib/core.mjs';
 
 const BLOCK = 2;
-const MARKER_DIR = path.join(os.tmpdir(), 'standards-hooks');
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MARKER_NAME = /^turn-[a-f0-9]{32}-([0-9]+)\.marker$/;
 const SHOWN_PROBLEMS = 15;
 
 async function readInput() {
@@ -43,29 +44,72 @@ async function workflowFilesChanged(root) {
   return status === null || status.length > 0;
 }
 
+// A user-owned home directory protects the marker directory from replacement
+// by another user. Windows uses the access controls of the user's profile.
+async function privateMarkerDirectory() {
+  const home = os.homedir();
+  if (!path.isAbsolute(home)) return null;
+  const uid = process.geteuid?.();
+  const parent = await lstat(home, { bigint: true });
+  if (!parent.isDirectory() || (uid !== undefined && (parent.uid !== BigInt(uid) || (parent.mode & 0o022n)))) return null;
+
+  // This standalone hook has finished all project-relative work. Pin its cwd
+  // to the verified home so renaming an ancestor cannot redirect later calls.
+  process.chdir(home);
+  const pinned = await lstat('.', { bigint: true });
+  if (pinned.dev !== parent.dev || pinned.ino !== parent.ino) return null;
+  const dir = '.standards-hook-markers';
+  try {
+    await mkdir(dir, { mode: 0o700 });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+  }
+  const entry = await lstat(dir);
+  if (!entry.isDirectory() || (uid !== undefined && (entry.uid !== uid || (entry.mode & 0o077)))) return null;
+  return dir;
+}
+
 // Fallback for clients without `stop_hook_active`: record that this turn was
-// already sent back, so the next stop goes through. Returns 'new' the first
-// time, 'seen' after that, and 'unavailable' when the marker cannot be written
-// (the caller then does not block, to avoid a loop).
+// already sent back, so the next stop goes through. If storage is unavailable
+// the caller lets the turn finish.
 async function markTurn(root, input) {
   const turn = input.turn_id ?? input.prompt_id ?? 'session';
   const key = createHash('sha256').update(`${root}\0${input.session_id ?? ''}\0${turn}`).digest('hex').slice(0, 32);
   try {
-    await mkdir(MARKER_DIR, { recursive: true });
-    await removeOldMarkers();
-    await writeFile(path.join(MARKER_DIR, key), '', { flag: 'wx' });
-    return 'new';
-  } catch (error) {
-    return error.code === 'EEXIST' ? 'seen' : 'unavailable';
+    const dir = await privateMarkerDirectory();
+    if (!dir) return false;
+    const now = Date.now();
+    const day = Math.floor(now / DAY_MS);
+    await removeOldMarkers(dir, day, now - DAY_MS);
+
+    // Adjacent days share one exclusive claim, including when two stops span
+    // midnight. Yesterday's marker suppresses a repeat for 24 hours from its
+    // creation. Cleanup never removes either slot while this day is active.
+    for (const slot of [day - 1, day]) {
+      const file = path.join(dir, `turn-${key}-${slot}.marker`);
+      try {
+        await writeFile(file, '', { flag: 'wx', mode: 0o600 });
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        if (slot === day) return false;
+        const entry = await lstat(file);
+        if (!entry.isFile() || entry.size !== 0 || entry.mtimeMs >= now - DAY_MS) return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
-async function removeOldMarkers() {
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  for (const name of await readdir(MARKER_DIR)) {
-    const file = path.join(MARKER_DIR, name);
+async function removeOldMarkers(dir, day, cutoff) {
+  for (const name of await readdir(dir)) {
+    const match = MARKER_NAME.exec(name);
+    if (!match || Number(match[1]) >= day - 1) continue;
+    const file = path.join(dir, name);
     try {
-      if ((await stat(file)).mtimeMs < cutoff) await rm(file, { force: true });
+      const entry = await lstat(file);
+      if (entry.isFile() && entry.size === 0 && entry.mtimeMs < cutoff) await unlink(file);
     } catch {
       // Another hook may have removed it already.
     }
@@ -95,7 +139,7 @@ async function onStop(root, input) {
   if (!(await workflowFilesChanged(root))) return 0;
   const { problems } = await runCheck(root, { atTurnEnd: true });
   if (problems.length === 0) return 0;
-  if (typeof input.stop_hook_active !== 'boolean' && await markTurn(root, input) !== 'new') return 0;
+  if (typeof input.stop_hook_active !== 'boolean' && !(await markTurn(root, input))) return 0;
   process.stderr.write(`${stopMessage(problems)}\n`);
   return BLOCK;
 }

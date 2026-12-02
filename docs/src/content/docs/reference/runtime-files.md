@@ -52,6 +52,11 @@ a cycle ID not in the form `cycle.mjs` generates, a broken marker, or a
 requirement that no finished report accounts for. It does not judge the quality
 of the work. See the [tool rules](../protocol/#runtime-tools-and-hooks).
 
+Keep each workflow file that `check` reads at or below 4 MiB. The checker
+requires a regular file for each named record. During discovery it skips
+Markdown files with no workflow marker and reports oversized candidate records
+in its notes.
+
 ## Workflow state
 
 `STATE.md` is saved with the project so another chat can resume from the
@@ -303,8 +308,16 @@ paths. A compatible setting that already existed remains yours. If the record is
 missing, the installer does not guess what it once changed.
 
 With the hook on, the Claude Code stop hook is in `.claude/settings.json` and
-the Codex stop hook in `.codex/hooks.json`. The installer recognizes its hook by
-the script it runs, `.standards/bin/hook.mjs`, and never changes other hooks.
+the Codex stop hook in `.codex/hooks.json`. The installer recognizes the exact
+hook commands shipped for each client and event. A project hook that inspects
+`.standards/bin/hook.mjs` or wraps the shipped command is preserved.
+
+For clients that omit `stop_hook_active`, the hook uses
+`~/.standards-hook-markers/` to remember which turns it has already sent back. A
+turn can be sent back again after 24 hours. When the client also omits a turn or
+prompt ID, the guard uses the session instead. The hook cleans up older markers
+during later fallback checks. If it cannot use the directory safely, it lets the
+turn finish.
 
 The installer keeps project mode, workflow state, cycle records, user styles,
 and project references during a reinstall. On upgrade, it updates the protocol,

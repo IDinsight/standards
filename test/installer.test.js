@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'node:fs/promises';
+import { chmod, chown, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -198,6 +198,41 @@ test('adding Claude later records only settings newly created by the installer',
   );
 }));
 
+test('install and uninstall preserve existing settings file permissions', { skip: process.platform === 'win32' }, () => fixture(async (root) => {
+  const settings = path.join(root, '.claude/settings.json');
+  await mkdir(path.dirname(settings));
+  await writeFile(settings, '{"theme":"dark"}');
+  await chmod(settings, 0o600);
+
+  await installProject({ projectRoot: root, clients: ['claude'] });
+  assert.ok(JSON.parse(await readFile(settings, 'utf8')).hooks.Stop);
+  assert.equal((await stat(settings)).mode & 0o777, 0o600);
+
+  // Respect the permissions the user chose after installation as well.
+  await chmod(settings, 0o640);
+  const { uninstallProject } = await import('../lib/uninstaller.js');
+  await uninstallProject({ projectRoot: root });
+  assert.equal(JSON.parse(await readFile(settings, 'utf8')).hooks, undefined);
+  assert.equal((await stat(settings)).mode & 0o777, 0o640);
+}));
+
+test('replacement preserves the group that has read access', { skip: process.platform === 'win32' }, (t) => fixture(async (root) => {
+  const settings = path.join(root, 'settings.json');
+  await writeFile(settings, '{}');
+  const { uid, gid } = await stat(settings);
+  const otherGroup = process.getgroups().find((group) => group !== gid);
+  if (otherGroup === undefined) {
+    t.skip('Requires membership in a second group');
+    return;
+  }
+  await chown(settings, uid, otherGroup);
+  await chmod(settings, 0o640);
+  await applyOperations(root, [{ kind: 'file', relative: 'settings.json', contents: '{"updated":true}' }]);
+  const updated = await stat(settings);
+  assert.equal(updated.gid, otherGroup);
+  assert.equal(updated.mode & 0o777, 0o640);
+}));
+
 test('transaction restores earlier files if a later operation fails', () => fixture(async (root) => {
   await write(root, 'keep.txt', 'original\n');
   await write(root, 'blocker', 'not a directory\n');
@@ -332,7 +367,7 @@ test('hooks can be left out, kept off on reinstall, added later, and removed aga
 }));
 
 test('install and uninstall leave a project\'s own hooks alone', () => fixture(async (root) => {
-  const own = { type: 'command', command: 'npm run lint' };
+  const own = { type: 'command', command: 'node scripts/check-integrity.mjs .standards/bin/hook.mjs' };
   await mkdir(path.join(root, '.claude'));
   await write(root, '.claude/settings.json', JSON.stringify({ hooks: { Stop: [{ hooks: [own] }] } }));
   await mkdir(path.join(root, '.codex'));
@@ -350,6 +385,81 @@ test('install and uninstall leave a project\'s own hooks alone', () => fixture(a
   assert.deepEqual(JSON.parse(await read(root, '.claude/settings.json')).hooks, { Stop: [{ hooks: [own] }] });
   assert.deepEqual(JSON.parse(await read(root, '.codex/hooks.json')), { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [own] }] } });
   assert.equal(await read(root, '.codex/config.toml'), 'model = "x"\n');
+}));
+
+test('reinstall preserves the placement of intact hooks and reports repairs to edited groups', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const files = ['.claude/settings.json', '.codex/hooks.json'];
+  const own = { type: 'command', command: 'node scripts/audit.mjs' };
+  const originals = new Map();
+  for (const relative of files) {
+    const config = JSON.parse(await read(root, relative));
+    config.hooks.Stop[0].hooks.push(own);
+    config.hooks.Stop.push({ hooks: [own] });
+    const original = JSON.stringify(config);
+    await write(root, relative, original);
+    originals.set(relative, original);
+  }
+  const intact = await installProject({ projectRoot: root });
+  assert.equal(intact.changed, 0);
+  assert.deepEqual(intact.restored, []);
+  for (const relative of files) {
+    assert.equal(await read(root, relative), originals.get(relative));
+    const config = JSON.parse(originals.get(relative));
+    config.hooks.Stop[0].matcher = 'project-filter';
+    await write(root, relative, JSON.stringify(config));
+  }
+  const repaired = await installProject({ projectRoot: root });
+  assert.deepEqual(repaired.restored, files.map((relative) => `STANDARDS hooks in ${relative}`));
+  for (const relative of files) {
+    const shipped = JSON.parse(originals.get(relative)).hooks.Stop[0].hooks[0];
+    assert.deepEqual(JSON.parse(await read(root, relative)).hooks.Stop, [
+      { hooks: [own], matcher: 'project-filter' }, { hooks: [own] }, { hooks: [shipped] },
+    ]);
+  }
+}));
+
+test('upgrade removes retired hooks while preserving custom handlers through disable and uninstall', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const version = JSON.parse(await read(root, '.standards/VERSION.json'));
+  await write(root, '.standards/VERSION.json', JSON.stringify({ ...version, version: '0.5.1' }));
+
+  const expected = new Map();
+  for (const [relative, retiredCommand] of [
+    ['.claude/settings.json', 'node "${CLAUDE_PROJECT_DIR}/.standards/bin/hook.mjs" pre-tool-use'],
+    ['.codex/hooks.json', 'd="$PWD"; while [ ! -f "$d/.standards/bin/hook.mjs" ] && [ "$d" != / ]; do d=$(dirname "$d"); done; node "$d/.standards/bin/hook.mjs" pre-tool-use'],
+  ]) {
+    const config = JSON.parse(await read(root, relative));
+    const shipped = config.hooks.Stop[0].hooks[0];
+    const wrapper = { type: 'command', command: shipped.command + ' && npm run audit' };
+    const audit = { type: 'command', command: 'node scripts/audit.mjs .standards/bin/hook.mjs' };
+    const userHooks = {
+      Stop: [{ hooks: [wrapper] }],
+      PreToolUse: [{ matcher: 'Bash', hooks: [audit, shipped] }],
+      PostToolUse: [],
+    };
+    expected.set(relative, { hooks: userHooks, shipped });
+    config.hooks = structuredClone(userHooks);
+    config.hooks.Stop.push({ hooks: [shipped] });
+    config.hooks.PreToolUse[0].hooks.unshift({ type: 'command', command: retiredCommand, timeout: 30 });
+    await write(root, relative, JSON.stringify(config));
+  }
+
+  async function assertUserHooks(withStop) {
+    for (const [relative, { hooks, shipped }] of expected) {
+      const config = JSON.parse(await read(root, relative));
+      assert.deepEqual(config.hooks, withStop ? { ...hooks, Stop: [...hooks.Stop, { hooks: [shipped] }] } : hooks);
+    }
+  }
+  await installProject({ projectRoot: root });
+  await assertUserHooks(true);
+  assert.equal((await installProject({ projectRoot: root })).changed, 0);
+  await installProject({ projectRoot: root, hooks: false });
+  await assertUserHooks(false);
+  await installProject({ projectRoot: root, hooks: true });
+  const { uninstallProject } = await import('../lib/uninstaller.js');
+  await uninstallProject({ projectRoot: root });
+  await assertUserHooks(false);
 }));
 
 test('the cross-major error explains that uninstall and reinstall is the only route', () => {

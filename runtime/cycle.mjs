@@ -8,7 +8,7 @@
 // printed ID in `Active Work.Id`.
 import { randomBytes } from 'node:crypto';
 
-import { GENERATED_CYCLE_ID, TERMINAL_STATES, UsageError, exists, isMain, printProblem, projectRootFor, readText } from './lib/core.mjs';
+import { GENERATED_CYCLE_ID, TERMINAL_STATES, UsageError, exists, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
 import { RECORDS_ROOT, defaultPath, scanArtifacts } from './lib/records.mjs';
 import { validateState } from './lib/state.mjs';
 
@@ -66,12 +66,12 @@ async function isUsed(root, id, artifacts) {
 async function main(args) {
   const { request } = parseArgs(args);
   const root = await projectRootFor(import.meta.url);
-  const stateText = await readText(root, '.standards/STATE.md');
+  const stateText = await readWorkflowFile(root, '.standards/STATE.md');
   if (stateText === null) throw new UsageError('.standards/STATE.md is missing; the runtime is incomplete.');
   if (/^<<<<<<< /m.test(stateText)) throw new UsageError('.standards/STATE.md has unresolved merge conflicts.');
   assertCanAllocate(stateText);
   const slug = slugFor(request);
-  const artifacts = (await scanArtifacts(root)).filter((artifact) => !artifact.provenance.error);
+  const artifacts = (await scanArtifacts(root, { activeCycle: null })).filter((artifact) => !artifact.provenance.error);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const id = `${slug}-${timestamp(new Date())}-${randomBytes(4).toString('hex')}`;
     if (!GENERATED_CYCLE_ID.test(id) || await isUsed(root, id, artifacts)) continue;
