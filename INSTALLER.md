@@ -83,8 +83,10 @@ After ownership checks:
   `.claude/settings.json` and `.codex/hooks.json` for the installed clients,
   creating `.codex/hooks.json` if needed. Match a command handler by its exact
   shipped command for that client and event, including retired commands during
-  cleanup. Preserve project hooks that inspect the script or wrap its command.
-  Record in `.standards/INSTALLATION.json` which files have STANDARDS hooks. A
+  cleanup. Bind the Codex Stop hook to the physical installation directory and
+  record that directory in `.standards/INSTALLATION.json` for exact matching
+  on reinstall or removal. Preserve project hooks that inspect the script or
+  wrap its command. Record which files have STANDARDS hooks in the manifest. A
   reinstall keeps the current hook choice unless the user makes another one,
   restores missing or edited STANDARDS hooks, and removes them when the user
   turns hooks off. Codex runs new or changed hooks only after the user trusts

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { chmod, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, truncate, utimes, writeFile, mkdir } from 'node:fs/promises';
+import { chmod, cp, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, truncate, utimes, writeFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -1700,18 +1700,16 @@ test('the stop message keeps Navigator and help-only turns from repairing', () =
     /If you are not sure, you are Navigator, or you are only answering a help request, report the problems/);
 });
 
-// The hook commands must work as written: Codex runs them from the session's
-// folder (possibly a subfolder) and they walk up to the project, Claude Code
-// sets CLAUDE_PROJECT_DIR.
+// Run each installed command from a session subfolder. Claude supplies its
+// project directory; the installer binds the Codex hook to the checkout.
 test('the installed hook commands reach the hook script', () => project(async (root) => {
-  const codex = JSON.parse(await readFile(new URL('../templates/codex/.codex/hooks.json', import.meta.url), 'utf8'));
-  const claude = JSON.parse(await readFile(new URL('../templates/claude/settings-hooks.json', import.meta.url), 'utf8'));
+  const codex = JSON.parse(await read(root, '.codex/hooks.json'));
+  const claude = JSON.parse(await read(root, '.claude/settings.json'));
   await mkdir(path.join(root, 'src/deep'), { recursive: true });
   for (const [config, options] of [[codex, { cwd: path.join(root, 'src/deep') }],
     [claude, { cwd: path.join(root, 'src/deep'), env: { CLAUDE_PROJECT_DIR: root } }]]) {
     assert.deepEqual(Object.keys(config.hooks), ['Stop']);
     const [stop] = config.hooks.Stop;
-    assert.match(stop.hooks[0].command, /hook\.mjs" stop$/);
     const allowed = await withStdin('sh', ['-c', stop.hooks[0].command], { ...options, input: { session_id: randomUUID() } });
     assert.equal(allowed.code, 0, allowed.stderr);
     // A problem in an uncommitted workflow file sends the agent back, so the command ran check.
@@ -1722,16 +1720,13 @@ test('the installed hook commands reach the hook script', () => project(async (r
     assert.match(sent.stderr, /broken\.md: has a malformed provenance block/);
     await rm(path.join(root, 'docs/broken.md'));
   }
-}, { withGit: true }));
+}, { withGit: true, clients: ['codex', 'claude'] }));
 
-// A project may be a subfolder of a larger repository, where the git root has
-// no `.standards/`. Codex loads that subfolder's `.codex/hooks.json`, so the
-// command must find the nearest project folder rather than the git root, and
-// check must read git from the subfolder project.
+// Codex can load a hook from an installed subproject in a monorepo.
 test('the Codex hooks work in a project inside a larger repository', async () => {
   const repo = await realpath(await mkdtemp(path.join(os.tmpdir(), 'standards-monorepo-test-')));
   try {
-    const root = path.join(repo, 'app');
+    const root = path.join(repo, "app's $workspace & notes");
     await write(root, 'app.py', 'print("hi")\n');
     await installProject({ projectRoot: root, clients: ['codex'] });
     await git(repo, 'init', '-q', '-b', 'main');
@@ -1744,7 +1739,8 @@ test('the Codex hooks work in a project inside a larger repository', async () =>
 
     const hooks = JSON.parse(await read(root, '.codex/hooks.json')).hooks;
     const cwd = path.join(root, 'src/deep');
-    await mkdir(cwd, { recursive: true });
+    // An empty, inert file at the nested runtime path must have no effect.
+    await write(cwd, '.standards/bin/hook.mjs', '');
     const run = (event, input) => withStdin('sh', ['-c', hooks[event][0].hooks[0].command], { cwd, input });
 
     // The Codex Stop payload: nothing changed since the commit, so the turn ends.
@@ -1759,6 +1755,63 @@ test('the Codex hooks work in a project inside a larger repository', async () =>
     assert.match(sent.stderr, /AC-001 was in the last commit but is gone now/);
   } finally {
     await rm(repo, { recursive: true, force: true });
+  }
+});
+
+test('a copied Codex installation rebinds its Stop hook on reinstall', () => project(async (root) => {
+  const copy = await realpath(await mkdtemp(path.join(os.tmpdir(), 'standards-copied-project-')));
+  try {
+    await cp(root, copy, { recursive: true });
+    const command = async (projectRoot) => {
+      const groups = JSON.parse(await read(projectRoot, '.codex/hooks.json')).hooks.Stop;
+      assert.equal(groups.length, 1);
+      return groups[0].hooks[0].command;
+    };
+    const run = (cmd, cwd) => withStdin('sh', ['-c', cmd], { cwd, input: { stop_hook_active: false } });
+    const original = await command(root);
+    const stale = await run(original, copy);
+    assert.equal(stale.code, 1);
+    assert.match(stale.stderr, /standards install/);
+
+    await installProject({ projectRoot: copy });
+    const rebound = await command(copy);
+    assert.notEqual(rebound, original);
+    await write(copy, 'docs/broken.md', '<!-- STANDARDS\nArtifact: NOPE\nCycle: x-1\n-->\n');
+    const sent = await run(rebound, copy);
+    assert.equal(sent.code, 2, sent.stderr);
+    assert.match(sent.stderr, /broken\.md/);
+    assert.equal((await run(original, root)).code, 0);
+    assert.equal((await installProject({ projectRoot: copy })).changed, 0);
+  } finally {
+    await rm(copy, { recursive: true, force: true });
+  }
+}, { clients: ['codex'] }));
+
+test('the Codex Stop hook accepts a session alias but rejects a redirected installation path', async () => {
+  const parent = await realpath(await mkdtemp(path.join(os.tmpdir(), 'standards-moved-project-')));
+  try {
+    const root = path.join(parent, 'original');
+    const alias = path.join(parent, 'alias');
+    const moved = path.join(parent, 'moved');
+    await mkdir(root);
+    await symlink(root, alias);
+    await installProject({ projectRoot: alias, clients: ['codex'] });
+    const { hooks } = JSON.parse(await read(root, '.codex/hooks.json'));
+    const run = (cwd) => withStdin('sh', ['-c', hooks.Stop[0].hooks[0].command], {
+      cwd, input: { stop_hook_active: false },
+    });
+    await write(root, 'docs/broken.md', '<!-- STANDARDS\nArtifact: NOPE\nCycle: x-1\n-->\n');
+    const valid = await run(alias);
+    assert.equal(valid.code, 2, valid.stderr);
+    assert.match(valid.stderr, /broken\.md/);
+
+    await rename(root, moved);
+    await symlink(moved, root);
+    const stale = await run(moved);
+    assert.equal(stale.code, 1, stale.stderr);
+    assert.match(stale.stderr, /standards install/);
+  } finally {
+    await rm(parent, { recursive: true, force: true });
   }
 });
 

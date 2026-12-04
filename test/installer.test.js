@@ -424,6 +424,9 @@ test('upgrade removes retired hooks while preserving custom handlers through dis
   const version = JSON.parse(await read(root, '.standards/VERSION.json'));
   await write(root, '.standards/VERSION.json', JSON.stringify({ ...version, version: '0.5.1' }));
 
+  const manifest = JSON.parse(await read(root, '.standards/INSTALLATION.json'));
+  delete manifest.codexHookRoot;
+  await write(root, '.standards/INSTALLATION.json', JSON.stringify(manifest));
   const expected = new Map();
   for (const [relative, retiredCommand] of [
     ['.claude/settings.json', 'node "${CLAUDE_PROJECT_DIR}/.standards/bin/hook.mjs" pre-tool-use'],
@@ -431,7 +434,9 @@ test('upgrade removes retired hooks while preserving custom handlers through dis
   ]) {
     const config = JSON.parse(await read(root, relative));
     const shipped = config.hooks.Stop[0].hooks[0];
-    const wrapper = { type: 'command', command: shipped.command + ' && npm run audit' };
+    const oldStop = relative === '.codex/hooks.json'
+      ? { ...shipped, command: retiredCommand.replace(/pre-tool-use$/, 'stop') } : shipped;
+    const wrapper = { type: 'command', command: oldStop.command + ' && npm run audit' };
     const audit = { type: 'command', command: 'node scripts/audit.mjs .standards/bin/hook.mjs' };
     const userHooks = {
       Stop: [{ hooks: [wrapper] }],
@@ -440,7 +445,7 @@ test('upgrade removes retired hooks while preserving custom handlers through dis
     };
     expected.set(relative, { hooks: userHooks, shipped });
     config.hooks = structuredClone(userHooks);
-    config.hooks.Stop.push({ hooks: [shipped] });
+    config.hooks.Stop.push({ hooks: [oldStop] });
     config.hooks.PreToolUse[0].hooks.unshift({ type: 'command', command: retiredCommand, timeout: 30 });
     await write(root, relative, JSON.stringify(config));
   }
