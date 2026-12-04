@@ -42,7 +42,7 @@ export async function projectRootFor(scriptUrl) {
   if (!protocol?.includes(MARKER)) {
     throw new UsageError(`No installed STANDARDS runtime found at ${root}`);
   }
-  return root.replace(/[\\/]$/, '');
+  return root;
 }
 
 // Whether the script at `url` is the one Node was asked to run. Compares real
@@ -77,16 +77,21 @@ export async function resolveReal(target) {
 // Resolve a user-supplied path to a project-relative one. A relative path is
 // tried from the current folder first, then from the project root.
 export async function projectRelative(root, file) {
-  const fromCwd = path.relative(root, await resolveReal(path.resolve(file))).split(path.sep).join('/');
-  const inside = (relative) => relative && !relative.startsWith('..') && !path.isAbsolute(relative);
+  const inside = (relative) => relative && relative !== '..' && !relative.startsWith('../') && !path.isAbsolute(relative);
+  const relativeToRoot = (target) => path.relative(root, target).split(path.sep).join('/');
+  const cwdPath = path.resolve(file);
+  const fromCwd = relativeToRoot(await resolveReal(cwdPath));
   if (inside(fromCwd) && (path.isAbsolute(file) || await exists(root, fromCwd))) return fromCwd;
-  const fromRoot = path.relative(root, path.resolve(root, file)).split(path.sep).join('/');
-  if (!path.isAbsolute(file) && inside(fromRoot)) return fromRoot;
+  // An existing candidate in this checkout must not be reinterpreted if it points outside.
+  if (!path.isAbsolute(file) && (inside(fromCwd) || !inside(relativeToRoot(cwdPath)))) {
+    const fromRoot = relativeToRoot(await resolveReal(path.resolve(root, file)));
+    if (inside(fromRoot)) return fromRoot;
+  }
   throw new UsageError(`${file} is outside the project.`);
 }
 
 const PREFIX_BYTES = 4096;
-const MAX_WORKFLOW_BYTES = 4 * 1024 * 1024;
+export const MAX_WORKFLOW_BYTES = 4 * 1024 * 1024;
 
 // Read at most the requested number of bytes, including when a read is short.
 async function readBytes(handle, length) {
@@ -130,20 +135,22 @@ export async function readWorkflowFile(root, relative, { acceptPrefix } = {}) {
   if (!await inspectParents(root, parts, false)) return null;
   let handle;
   try {
-    const entry = await lstat(filename);
+    const entry = await lstat(filename, { bigint: true });
     if (entry.isDirectory()) throw Object.assign(new Error('is a folder'), { code: 'EISDIR' });
     if (!entry.isFile()) throw new Error('expected a regular file');
     const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
     handle = await open(filename, flags);
-    const info = await handle.stat();
+    const info = await handle.stat({ bigint: true });
     if (!info.isFile()) throw new Error('expected a regular file');
+    if (info.dev !== entry.dev || info.ino !== entry.ino) throw new Error('file changed while opening');
     if (acceptPrefix && info.size > PREFIX_BYTES) {
       const prefix = new TextDecoder().decode(await readBytes(handle, PREFIX_BYTES), { stream: true });
       if (!acceptPrefix(prefix)) return null;
     }
     if (info.size > MAX_WORKFLOW_BYTES) throw new Error('exceeds the 4 MiB workflow file limit');
-    const bytes = await readBytes(handle, info.size + 1);
-    if (bytes.length !== info.size) throw new Error('file size changed while reading');
+    const size = Number(info.size);
+    const bytes = await readBytes(handle, size + 1);
+    if (bytes.length !== size) throw new Error('file size changed while reading');
     return bytes.toString('utf8');
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
@@ -212,17 +219,42 @@ export function git(root, args) {
   });
 }
 
+// Read only the immutable blob whose mode and size we checked. A symlink's
+// blob contains its target name, which is not a historical workflow record.
+async function committedFile(root, file, revision, maxBytes) {
+  if (maxBytes === undefined) return git(root, ['show', `${revision}:./${file}`]);
+  const entry = await git(root, ['--literal-pathspecs', 'ls-tree', '-lz', revision, '--', file]);
+  if (entry === null) throw new UsageError(`Cannot inspect committed version of ${file}`);
+  if (!entry || !/^100(?:644|755) /.test(entry)) return null;
+  // A tracked regular file with missing object data has no usable size.
+  const blob = /^\d+ blob ([a-f0-9]+) +(\d+)\t/.exec(entry);
+  if (!blob) throw new UsageError(`Cannot read committed version of ${file}`);
+  const [, object, size] = blob;
+  if (Number(size) > maxBytes) {
+    throw new UsageError(`Committed version of ${file} exceeds the ${maxBytes / (1024 * 1024)} MiB workflow file limit`);
+  }
+  const text = await git(root, ['cat-file', 'blob', object]);
+  if (text === null) throw new UsageError(`Cannot read committed version of ${file}`);
+  return text;
+}
+
 // The committed version of a project file, or null when there is no commit,
-// no repository, or the file is not in the last commit. A file moved since the
-// last commit (with `git mv`) is followed back to its committed path.
-export async function committedText(root, relative) {
-  const text = await git(root, ['show', `HEAD:./${relative}`]);
+// no repository, or the file is not in the last commit. Consult staged renames
+// first: later worktree edits can make a moved file look unrelated to HEAD.
+export async function committedText(root, relative, maxBytes) {
+  const revision = maxBytes === undefined ? 'HEAD' : (await git(root, ['rev-parse', '--verify', 'HEAD']))?.trim();
+  if (!revision) return null;
+  const text = await committedFile(root, relative, revision, maxBytes);
   if (text !== null) return text;
-  const changes = (await git(root, ['diff', '--relative', '-M', '--name-status', '-z', 'HEAD'])) ?? '';
-  const parts = changes.split('\0');
-  for (let index = 0; index < parts.length - 2; index += 1) {
-    if (/^R\d*$/.test(parts[index]) && parts[index + 2] === relative) {
-      return git(root, ['show', `HEAD:./${parts[index + 1]}`]);
+  for (const options of [['--cached'], []]) {
+    const changes = await git(root, ['diff', ...options, '--relative', '-M', '--diff-filter=R', '--name-status', '-z', revision]);
+    if (changes === null) {
+      if (maxBytes !== undefined) throw new UsageError(`Cannot inspect rename history for ${relative}`);
+      return null;
+    }
+    const parts = changes.split('\0');
+    for (let index = 0; index + 2 < parts.length; index += 3) {
+      if (parts[index + 2] === relative) return committedFile(root, parts[index + 1], revision, maxBytes);
     }
   }
   return null;

@@ -22,9 +22,9 @@ async function write(root, relative, value) {
   await writeFile(path.join(root, relative), value);
 }
 
-function run(command, args, cwd) {
+function run(command, args, cwd, env = process.env) {
   return new Promise((resolve) => {
-    execFile(command, args, { cwd }, (error, stdout, stderr) => {
+    execFile(command, args, { cwd, env }, (error, stdout, stderr) => {
       resolve({ code: error ? error.code : 0, stdout, stderr });
     });
   });
@@ -1106,14 +1106,119 @@ test('id next counts current, retired, and last-committed identifiers', () => pr
 test('id next ignores references into other records and checks the record type', () => project(async (root) => {
   const id = await startCycle(root, { state: 'REVIEWING_IMPLEMENTATION' });
   const review = await init(root, 'REVIEW', '--kind', 'IMPLEMENTATION');
-  await write(root, review, `${await read(root, review)}\n### F-001 — Bug\n\nSee .standards/docs/reviews/${id}/final-deliverable.md#F-009.\n`);
+  const record = `${await read(root, review)}\n### F-001 — Bug\n`;
+  const other = `.standards/docs/reviews/${id}/final-deliverable.md#F-009`;
+  await write(root, review, `${record}\nSee ${other} and [F-009](${other}).\n`);
+  assert.equal((await tool(root, 'id', 'next', 'F', review)).stdout.trim(), 'F-002');
+  await commit(root);
+  await write(root, review, record);
   assert.equal((await tool(root, 'id', 'next', 'F', review)).stdout.trim(), 'F-002');
   const wrong = await tool(root, 'id', 'next', 'DEV', review);
   assert.equal(wrong.code, 1);
   assert.match(wrong.stderr, /DEVELOPMENT record/);
   const report = await init(root, 'VERIFICATION');
   assert.equal((await tool(root, 'id', 'next', 'DOC', report)).code, 1);
+}, { withGit: true }));
+
+test('id next compares decimal identifiers exactly across the working file and HEAD', () => project(async (root) => {
+  const file = 'scope.md';
+  await write(root, file, 'AC-009007199254740992');
+  await commit(root);
+  await write(root, file, 'AC-000002');
+  assert.equal((await tool(root, 'id', 'next', 'AC', file)).stdout.trim(), 'AC-9007199254740993');
+  await write(root, file, 'AC-999999999999999999999');
+  assert.equal((await tool(root, 'id', 'next', 'AC', file)).stdout.trim(), 'AC-1000000000000000000000');
+}, { withGit: true }));
+
+test('id next counts history only from regular files and follows a staged rename after a rewrite', () => project(async (root) => {
+  await write(root, 'AC-099.md', 'ordinary document');
+  await symlink('AC-099.md', path.join(root, 'scope.md'));
+  await write(root, 'old.md', 'AC-037\n');
+  await commit(root);
+  await rm(path.join(root, 'scope.md'));
+  await write(root, 'scope.md', 'AC-001');
+  assert.equal((await tool(root, 'id', 'next', 'AC', 'scope.md')).stdout.trim(), 'AC-002');
+
+  const moved = await git(root, 'mv', 'old.md', 'new.md');
+  assert.equal(moved.code, 0, moved.stderr);
+  await write(root, 'new.md', 'Rewritten scope with AC-002.\n');
+  assert.equal((await tool(root, 'id', 'next', 'AC', 'new.md')).stdout.trim(), 'AC-038');
+}, { withGit: true }));
+
+test('id next finds Git on the caller’s relative PATH and refuses unavailable record history', () => project(async (root) => {
+  const file = 'records/scope.md';
+  await write(root, file, 'AC-042');
+  await commit(root);
+  await write(root, file, 'AC-001');
+  const relativePath = process.env.PATH.split(path.delimiter).filter((dir) => path.isAbsolute(dir))
+    .map((dir) => path.relative(root, dir) || '.').join(path.delimiter);
+  const next = () => run(process.execPath, [path.join(root, '.standards/bin/id.mjs'), 'next', 'AC', file],
+    root, { ...process.env, PATH: relativePath });
+  const available = await next();
+  assert.equal(available.code, 0, available.stderr);
+  assert.equal(available.stdout.trim(), 'AC-043');
+
+  const object = await git(root, 'rev-parse', `HEAD:${file}`);
+  assert.equal(object.code, 0, object.stderr);
+  const oid = object.stdout.trim();
+  await rename(path.join(root, '.git/objects', oid.slice(0, 2), oid.slice(2)), path.join(root, 'saved-object'));
+  const unavailable = await next();
+  assert.equal(unavailable.code, 1);
+  assert.equal(unavailable.stdout, '');
+  assert.match(unavailable.stderr, /Cannot (read|inspect) committed version of records\/scope\.md/);
+}, { withGit: true }));
+
+test('id next resolves both lookup locations inside the project', () => project(async (root) => {
+  const outside = await mkdtemp(path.join(os.tmpdir(), 'standards-id-outside-'));
+  try {
+    await write(outside, 'scope.md', 'AC-009');
+    await write(root, 'scope.md', 'AC-002');
+    const nested = path.join(root, 'nested');
+    await mkdir(nested);
+    await symlink(path.join(outside, 'scope.md'), path.join(nested, 'scope.md'));
+    await symlink(outside, path.join(root, 'linked-folder'));
+    const id = (cwd, file) => run(process.execPath, [path.join(root, '.standards/bin/id.mjs'), 'next', 'AC', file], cwd);
+    for (const [cwd, file] of [[nested, 'scope.md'], [root, 'nested/scope.md'], [nested, 'linked-folder/scope.md']]) {
+      const refused = await id(cwd, file);
+      assert.equal(refused.code, 1, refused.stderr);
+      assert.match(refused.stderr, /outside the project/);
+      assert.equal(refused.stdout, '');
+    }
+
+    const directory = await id(root, 'nested');
+    assert.equal(directory.code, 1);
+    assert.match(directory.stderr, /is a folder/);
+    assert.equal(directory.stdout, '');
+
+    await rm(path.join(nested, 'scope.md'));
+    assert.equal((await id(nested, 'scope.md')).stdout.trim(), 'AC-003');
+    assert.equal((await id(outside, 'scope.md')).stdout.trim(), 'AC-003');
+    await write(nested, 'scope.md', 'AC-004');
+    assert.equal((await id(nested, 'scope.md')).stdout.trim(), 'AC-005');
+  } finally {
+    await rm(outside, { recursive: true, force: true });
+  }
 }));
+
+test('id next enforces the workflow limit on working and committed records', () => project(async (root) => {
+  const file = 'scope.md';
+  const bytes = 4 * 1024 * 1024;
+  await write(root, file, 'AC-008'.padEnd(bytes));
+  const next = () => tool(root, 'id', 'next', 'AC', file);
+  await commit(root);
+  assert.equal((await next()).stdout.trim(), 'AC-009');
+  await truncate(path.join(root, file), bytes + 1);
+  const oversized = await next();
+  assert.equal(oversized.code, 1);
+  assert.equal(oversized.stdout, '');
+  assert.match(oversized.stderr, /4 MiB workflow file limit/);
+  await commit(root);
+  await write(root, file, 'AC-001');
+  const history = await next();
+  assert.equal(history.code, 1);
+  assert.equal(history.stdout, '');
+  assert.match(history.stderr, /Committed version of scope\.md exceeds the 4 MiB workflow file limit/);
+}, { withGit: true }));
 
 test('artifact init writes provenance and the template header, and is safe to repeat', () => project(async (root) => {
   const id = await startCycle(root, { state: 'TESTING' });
@@ -1270,6 +1375,18 @@ test('check enforces acceptance IDs against the last commit', () => project(asyn
   hasProblem(result, /mentions AC-009, which is not defined in the scope/);
 }, { withGit: true }));
 
+test('check catches acceptance-number reuse with different padding', () => project(async (root) => {
+  const { scope } = await standardCycle(root);
+  await commit(root);
+  const text = await read(root, scope);
+  await write(root, scope, text.replace('## Retired Acceptance Identifiers',
+    '- AC-0001: Repeats the first condition.\n- AC-0003: Reuses a retired number.\n\n## Retired Acceptance Identifiers'));
+  const result = await check(root);
+  hasProblem(result, /AC-0001 is defined more than once/);
+  hasProblem(result, /AC-0003 is both current and retired/);
+  hasProblem(result, /AC-003 was retired in the last commit and cannot be used again/);
+}, { withGit: true }));
+
 test('COMPLETE records past their phase must account for every current AC', () => project(async (root) => {
   const { scope, spec, report } = await standardCycle(root);
   await write(root, scope, (await read(root, scope)).replace('## Retired', '- `AC-005`: Search is fast.\n\n## Retired'));
@@ -1317,14 +1434,26 @@ test('everything under Previous Cycles in a reused scope is history', () => proj
 
 test('check reports this cycle\'s conditions placed below Previous Cycles', () => project(async (root) => {
   const { scope } = await standardCycle(root);
-  const misplaced = /under Previous Cycles but numbered after|has conditions only under Previous Cycles/;
+  const misplaced = /under Previous Cycles must be numbered below|has conditions only under Previous Cycles/;
   const scopeProblems = async () => messages(await check(root)).filter((line) => line.startsWith(`${scope}:`) && misplaced.test(line));
   // Earlier cycles' lower-numbered conditions at the end are fine.
   await write(root, scope, '# Search\n\n## Work\n\n- `AC-004`: Now.\n\n## Previous Cycles\n\n## Work\n\n- `AC-001`: Earlier.\n');
   assert.deepEqual(await scopeProblems(), []);
   // A higher-numbered condition under the heading is this cycle's work in the wrong place.
   await write(root, scope, '# Search\n\n## Work\n\n- `AC-004`: Now.\n\n## Previous Cycles\n\n- `AC-001`: Earlier.\n\n## Work\n\n- `AC-005`: Also now.\n');
-  hasProblem(await check(root), /AC-005 is under Previous Cycles but numbered after this cycle's conditions/);
+  hasProblem(await check(root), /AC-005 under Previous Cycles must be numbered below this cycle's identifiers/);
+  // Adjacent identifiers above Number's exact range still belong to distinct cycles.
+  const largeScope = '# Search\n\n- `AC-9007199254740992`: Current.\n\n## Previous Cycles\n\n';
+  await write(root, scope, largeScope + '- `AC-009007199254740993`: Misplaced.\n');
+  hasProblem(await check(root), /AC-009007199254740993 under Previous Cycles must be numbered below/);
+  await write(root, scope, largeScope + '- `AC-009007199254740991`: Earlier.\n');
+  assert.deepEqual(await scopeProblems(), []);
+  // Reformatting an earlier number cannot make it available again; retiring it
+  // in this cycle also does not make it a valid earlier-cycle number.
+  for (const section of ['Work', 'Retired Acceptance Identifiers']) {
+    await write(root, scope, `# Search\n\n## ${section}\n\n- AC-004: This cycle.\n\n## Previous Cycles\n\n- AC-0004: Earlier.\n`);
+    hasProblem(await check(root), /AC-0004 under Previous Cycles must be numbered below/);
+  }
   // So is a scope whose only conditions are under the heading.
   await write(root, scope, '# Search\n\n## Previous Cycles\n\n- `AC-001`: Earlier.\n\n## Work\n\n- `AC-004`: Now.\n');
   hasProblem(await check(root), /has conditions only under Previous Cycles/);
