@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"$PWD\"; while [ ! -f \"$d/.standards/bin/hook.mjs\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; node \"$d/.standards/bin/hook.mjs\" stop",
+            "command": "cd -P . && here=$PWD && cd -L __STANDARDS_PROJECT_ROOT__ && bound=$PWD && cd -P . && [ \"$PWD\" = \"$bound\" ] && case \"$here/\" in \"${bound%/}/\"*) exec node \"./.standards/bin/hook.mjs\" stop ;; esac; echo 'STANDARDS: run standards install in this checkout and review /hooks.' >&2; exit 1",
             "timeout": 120
           }
         ]

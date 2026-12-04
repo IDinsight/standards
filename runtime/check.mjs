@@ -10,7 +10,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
-import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, bareIds, developmentSteps, fixedPath, fixedRecords, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles } from './lib/records.mjs';
+import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, acceptanceNumber, bareIds, developmentSteps, fixedPath, fixedRecords, greaterIdentifierNumber, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles } from './lib/records.mjs';
 import { modeFromFile, parseState, validateState } from './lib/state.mjs';
 import { checkVerificationWorkflow } from './lib/verification.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, completionChangeRoute, omittedDocumentationRecord, requiredCompletionPhases } from './lib/completion.mjs';
@@ -386,56 +386,53 @@ async function checkAcceptance(root, context) {
   const { state, scope, mine, report } = context;
   const scopePath = path.posix.normalize(state.active.scope);
   const problem = (message) => report(scopePath, message);
-  const inventory = acceptanceInventory(scope);
-  for (const id of new Set(inventory.duplicates)) problem(`${id} is defined more than once.`);
-  const current = new Set(inventory.current);
-  const retired = new Set(inventory.retired);
-  const previous = new Set(inventory.previous);
+  const { current, retired, previous, duplicates, numbers } = acceptanceInventory(scope);
+  for (const id of new Set(duplicates)) problem(`${id} is defined more than once.`);
   for (const id of current) {
-    if (retired.has(id)) problem(`${id} is both current and retired.`);
-    if (previous.has(id)) problem(`${id} is both current and listed under Previous Cycles.`);
+    if (numbers.retired.has(acceptanceNumber(id))) problem(`${id} is both current and retired.`);
   }
   const workflowState = state.WorkflowState;
-  if (state.CycleMode === 'DOCUMENTATION' && !current.size
+  if (state.CycleMode === 'DOCUMENTATION' && !current.length
       && (context.resumeSource === 'SCOPING' || (workflowState !== 'AUDITING'
         && workflowState !== 'SCOPING' && (!state.recovery.active || state.handoff.Kind === 'FORWARD')))) {
     problem('A DOCUMENTATION cycle needs current acceptance conditions after SCOPING completes.');
   }
   // Numbering continues across cycles, so every earlier cycle's ID is lower
-  // than every ID this cycle defined. A higher ID under Previous Cycles, or
-  // earlier cycles with no current conditions once scoping is done, means this
-  // cycle's conditions sit below that heading, where they would be read as history.
-  const number = (id) => Number(id.slice('AC-'.length));
-  const own = [...current, ...retired].map(number);
+  // than every ID this cycle defined, including IDs retired in this cycle.
+  let lowestOwn = null;
+  for (const digits of [...numbers.current, ...numbers.retired]) {
+    if (lowestOwn === null || greaterIdentifierNumber(lowestOwn, digits)) lowestOwn = digits;
+  }
   const keepLast = 'Keep "## Previous Cycles" as the document\'s last section, with this cycle\'s conditions above it.';
-  const misplaced = own.length ? [...previous].filter((id) => number(id) > Math.min(...own)) : [];
+  const misplaced = lowestOwn === null ? [] : previous.filter((id) => !greaterIdentifierNumber(lowestOwn, acceptanceNumber(id)));
   if (misplaced.length) {
-    problem(`${misplaced.join(', ')} ${misplaced.length === 1 ? 'is' : 'are'} under Previous Cycles but numbered after this cycle's conditions. ${keepLast}`);
-  } else if (!own.length && previous.size && workflowState !== 'SCOPING') {
+    problem(`${misplaced.join(', ')} under Previous Cycles must be numbered below this cycle's identifiers. Keep earlier identifiers and use fresh numbers for new conditions. ${keepLast}`);
+  } else if (lowestOwn === null && previous.length && workflowState !== 'SCOPING') {
     problem(`has conditions only under Previous Cycles. ${keepLast}`);
   }
+  const known = new Set([...current, ...retired, ...previous]);
   const committed = await committedText(root, scopePath);
   if (committed !== null) {
     const before = acceptanceInventory(committed);
-    const now = new Set([...current, ...retired, ...previous]);
     for (const id of [...before.current, ...before.retired, ...before.previous]) {
-      if (!now.has(id)) {
+      if (!known.has(id)) {
         problem(`${id} was in the last commit but is gone now. Move it under "Retired Acceptance Identifiers" instead of deleting it.`);
       }
     }
     for (const id of [...before.retired, ...before.previous]) {
-      if (current.has(id)) problem(`${id} was retired in the last commit and cannot be used again; give the condition a new ID.`);
+      if (numbers.current.has(acceptanceNumber(id))) {
+        problem(`${id} was retired in the last commit and cannot be used again; give the condition a new ID.`);
+      }
     }
   }
 
   // An ID the scope mentions without defining is written in a form that does
   // not count, such as a table row or a heading. Reporting it on the scope lets
   // Scoper's own check catch it, including in an unmarked project document.
-  const known = new Set([...current, ...retired, ...previous]);
-  for (const id of acceptanceMentions(scope)) {
+  const inScope = new Set(acceptanceMentions(scope));
+  for (const id of inScope) {
     if (!known.has(id)) problem(`${id} appears in the scope but is not defined as a condition. ${DEFINE_CONDITION}`);
   }
-  const inScope = new Set(acceptanceMentions(scope));
   // Canonical project designs may be unmarked. Their acceptance references
   // obey the same scope identity rules as cycle-owned design records.
   const referencing = [...mine];
@@ -461,7 +458,11 @@ async function checkAcceptance(root, context) {
   // turn, the hook holds the record of the role that made the last handoff
   // instead of the current state's (see `held`).
   const recovering = state.recovery.active;
-  const missing = (text) => [...current].filter((id) => !bareIds(text, ['AC']).includes(id));
+  const missing = (text) => {
+    if (!current.length) return [];
+    const covered = new Set(bareIds(text, ['AC']));
+    return current.filter((id) => !covered.has(id));
+  };
   // The state whose role made the last handoff, for the given kinds. Only a
   // FORWARD, CHECKPOINT, RESUME, or FAILURE is made by its From state's own role;
   // any agent may record a USER_REWORK, whose From state's owner may not have

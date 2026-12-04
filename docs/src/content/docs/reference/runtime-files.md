@@ -55,7 +55,8 @@ of the work. See the [tool rules](../protocol/#runtime-tools-and-hooks).
 Keep each workflow file that `check` reads at or below 4 MiB. The checker
 requires a regular file for each named record. During discovery it skips
 Markdown files with no workflow marker and reports oversized candidate records
-in its notes.
+in its notes. `id next` reads a regular file inside the project and applies the
+4 MiB limit to both its current and last-committed versions.
 
 ## Workflow state
 
