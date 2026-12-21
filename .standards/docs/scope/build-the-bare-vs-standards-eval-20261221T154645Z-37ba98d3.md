@@ -25,6 +25,12 @@ Terms, as the plan defines them unless stated here:
   working through the milestones once, in its own workspace. **Workspace:** a
   Git folder inside a Docker volume, with no remote. **Session:** one Claude
   Code process.
+- **Attempt:** one try of a run at a milestone or at the stranger test. The
+  owner can try a milestone again. A **failed** attempt ended on an error, a
+  **stopped** attempt was stopped by the owner, and a **superseded** attempt
+  was replaced when the owner ran its milestone again.
+- **Study run:** a run that counts in the study's results, that is, any run
+  other than a smoke run.
 - **Stand-in:** `claude-opus-5-5`, playing the project owner under fixed rules.
 - **Fake `claude` command:** a program that takes the place of Claude Code in
   tests and returns recorded replies. The request calls it a stand-in `claude`
@@ -66,6 +72,9 @@ Terms, as the plan defines them unless stated here:
   short wording that defines terms at first use.
 - No backwards compatibility is kept. The build need not read or produce the
   first study's files, outputs or formats.
+- The summary reports some figures that the plan does not list (work item 7),
+  so that the owner can check the results for bias toward versions A and C.
+  These figures are for reporting only. The plan's decision rules do not change.
 
 ## Non-goals
 
@@ -274,7 +283,8 @@ version made it.
 ### 7. Summary
 
 **Intent:** The owner gets the study's result from fixed rules, set before any
-run.
+run, and the figures needed to check that result for bias toward versions A and
+C.
 
 **Done when:**
 
@@ -296,6 +306,16 @@ run.
   sessions per milestone, and lists every judge disagreement.
 - `AC-048`: It leaves out, and names, any run whose stand-in rule check found a
   reply that adds a requirement, advice, or a fact not on the answer sheet.
+- `AC-057`: For each version, it gives the number of failed, stopped and
+  superseded attempts in that version's study runs, and lists each of those
+  attempts by run and milestone. Runs left out under `AC-048` count here.
+- `AC-058`: For versions A and B, it gives the mean pass rate on the checks not
+  tagged `reference`, on their milestone 1, milestone 2 and milestone 3
+  workspaces.
+- `AC-059`: For each version, it gives two mean pass rates on each milestone's
+  workspaces and on the stranger workspaces: one on the checks whose trigger
+  fact is in a request in `requests.md`, and one on the checks whose trigger
+  fact is only in `answers.md`.
 
 **Depends on:** 6.
 

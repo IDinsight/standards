@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -25,8 +25,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `USER_REWORK` `From`: `DOCUMENTING` `FailureType`: `SCOPING` `Reason`:
-`User rework: the summary adds per-version attempt counts and pass-rate splits by reference tag and by trigger source.`
+`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`Scope revised: AC-057 to AC-059 add summary reporting; rerun Architect through implementation review, then resume Documenter.`
 
 ## Recovery
 
@@ -36,7 +36,7 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 `From`: `DOCUMENTING` `Owner`: `SCOPING` `FailureType`: `SCOPING`
 `Reason`: `User rework: the summary adds per-version attempt counts and pass-rate splits by reference tag and by trigger source.`
-`ResumeAt`: `DOCUMENTING` `RerunThrough`: `NONE`
+`ResumeAt`: `DOCUMENTING` `RerunThrough`: `REVIEWING_IMPLEMENTATION`
 
 ## Outstanding Obligations
 
