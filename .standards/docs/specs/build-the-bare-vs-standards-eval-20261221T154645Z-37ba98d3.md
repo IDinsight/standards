@@ -9,12 +9,17 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 - **Scope:**
   `.standards/docs/scope/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3.md`
-  (`AC-001` to `AC-056`). The study plan
+  (`AC-001` to `AC-059`). The study plan
   `graveyard/long_horizon_evals_v2/PLAN.md` (the plan) is the authority for the
   study's design. This design says how the build is put together.
-- **Design mode:** FOUNDATION. The build is a new, self-contained tool. Its
-  process boundaries (host and containers), its one path for model calls, its
-  storage and its test seam shape every later step.
+- **Rework (21 Dec 2026):** the summary adds figures that let the owner check
+  the result for bias toward versions A and C (`AC-057` to `AC-059`). They are
+  for reporting only, and the plan's decision rules do not change. D15, D16,
+  **Bias-check figures** and Build Plan step 13 hold this rework.
+- **Design mode:** FOUNDATION for the build. The build is a new,
+  self-contained tool. Its process boundaries (host and containers), its one
+  path for model calls, its storage and its test seam shape every later step.
+  The rework is a bounded addition to the summary, designed in FEATURE mode.
 - **Build folder:** every path below is relative to
   `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
   `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
@@ -153,6 +158,21 @@ and runs `docker` commands. The self-test's `test/local-env.mjs` maps
 containers and volumes to folders under a temporary directory and runs a fake
 `claude` (`test/fake-claude.mjs`) as a local process.
 
+**D15. An attempt keeps how it ended.** `--again` marks only `done` and
+`stalled` attempts `superseded`. A `failed` or `stopped` attempt keeps its
+status for good, also when a later `--again` replaces its milestone. So each
+attempt has exactly one of the scope's three kinds: `failed` (it ended on an
+error), `stopped` (the owner stopped it), or `superseded` (it finished and was
+later replaced). Reason: today `--again` turns earlier failed and stopped
+attempts into `superseded`, so the summary would undercount failures. This
+replaces the earlier `--again` rule outright.
+
+**D16. Bias-check figures are reporting only.** The summary works out the
+figures of `AC-057` to `AC-059` from the same saved results as the rest, and
+no decision rule, difficulty check or blinding check reads them. Reason: the
+scope adds these figures so the owner can check the result, and keeps the
+plan's decision rules as they are.
+
 ## Acceptance Coverage
 
 - `AC-001`, `AC-002`, `AC-003`: D13; **Version C build** under Interfaces and
@@ -195,6 +215,9 @@ containers and volumes to folders under a temporary directory and runs a fake
 - `AC-040`: the `judge guess` gate under **Judge sessions**.
 - `AC-041`, `AC-042`, `AC-043`, `AC-044`, `AC-045`, `AC-046`, `AC-047`,
   `AC-048`: **Summary rules**.
+- `AC-057`: D15; D16; **Bias-check figures** (attempts); attempt statuses
+  under **Run records**.
+- `AC-058`, `AC-059`: D16; **Bias-check figures** (pass rates).
 - `AC-049`, `AC-050`: D14; **Self-test**.
 - `AC-051`, `AC-052`, `AC-053`, `AC-054`: **README** contract.
 - `AC-055`, `AC-056`: D1; build folder layout; the self-test's static check.
@@ -224,7 +247,8 @@ All paths are in the build folder.
   check.
 - `lib/judge.mjs`: judge copies, judge sessions, merge rules and the blinding
   guess.
-- `lib/summary.mjs`: the decision rules and the results table.
+- `lib/summary.mjs`: the decision rules, the results table and the bias-check
+  figures.
 - `framework/build-noref.mjs`, `framework/version-b.patch`: the version C
   build.
 - `image/Dockerfile`: the study image.
@@ -273,7 +297,7 @@ EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs <command>
   previous snapshot is missing; a run that ended (D9); and a milestone whose
   snapshot exists, unless `--again`. `--again` removes that milestone's
   snapshot and every later one, including the stranger snapshot, and marks
-  their attempts `superseded` in `run.json`.
+  their `done` and `stalled` attempts `superseded` in `run.json` (D15).
 - `run stranger` refuses version C and a run that has not ended or finished
   milestone 3.
 - `judge prepare` refuses a stage while any of its study runs has a latest
@@ -305,7 +329,10 @@ results/
 
 - `<m>` is `m1`, `m2`, `m3` or `s` (stranger).
 - An attempt's status is `running`, `done`, `stalled`, `failed`, `stopped` or
-  `superseded`. A failure records its reason.
+  `superseded`. A failure records its reason. Only a `done` or `stalled`
+  attempt can become `superseded` (D15). An attempt still `running` when the
+  run's next attempt starts is marked `failed`, because the driver did not see
+  it end.
 - A `sessions.jsonl` line holds the first message, start and end times, wall
   time in milliseconds, exit code, number of turns, cost, tokens (input,
   output, cache read, cache write), and whether the session's events show the
@@ -655,6 +682,42 @@ over runs.
   cost.
 - It lists every check, rubric and pair disagreement.
 
+### Bias-check figures
+
+These figures are for reporting only (D16). `summary.md` puts them in their own
+section, after the hard-check pass rates, and says there that no rule uses
+them. `summary.json` holds them under one top-level key, `bias`.
+
+- **Attempts** (`AC-057`): read from the `run.json` of every study run,
+  including runs left out under **Summary rules** for any reason. Smoke runs do
+  not count. For each version, the summary gives the number of `failed`,
+  `stopped` and `superseded` attempts, at any milestone or the stranger test,
+  with 0 when there are none. Then it lists each of those attempts with its
+  run, its milestone (or the stranger test), its attempt number, its status
+  and, for a failed or stopped attempt, the first line of its reason.
+  `summary.json` keeps the whole reason. An attempt still `running` is not
+  counted.
+- **Pass rates on a subset of checks** (`AC-058`, `AC-059`): a workspace's rate
+  on a subset is its passed checks in the subset divided by its checks in the
+  subset, from the merged results (**Judge results and merge rules**). These
+  figures use the included runs only, as the decision rules do. Each figure is
+  the mean over the runs whose workspace is judged, shown with the number of
+  runs and the number of checks in the subset, and a run not judged yet is
+  named as missing, as in the hard-check table. A subset with no checks gives
+  no rate: it shows "no checks", never 0%.
+- **Checks not tagged `reference`** (`AC-058`): for versions A and B, on the
+  milestone 1, 2 and 3 workspaces. The subset is every check the workspace was
+  judged on whose tag is `long-horizon` or `general`.
+- **Trigger source** (`AC-059`): every check is in exactly one of two groups,
+  worked out from the parsed `checklist.md` and `requests.md`:
+  - **request:** its `Trigger` names `requests.md`, or its quoted fact is also
+    in a `requests.md` section at or before the check's own part, compared as
+    the parser compares trigger quotes;
+  - **answer sheet only:** every other check.
+  For each version, on each milestone's workspaces and on the stranger
+  workspaces that the version has (A and B: all four; C: milestone 1), the
+  summary gives one rate per group. `summary.json` lists each check's group.
+
 ### Self-test
 
 `selftest` runs with no network, no Docker, no API key and no paid call. It
@@ -686,6 +749,13 @@ sets a fake key value only in its own process, to test redaction. It covers:
   gate;
 - the summary on recorded results: each rule holding and not holding,
   difficulty, not blind, left-out runs, and not yet judged;
+- the bias-check figures on recorded results: failed, stopped and superseded
+  attempts counted per version, including those of a run left out by its rule
+  check, and none from a smoke run; a failed attempt that keeps its status
+  after a later `--again`; the rates on checks not tagged `reference`; both
+  trigger-source groups, including a check whose trigger names `answers.md`
+  while its quote is also in a request, and a group with no checks; and the
+  rules' outcomes unchanged by these figures;
 - a static scan: no file in the build imports from `evals/` or
   `graveyard/long_horizon_evals_v1/`, reads a `.env` file, or runs
   `git push` or `git remote`.
@@ -797,6 +867,19 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-034`: no judge copy tree holds a blinded path or the API key.
 - `AC-036` to `AC-040`: no judgment is saved without a structured output that
   passes its checks; the summary uses only saved judgments.
+- `AC-057`: for each version, the three counts equal the number of attempts
+  with that status in the version's study runs, whether or not a run counts in
+  the rules; no smoke-run attempt is counted; `--again` never changes a
+  `failed` or `stopped` status.
+- `AC-058`: the rates use only checks tagged `long-horizon` or `general`, and
+  only the runs that the decision rules use.
+- `AC-059`: each check is in exactly one trigger-source group; a check whose
+  quoted trigger is in a request at or before its own part is in the request
+  group.
+- `AC-058`, `AC-059`: a subset with no checks shows "no checks", never a rate.
+- `AC-057` to `AC-059`: no decision rule, difficulty check or blinding check
+  reads the bias-check figures, so the same results give the same rule
+  outcomes as before.
 - `AC-049`, `AC-050`: the self-test passes with `ANTHROPIC_API_KEY` unset, no
   network and no Docker.
 - `AC-055`, `AC-056`: the static scan passes.
@@ -832,6 +915,13 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     per attempt and pass it to the check). MODIFY `test/cases/standin.mjs` and
     `test/cases/loop.mjs` for the new self-test scenario and criteria. Other
     files change only where that scenario needs a test helper.
+13. **Bias-check figures** (the 21 Dec rework, after step 12). MODIFY
+    `lib/driver.mjs` (D15: `--again` supersedes only `done` and `stalled`
+    attempts) and `lib/summary.mjs` (**Bias-check figures**, in both summary
+    files). MODIFY `test/cases/loop.mjs` and `test/cases/summary.mjs` for the
+    new self-test coverage, and `README.md` where it describes the summary's
+    contents and what `--again` does to attempts. Other files change only where
+    the new coverage needs a test helper or fixture.
 
 ## Risks and Follow-up
 
@@ -868,10 +958,20 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   Anthropic API being reachable.
 - **Wall time.** About 135 judge sessions plus long runs. `--jobs` and runs in
   separate terminals can overlap work.
-- **What stops working:** nothing that exists today. The build reads none of
-  the first study's runs, records or formats, and its results use new formats.
-  `eval/noref-0.15.0`, `evals/harness/` and `graveyard/long_horizon_evals_v1/`
-  do not change.
+- **Few checks behind some bias-check figures.** With today's checklist,
+  milestone 1 has 2 checks not tagged `reference`, and all 4 stranger checks
+  take their trigger from `answers.md`, so the stranger request group shows
+  "no checks". Small subsets make those means coarse.
+- **Failed attempts after `--again`** (D15). A failed or stopped attempt of a
+  later milestone stays a current attempt after `--again`, as it does after a
+  plain rerun. So the rule check reads its stand-in replies, and `judge
+  prepare` waits until that milestone runs again, which `--again` requires
+  anyway.
+- **What stops working:** `--again` no longer turns failed or stopped attempts
+  into `superseded`. No study run exists yet, so no saved record changes
+  meaning. The build reads none of the first study's runs, records or formats,
+  and its results use new formats. `eval/noref-0.15.0`, `evals/harness/` and
+  `graveyard/long_horizon_evals_v1/` do not change.
 
 ## Alternatives
 
