@@ -6,7 +6,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 # Development Plan
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
-`STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
+`AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `true` `Status`:
 `COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
@@ -20,7 +20,11 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   `graveyard/long_horizon_evals_v2/PLAN.md` inside that folder: project files,
   prompts, driver, version C tag `eval/noref-0.15.2`, image definition, summary
   script and README. No paid calls, no Docker commands, no reading of `.env`
-  files; every Node command runs with `EVAL_ENV_FILE=/dev/null`.
+  files; every Node command runs with `EVAL_ENV_FILE=/dev/null`. Rework (21
+  Dec 2026): the summary also reports, for a bias check, each version's
+  failed, stopped and superseded attempts, A's and B's pass rates on checks
+  not tagged `reference`, and pass rates split by where each check's trigger
+  fact is; `--again` keeps failed and stopped attempts as they are.
 
 All paths below are relative to `graveyard/long_horizon_evals_v2/` (the build
 folder) unless they start with `.standards/`, `evals/` or `graveyard/`. Every
@@ -955,6 +959,9 @@ Implementation notes:
   arrives while the stand-in answers.
 - On a failed stand-in call, `askStandin` now attaches the calls before it
   and the failed call's own record to the error.
+- The `--again` rule above ("marks their attempts `superseded`") is replaced
+  by DEV-015: `--again` marks only `done` and `stalled` attempts
+  `superseded`.
 
 ---
 
@@ -1444,6 +1451,207 @@ Implementation notes:
 
 ---
 
+### DEV-015 — `--again` keeps failed and stopped attempts
+
+`Status`: `DONE` `Depends On`: `DEV-009` `Acceptance`: `AC-057`
+
+**Goal**
+
+Make each attempt keep how it ended, so the summary can count failed and
+stopped attempts (design D15).
+
+**Affected Area**
+
+`lib/driver.mjs` (`supersede` and its comment), `test/cases/loop.mjs` (the
+`--again` case and one new case), `test/cases/judge.mjs` (its `redo` helper,
+which copies what `--again` records), `README.md` (what `--again` does to
+attempts).
+
+**Expected Outcome**
+
+`run milestone ... --again` and `run stranger ... --again` still remove the
+snapshot of that part and every later one, and now mark only the `done` and
+`stalled` attempts of those parts `superseded`. A `failed` or `stopped`
+attempt keeps its status and reason. An attempt still `running` when the next
+attempt starts is marked `failed`, as before. `lh2 status` shows the kept
+statuses. Nothing else in the driver changes: the snapshot rules, the start of
+each attempt and the rule-check and `judge prepare` gates read attempts as
+before. The README says that `--again` keeps failed and stopped attempts as
+they are.
+
+**Self-Check**
+
+`env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`
+passes, with these cases through the local env and the fake `claude`:
+
+- the existing `--again` case, unchanged in what it records (only done
+  attempts there);
+- a new case: milestone 1 done, milestone 2 failed, milestone 2 stopped, then
+  `run milestone <run> 1 --again`: the record lists `m1 a1 superseded`,
+  `m2 a1 failed`, `m2 a2 stopped`, `m1 a2 done`, with both reasons kept;
+  milestone 2 then runs from the new milestone 1 snapshot as attempt 3.
+
+A mutation check: `supersede` marking every attempt again fails the new case.
+`node --check` on each changed file and `node .standards/bin/check.mjs`.
+
+Evidence (21 Dec 2026, repository root):
+
+- `node --check` passed on `lib/driver.mjs`, `test/cases/loop.mjs` and
+  `test/cases/judge.mjs`.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "136 passed, 0 failed" (one new case). The existing `--again` case
+  passes unchanged. The new case, version B through the local env and the
+  fake `claude`: milestone 1 done; milestone 2 failed on an early exit
+  (code 3); milestone 2 stopped by a signal aborted before it started;
+  milestone 1 with `--again` gives `m1 a1 superseded`, `m2 a1 failed`,
+  `m2 a2 stopped`, `m1 a2 done`, with the failure reason and the stop reason
+  kept and `status` showing the same list; milestone 2 then runs as attempt 3
+  from the new milestone 1 snapshot (`a.txt` is `2`).
+- Mutation check: `supersede` marking every later attempt again (the status
+  filter removed): "135 passed, 1 failed", the new case. The file was
+  restored and `cmp` matches the saved copy.
+- The `redo` helper in `test/cases/judge.mjs` now supersedes only done and
+  stalled attempts, as the driver does; its cases pass unchanged.
+- README, "Stop a run, and run a milestone again": `--again` marks finished
+  attempts `superseded`, and failed and stopped attempts keep their status.
+- No Docker command and no paid call were run.
+
+---
+
+### DEV-016 — Bias-check figures in the summary
+
+`Status`: `DONE` `Depends On`: `DEV-012, DEV-015` `Acceptance`:
+`AC-057, AC-058, AC-059`
+
+**Goal**
+
+Add the bias-check figures of the design's **Bias-check figures** section to
+both summary files, for reporting only (D16).
+
+**Affected Area**
+
+`lib/summary.mjs` (a `bias` part built from the same saved results, and its
+Markdown section), `lib/project.mjs` (export the white-space squash the parser
+uses for trigger quotes, so the summary compares quotes the same way),
+`test/cases/summary.mjs` (new cases; the `Study` helper gains superseded and
+stopped attempts), `README.md` (the summary's contents).
+
+**Expected Outcome**
+
+`lh2 summary` writes, after the hard-check pass rates, a section
+"Bias-check figures" that says no rule uses them, and `summary.json` holds
+them under the top-level key `bias`:
+
+- **Attempts:** for A, B and C, the number of `failed`, `stopped` and
+  `superseded` attempts in its study runs, left-out runs included and smoke
+  runs and `running` attempts not counted, with 0 when there are none; then
+  each of those attempts with its run, its milestone or the stranger test, its
+  number, its status and, for a failed or stopped one, the first line of its
+  reason. `summary.json` keeps the whole reason.
+- **Checks not tagged `reference`:** for A and B, on the milestone 1, 2 and 3
+  workspaces, the mean pass rate on the checks tagged `long-horizon` or
+  `general`, with the number of runs and of checks.
+- **Trigger source:** each check is in the `request` group (its trigger names
+  `requests.md`, or its quote is in a `requests.md` section at or before its
+  own part) or the `answer sheet only` group. For each version and each
+  workspace it has (A and B: milestones 1 to 3 and the stranger test; C:
+  milestone 1), one mean pass rate per group, with the number of runs and of
+  checks. `summary.json` lists each check's group.
+
+Rates use the included runs only. A run not judged yet is named as missing. A
+group with no checks shows "no checks", never 0%. With today's checklist, that
+is the stranger `request` group: the subsets are 2, 7 and 13 checks not tagged
+`reference` on the milestone 1, 2 and 3 workspaces, and request against answer
+sheet only is 3 and 12, 7 and 19, 13 and 22, and 0 and 4 on the milestone 1,
+2, 3 and stranger workspaces. Every other part of both files, the rules, the
+difficulty and the blinding check included, is unchanged.
+
+**Self-Check**
+
+`env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`
+passes, with new summary cases on recorded results: attempts counted per
+version, a left-out run's attempts counted and a smoke run's not, a `running`
+attempt not counted, the first line of a reason in `summary.md` and the whole
+reason in `summary.json`; the rates on checks not tagged `reference`, with the
+reference checks failed so the figure stays at 100%; both trigger-source
+groups, including a check whose trigger names `answers.md` while its quote is
+also in a request (a project changed in the test) and the stranger group with
+no checks; a run not judged yet named; and the full-study rules, difficulty and
+blinding giving the same outcomes as without the figures. A mutation check:
+each of these changes, one at a time, fails at least one case: smoke runs
+counted, left-out runs not counted, `running` counted, the reference checks
+kept in the subset, the trigger group from the named file only, the request
+sections after the check's part searched, an empty group shown as 0%, and
+left-out runs used in the rates. `lh2 summary` with no results folder: exit 0
+and the new section with every count 0 (files removed after).
+`node --check` on each changed file and `node .standards/bin/check.mjs`.
+
+Evidence (21 Dec 2026, repository root):
+
+- `node --check` passed on `lib/summary.mjs`, `lib/project.mjs`,
+  `test/cases/summary.mjs` (and DEV-015's three files).
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "138 passed, 0 failed" (two new summary cases); no `lh2-` folders
+  left in `$TMPDIR`; no `results/` folder. The new cases, on recorded
+  results:
+  - attempts: the full study plus three extra attempts in `alpha-1` (m2
+    failed with a two-line reason, m2 superseded, stranger stopped), a failed
+    m1 attempt in `bravo-3`, which is left out for a missing rule check, a
+    `running` attempt in `charlie-1`, and a smoke run with a failed attempt:
+    counts A 1, 1, 1; B 1, 0, 0; C 0, 0, 0. The list gives run, part,
+    number, status and reason (none for the superseded attempt);
+    `summary.md` shows only the reason's first line and no smoke run;
+    `summary.json` keeps the whole reason. The section sits between the
+    hard-check pass rates and the side-by-side results and says no rule uses
+    it;
+  - rules unchanged: the full study with and without failed, stopped and
+    superseded attempts in an included run gives equal `rules`,
+    `difficulty`, `blinding`, `passRates` and `pairs`;
+  - rates: A passes everything, with `alpha-3`'s milestone 2 checks not
+    judged; B fails every reference-tagged check and one other at
+    milestone 3; a left-out B run fails everything; C fails the milestone 1
+    request-group checks. Not tagged `reference`: B 100% (2 checks), 100%
+    (7) and 12 of 13 (13), over 2 runs; A at milestone 2 over 2 runs with
+    `alpha-3` missing. Trigger source: C 0% (3 checks) and 100% (12); the
+    stranger request group `{ checks: 0, mean: null }` and "no checks" in
+    the table; subset sizes 3 and 12, 7 and 19, 13 and 22, 0 and 4; each
+    check's group in `summary.json`; "Still to judge: alpha-3 milestone 2
+    checks.";
+  - a project changed in the test: a milestone 1 check whose trigger names
+    `answers.md` has its quote added to the milestone 1 request, wrapped
+    over several lines, and moves to the request group; another has its
+    quote added to the milestone 2 request only and stays in the
+    answer-sheet-only group; no other check changes group.
+- Mutation check, each change made alone, then the file restored (`cmp`
+  matches the saved copy): all 13 left "137 passed, 1 failed". Smoke runs
+  counted; left-out runs not counted; `running` counted; reference checks
+  kept in the subset; the group from the named file only; request sections
+  after the check's part searched; an empty group's rate 0; an empty group
+  shown as a rate; left-out runs used in the rates; the whole reason in
+  `summary.md`; quotes compared without squashing white space; a superseded
+  attempt's reason kept; the subset ignored in the rates.
+- `lh2 summary` with no `results/` folder: exit 0, all four lines "not yet
+  judged"; `summary.md` has the new section with every count 0 and the
+  subset sizes above; `summary.json` has the top-level `bias` key (both
+  files removed after, as there was no `results/` folder before).
+- README, "Final summary": what the bias-check figures give, that no rule
+  uses them, the small subsets, and the `bias` key. All 79 Node commands
+  in the README still start with `EVAL_ENV_FILE=/dev/null`.
+- A `grep` for acceptance, design, step and finding IDs over the build's
+  `.mjs`, README and Dockerfile files: no lines.
+- No Docker command and no paid call were run.
+
+**Implementation Notes**
+
+- `versionRates` now calls a new `runRates` for each version, with the same
+  result; the bias figures call `runRates` for one version's included runs.
+- Several checks quote the same fact (M1-02 and six other milestone 1
+  checks share one; M1-03's quote holds M3-08's, M1-09's holds S-04's), so
+  a quote added to a request can move more than one check. The changed-project
+  case picks quotes that hold no other check's quote.
+
+---
+
 ## Plan Notes
 
 - Project references loaded: `NONE` (`.standards/project-references/developer/`
@@ -1545,3 +1753,33 @@ Implementation notes:
   place, so their names changed). Limits: no Docker command and no paid call
   ran, so the real STATE.md the agent writes in a run is checked only through
   the `v0.15.2` template and synthetic files in the STANDARDS shape.
+- Rework, 21 Dec 2026 (recovery frame 1, `SCOPING` user rework, `RerunThrough:
+  REVIEWING_IMPLEMENTATION`, resume at `DOCUMENTING`). Scope added `AC-057` to
+  `AC-059` (commit `6f1a015c`) and the design added D15, D16, **Bias-check
+  figures** and Build Plan step 13 (commit `30df7a34`). No existing step covers
+  them, so DEV-015 and DEV-016 are new, and the plan is `PROPOSED` again. DEV-009
+  stays `DONE`; its `--again` rule is replaced by DEV-015. No other completed
+  step is affected: DEV-012's rules, difficulty and blinding do not change
+  (D16), and the self-test and README changes belong to DEV-015 and DEV-016.
+  Mode changed from `STEPWISE` to `AUTONOMOUS` at the user's request; the user
+  style stays `tony` (locked).
+- The user approved the revised plan (DEV-015, DEV-016, `AUTONOMOUS`) on 21
+  Dec 2026.
+- Rework result, for Tester (recovery frame 1 stays on the stack; its
+  `RerunThrough` is `REVIEWING_IMPLEMENTATION` and it resumes at
+  `DOCUMENTING`). DEV-015 and DEV-016 are `DONE` with evidence in each step,
+  and the plan is `COMPLETE`. Changed build files (SHA-256, first 12 hex
+  digits): `lib/driver.mjs` `c1f02fb02470`, `lib/project.mjs` `ebe36e20a56c`
+  (only `squash` exported), `lib/summary.mjs` `fec8761bae3c`,
+  `test/cases/loop.mjs` `de2c2830bc07`, `test/cases/judge.mjs` `56a70bfac4d3`
+  (the `redo` helper), `test/cases/summary.mjs` `9df6a04c59b6`, `README.md`
+  `9f171ec8b891`. No other build file changed. Build identity by Tester's
+  command over the whole folder: `b5011a11f8635884` (was
+  `c9ec85b58cfb1808`). Repository `HEAD` `30df7a34` with this plan
+  uncommitted. Self-test: "138 passed, 0 failed". Limits: no Docker command
+  and no paid call ran, so `--again` is checked through the local env and
+  the fake `claude`, and the bias figures on recorded results only. Earlier
+  evidence that read the summary or the driver's `--again` may need
+  reverifying: `AC-049` and `AC-050` (self-test count), `AC-041` to
+  `AC-048` (the summary module changed), and the `--again` behavior under
+  the run-record criteria.
