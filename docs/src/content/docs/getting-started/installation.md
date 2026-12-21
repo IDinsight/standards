@@ -97,7 +97,10 @@ The Claude Code hook goes in `.claude/settings.json` and the Codex hook in
 hooks you set up yourself stay as they are. A reinstall keeps your current
 choice. Pass `--hooks` or `--no-hooks` to turn it on or off later.
 
-Codex runs new or changed project hooks only after you trust them. Follow
+The installer writes the checkout’s absolute path to `.codex/hooks.json` and
+`.standards/INSTALLATION.json`. After cloning, moving the project, or creating
+a worktree, run `standards install` there to bind the hook to that checkout.
+Codex runs new or changed hooks only after you trust them. Follow
 [Finish local setup](#finish-local-setup) to review and trust the installed
 hook. An organization can instead manage hooks centrally through Codex's
 `requirements.toml`, which Codex trusts by policy. See

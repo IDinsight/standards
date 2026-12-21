@@ -1,9 +1,9 @@
 // Cycle-owned workflow artifacts: provenance blocks, fixed paths, header
 // fields, and the identifiers (AC, DEV, F, D, DOC) used inside them.
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { CYCLE_ID, fieldPairs, git } from './core.mjs';
+import { CYCLE_ID, fieldPairs, git, readWorkflowFile } from './core.mjs';
 import { requiredCompletionPhases } from './completion.mjs';
 
 export const ARTIFACT_TYPES = new Set([
@@ -71,12 +71,14 @@ export function provenanceBlock(artifact, cycle, reviewKind) {
     ...(artifact === 'REVIEW' ? [`ReviewKind: ${reviewKind}`] : []), '-->'].join('\n');
 }
 
+const PROVENANCE_START = /^<!--\s*STANDARDS(\s|$)/;
+
 // Read the provenance block at the start of a file. Returns null when the file
 // has none, `{ error }` when it starts like one but is malformed, and
 // `{ artifact, cycle, reviewKind }` otherwise.
 export function parseProvenance(text) {
   const start = text.replace(/^\uFEFF/, '');
-  if (!/^<!--\s*STANDARDS(\s|$)/.test(start)) return null;
+  if (!PROVENANCE_START.test(start)) return null;
   const end = start.indexOf('-->');
   if (end === -1) return { error: 'the provenance block is never closed with `-->`' };
   const lines = start.slice(0, end).split(/\r?\n/).slice(1).map((line) => line.trim()).filter(Boolean);
@@ -134,8 +136,10 @@ async function walkMarkdown(root, relative = '') {
   }
   for (const entry of entries) {
     const child = relative ? `${relative}/${entry.name}` : entry.name;
-    if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name)) found.push(...await walkMarkdown(root, child));
-    else if (entry.isFile() && entry.name.endsWith('.md')) found.push(child);
+    if (relative === '.standards' && child !== RECORDS_ROOT) continue;
+    if (entry.isDirectory() && (child === '.standards' || !SKIPPED_FOLDERS.has(entry.name))) {
+      for (const file of await walkMarkdown(root, child)) found.push(file);
+    } else if (entry.isFile() && entry.name.endsWith('.md')) found.push(child);
   }
   return found;
 }
@@ -148,38 +152,73 @@ async function walkMarkdown(root, relative = '') {
 export async function markdownFiles(root) {
   const listed = await git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.md']);
   const files = listed === null
-    ? [...await walkMarkdown(root), ...await walkMarkdown(root, RECORDS_ROOT)]
+    ? await walkMarkdown(root)
     : listed.split('\0').filter(Boolean);
   const scanned = (file) => file.startsWith(`${RECORDS_ROOT}/`) || !SKIPPED_FOLDERS.has(file.split('/')[0]);
   return [...new Set(files)].filter(scanned).sort();
 }
 
+// The marker can straddle the prefix after optional whitespace.
+function couldStartProvenance(prefix) {
+  return PROVENANCE_START.test(prefix)
+    || (prefix.startsWith('<!--') && 'STANDARDS'.startsWith(prefix.slice(4).trimStart()));
+}
+
 // Every file whose first line opens a STANDARDS provenance block. A file that
 // cannot be read (no permission, a symlink loop, too large) is skipped and
 // passed to `onUnreadable`, so one bad file never stops the scan.
-export async function scanArtifacts(root, { onUnreadable = () => {} } = {}) {
+export async function scanArtifacts(root, { onUnreadable = () => {}, activeCycle } = {}) {
   const artifacts = [];
   for (const file of await markdownFiles(root)) {
     let text;
     try {
-      text = await readFile(path.join(root, file), 'utf8');
+      text = await readWorkflowFile(root, file, { acceptPrefix: couldStartProvenance });
+      if (text === null) continue;
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'EISDIR') onUnreadable(file, error);
+      if (error.code !== 'EISDIR') onUnreadable(file, error);
       continue;
     }
     const provenance = parseProvenance(text);
-    if (provenance) artifacts.push({ path: file, text, provenance });
+    if (!provenance) continue;
+    if (activeCycle === undefined || provenance.cycle === activeCycle) {
+      artifacts.push({ path: file, text, provenance });
+    } else {
+      // Historical records supply provenance and cross-record heading targets.
+      // Copy the extracted strings so slices cannot retain the whole Markdown body.
+      const entryIds = activeCycle && !provenance.error
+        ? new Set(headingIds(text, `(?:${QUALIFIED_PREFIXES.join('|')})`)) : undefined;
+      artifacts.push(structuredClone({ path: file, provenance, entryIds }));
+    }
   }
   return artifacts;
+}
+
+// Identifier suffixes have no maximum width. Compare significant decimal
+// digits by length and then lexically, without rounding through Number.
+export function identifierDigits(digits) {
+  return digits.replace(/^0+/, '') || '0';
+}
+
+export function greaterIdentifierNumber(left, right) {
+  return left.length === right.length ? left > right : left.length > right.length;
 }
 
 // Identifier numbers written with a prefix, e.g. `AC-007`. A `#` before the
 // identifier marks a reference into another file, which is not counted as a
 // local identifier.
-export function identifierNumbers(text, prefix) {
+export function highestIdentifierNumber(texts, prefix) {
   const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`(?<![A-Za-z0-9_#-])${escapedPrefix}-(\\d{3,})(?![0-9])`, 'g');
-  return [...text.matchAll(pattern)].map((match) => Number(match[1]));
+  let highest = '0';
+  for (const text of texts) {
+    if (text === null) continue;
+    const localText = QUALIFIED_PREFIXES.includes(prefix) ? withoutLinkLabels(text) : text;
+    for (const match of localText.matchAll(pattern)) {
+      const digits = identifierDigits(match[1]);
+      if (greaterIdentifierNumber(digits, highest)) highest = digits;
+    }
+  }
+  return highest;
 }
 
 export function formatId(prefix, number) {
@@ -202,7 +241,7 @@ export function qualifiedReferences(text) {
 // so its text is not a bare mention. Blank that text; a link whose text and
 // target disagree is left alone and still reported.
 export function withoutLinkLabels(text) {
-  return text.replace(/\[((?:F|D|DOC)-\d{3,})\]\(([^)\s]*\.md#((?:F|D|DOC)-\d{3,}))\)/g,
+  return text.replace(/\[((?:F|D|DOC)-\d{3,})\]\(((?:[^()\s\\]|\\[^\s])*\.md#((?:F|D|DOC)-\d{3,}))\)/g,
     (link, label, target, id) => (label === id ? `[](${target})` : link));
 }
 
@@ -303,6 +342,10 @@ export function acceptanceMentions(text) {
   return bareIds(lines.map(({ line }) => line).join('\n'), ['AC']);
 }
 
+export function acceptanceNumber(id) {
+  return identifierDigits(id.slice('AC-'.length));
+}
+
 // Acceptance conditions in a scope document. Definitions are list items that
 // start with the identifier, e.g. "- `AC-001`: ...", outside code blocks
 // (PROTOCOL.md, Acceptance Traceability).
@@ -310,7 +353,9 @@ export function acceptanceMentions(text) {
 // "## Previous Cycles" to the end belongs to earlier cycles that reused this
 // document.
 export function acceptanceInventory(text) {
-  const inventory = { current: [], retired: [], previous: [], duplicates: [] };
+  const ids = { current: new Set(), retired: new Set(), previous: new Set() };
+  const numbers = { current: new Set(), retired: new Set(), previous: new Set() };
+  const duplicates = [];
   let section = 'current';
   for (const entry of markdownLines(text)) {
     const name = sectionName(entry);
@@ -321,9 +366,11 @@ export function acceptanceInventory(text) {
     }
     if (entry.fenced) continue;
     for (const id of definedIds(entry.line)) {
-      if (inventory[section].includes(id)) inventory.duplicates.push(id);
-      else inventory[section].push(id);
+      const digits = acceptanceNumber(id);
+      if (numbers[section].has(digits)) duplicates.push(id);
+      numbers[section].add(digits);
+      ids[section].add(id);
     }
   }
-  return inventory;
+  return { current: [...ids.current], retired: [...ids.retired], previous: [...ids.previous], duplicates, numbers };
 }
