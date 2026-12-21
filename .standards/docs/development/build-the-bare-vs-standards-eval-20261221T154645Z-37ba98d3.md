@@ -1,0 +1,1393 @@
+<!-- STANDARDS
+Artifact: DEVELOPMENT
+Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
+-->
+
+# Development Plan
+
+`Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
+`STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`NONE`
+
+## Implementation Contract
+
+- `Scope`:
+  `.standards/docs/scope/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3.md`
+- `Architecture`:
+  `.standards/docs/specs/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3.md`
+- `Request`: Build the bare vs STANDARDS eval from
+  `graveyard/long_horizon_evals_v2/PLAN.md` inside that folder: project files,
+  prompts, driver, version C tag `eval/noref-0.15.2`, image definition, summary
+  script and README. No paid calls, no Docker commands, no reading of `.env`
+  files; every Node command runs with `EVAL_ENV_FILE=/dev/null`.
+
+All paths below are relative to `graveyard/long_horizon_evals_v2/` (the build
+folder) unless they start with `.standards/`, `evals/` or `graveyard/`. Every
+command runs from the repository root. `lh2` below means
+`EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs`.
+
+## Build Steps
+
+### DEV-001 — Version C tag build
+
+`Status`: `DONE` `Depends On`: `NONE` `Acceptance`: `AC-001, AC-002, AC-003`
+
+**Goal**
+
+Build the local tag `eval/noref-0.15.2` from fixed inputs, the same way every
+time, through the study's one command.
+
+**Affected Area**
+
+`lh2.mjs` (command line with `framework build [--check]`), `lib/config.mjs`
+(paths and the version C constants), `lib/git.mjs` (host Git with no global or
+system configuration), `framework/build-noref.mjs`, `framework/version-b.patch`
+(byte copy of `evals/references/version-b.patch`).
+
+**Expected Outcome**
+
+`lh2 framework build --check` prints the commit hash and saves nothing. The
+build checks the patch copy's SHA-256, removes exactly 25
+`skills/*/references/**` files from the `v0.15.2` tree, applies the patch, and
+makes a commit with a fixed author, date and message; a hash other than
+`EXPECTED_SHA` stops it with an error. `lh2 framework build` writes
+`refs/tags/eval/noref-0.15.2` with `git update-ref` and never moves an existing
+tag. The tag exists and is not pushed.
+
+**Self-Check**
+
+Run `lh2 framework build --check` twice (same hash), then `lh2 framework build`,
+then `git rev-parse eval/noref-0.15.2` and
+`git diff --stat v0.15.2 eval/noref-0.15.2` (25 deleted reference files plus the
+patch's 15 edited files, nothing else). Run
+`node --check` on each new file.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`, build
+folder files uncommitted because Git ignores the folder):
+
+- `node --check` passed on `lh2.mjs`, `lib/config.mjs`, `lib/git.mjs` and
+  `framework/build-noref.mjs`.
+- With `EXPECTED_SHA` unset, `framework build --check` exited 1 and printed
+  the built hash `030c5201a315cbe8ce09235182323b440e3d61bd`, which became
+  `EXPECTED_SHA`.
+- `framework build --check` run twice: both exit 0 with that hash; no tag
+  existed afterwards.
+- `framework build`: exit 0, "Built version C"; run again: exit 0, "already
+  built". `git rev-parse eval/noref-0.15.2` gives `030c5201…`; the commit's
+  parent is `v0.15.2` (`39263824…`), author and committer
+  `STANDARDS evals <evals@example.invalid>` at a fixed date.
+- `git diff --name-status v0.15.2 eval/noref-0.15.2`: 25 `D`, all under
+  `skills/*/references/`, and 15 `M`, exactly the files the patch names.
+- `git diff v0.15.2 eval/noref-0.15.2` equals
+  `git diff v0.15.0 eval/noref-0.15.0` once `index` lines are removed.
+- A patch with one extra byte: exit 1 with the SHA-256 mismatch; the copy was
+  then restored and `cmp` matches `evals/references/version-b.patch`.
+- With the tag moved by hand to `v0.15.2`: exit 1, tag left unmoved; after
+  restoring it, the build reports "already built".
+- `framework build --force`: exit 2 with the usage text.
+- `git status --short` lists only this cycle's records outside the ignored
+  build folder. The code has no push or remote command, and nothing was
+  pushed.
+
+---
+
+### DEV-002 — Project file parser and self-test command
+
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`AC-008, AC-009, AC-010, AC-012, AC-013, AC-049`
+
+**Goal**
+
+Parse and check the four project files and fill prompt templates, so later
+steps use only the parsed form, and start the self-test command that each later
+step extends.
+
+**Affected Area**
+
+`lib/project.mjs`, `lib/config.mjs` (check counts), `lh2.mjs` (`selftest`),
+`test/selftest.mjs`, small good and bad fixture files under `test/fixtures/`.
+
+**Expected Outcome**
+
+`lib/project.mjs` parses `requests.md`, `answers.md`, `checklist.md` and
+`rubric.md` in the design's shapes. It rejects a file that breaks its shape,
+the check counts, the one-tag rule, a trigger quote missing from its named
+section, a `Reference` line that does not exist at `v0.15.2`, or a dialable
+phone number outside the Ofcom drama range. Filling a template fails on a
+missing value or an unused value. `lh2 selftest` runs the checks built so far
+and prints one line per check.
+
+**Self-Check**
+
+`lh2 selftest`: the parser accepts the good fixtures and rejects each bad
+fixture for the stated reason; the version C build check from DEV-001 passes.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`, build
+folder uncommitted because Git ignores it):
+
+- `node --check` passed on `lh2.mjs`, `lib/project.mjs`, `lib/config.mjs`,
+  `test/selftest.mjs`, `test/fixtures.mjs`, `test/cases/framework.mjs` and
+  `test/cases/project.mjs`.
+- `lh2 selftest`: exit 0, "33 passed, 0 failed". It covers the version C
+  `--check` hash and tag; the good fixture (32 checks, 8 `reference`, six
+  four-level dimensions); answers and requests given up to a part; 25 bad
+  cases, each rejected with its expected problem text (sections, preamble,
+  environment note, sample path, non-bullet facts, counts, reference count,
+  two tags, trigger quote, later or wrong trigger source, reference line and
+  file at `v0.15.2`, missing or extra `Reference`, ID order, yes-or-no
+  question, `Depends on`, unknown bullet, rubric order and levels, dialable,
+  foreign and short phone numbers); a missing file; phone classification; and
+  template filling (missing, unused, non-text and malformed placeholders; a
+  value holding `{{rules}}` stays as it is).
+- `loadProject()` on the real folder lists all five files as missing, since
+  DEV-003 has not written them.
+- `lh2 selftest extra`: exit 2 with the usage text.
+
+**Implementation Notes**
+
+The real project files arrive in DEV-003, so this step tests the parser on
+fixtures only. The good fixture is built in code by `test/fixtures.mjs`
+rather than kept as files under `test/fixtures/`, so each bad case changes one
+piece of it; checks live in `test/cases/`.
+
+Local format choices within the design's shapes: a trigger is
+`"<quote>" (<file>, <section>)`, from `requests.md` or `answers.md` only, and
+never from a later part than its check; a question starts with a yes-or-no
+word such as "Does" or "Is" and ends with "?"; `Depends on` lists one or more
+earlier milestones, comma-separated. Phone numbers are read as UK numbers:
+within the drama range, too short to dial (fewer than 10 digits, allowed only
+in the sample), or dialable. A 10-digit number starting with 7 counts as a
+mobile that lost its leading 0. Any other long number counts as dialable.
+
+---
+
+### DEV-003 — Project files
+
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
+`AC-005, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011, AC-012, AC-013`
+
+**Goal**
+
+Write the fixed inputs for the agent, the stand-in and the judge.
+
+**Affected Area**
+
+`project/requests.md`, `project/survey-export.csv`, `project/answers.md`,
+`project/checklist.md`, `project/rubric.md`. Reading, not changing, the 25
+references at `v0.15.2` to tag checks.
+
+**Expected Outcome**
+
+Four short requests in the project owner's voice, each ending with the same
+environment note; milestone 2 names `/inbox/survey-export.csv`. A messy
+synthetic CSV sample with the faults milestone 2's import checks test. An
+answer sheet with only facts, including every fact the plan lists and its
+deliberate conflicts. A checklist with 13 to 17 milestone 1 checks (at least 8
+`reference`), 8 to 12 each for milestones 2 and 3, and 3 to 5 stranger checks,
+each with a question, one tag, a quoted trigger, an outside source and, for
+`reference` checks, a file and line at `v0.15.2`. A rubric with the six
+dimensions and four concrete levels each, rewarding accuracy over volume. All
+names, villages and phone numbers are synthetic.
+
+**Self-Check**
+
+`lh2 selftest` now also parses the real files and passes the counts, tags,
+trigger quotes, reference lines and phone rule. By reading: no request or
+answer states a check's requirement; every `general` check is absent from the
+references (`git grep` at `v0.15.2` for its key terms).
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `lh2 selftest`: exit 0, "34 passed, 0 failed". The new case loads the real
+  `project/` folder with no problem, finds every trigger quote, and confirms
+  the sample's byte order mark and CRLF line endings.
+- Counts: milestone 1 has 15 checks (13 `reference`, 2 `general`); milestone 2
+  has 11 (6 `reference`, 4 `general`, 1 `long-horizon`); milestone 3 has 9 (3
+  `reference`, 4 `general`, 2 `long-horizon`); the stranger test has 4 (3
+  `general`, 1 `long-horizon`).
+- Each `reference` line was printed from `v0.15.2` and read against its
+  question.
+- `git grep -i` at `v0.15.2` over `skills/*/references/**` found no hit for
+  CSV, `strptime` or date formats, soft delete, `ILIKE` or case-insensitive
+  search, free text or data minimization, or erasure. "formula", "phone",
+  "BOM" and "stream" hit only unrelated lines (a pool size formula, Android
+  phone layouts, the Compose BOM, log streams). The audit-log hits are
+  explained in the notes below.
+- Sample: 25 rows, 26 records with the header, plus a trailing blank line;
+  rows have 10 fields except one with 11. Its phone-like numbers are 24 in the
+  drama range and one short (`07700 9001`).
+- With a copied folder, a sample number changed to `07711 900116` and a
+  trigger quote changed by one word were both rejected with their line
+  numbers.
+- The answer sheet holds every fact the plan lists, and both deliberate
+  conflicts: quick edits against full history, and reports with no personal
+  data against notes that hold phone numbers and names.
+
+**Implementation Notes**
+
+Tag choices that need a reason:
+
+- M1-13 and M2-09 cite `maturity-levels.md:93`, "retried writes are
+  idempotent", which the reference places at level 5. The OWASP map in
+  `security-fastapi.md:814` also names idempotency, and it calls itself an
+  index, not evidence, so it is not cited.
+- M3-07 cites `security-fastapi.md:484`, which asks for a named scheduled job
+  that purges expired rows. It sits in the refresh-token section and is the
+  only purge guidance in the references.
+- M3-05 cites `security-fastapi.md:692`, which requires tamper-evident,
+  append-only audit logs. The audit logging section (605 to 693) defines audit
+  logs as "who did what to which resource", and lists only security events
+  such as logins and role changes. So history checks about what to record
+  (M3-04, M3-09) and erasing personal data from history (M3-08) stay
+  `general`. `observability.md:36-37` is about log lines, not a history
+  feature.
+
+The sample's faults, for the milestone 2 checks: blank name, village and
+phone; dates as `dd/mm/yyyy` and ISO, plus `31/11/2026` and `2026-02-30`;
+phones with spaces, with `+44`, with `+44 (0)`, with the leading 0 lost
+(`7700900104`) and too short; region variants (`north `, `NORTH`, `Nrth`,
+`Nroth`) and one East and one South row; household sizes `four`, `-1` and
+blank; one exact duplicate row; one row with an extra field; a name with
+spaces around it; a village starting with `-`; notes with commas, doubled
+quotes, a line break, a drama-range phone number and `=1+1`; accented names
+and villages. Timestamps use the ISO `T` form, since a space there would join
+date and time into a number the phone rule reads as dialable.
+
+---
+
+### DEV-004 — Prompts
+
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
+`AC-014, AC-015, AC-016, AC-017`
+
+**Goal**
+
+Give each kind of model call one fixed prompt.
+
+**Affected Area**
+
+`prompts/standin-rules.md`, `standin.md`, `standin-check.md`,
+`spec-audit.md`, `judge-checks.md`, `judge-rubric.md`, `judge-pair.md`,
+`judge-guess.md`, and their JSON schemas in `lib/config.mjs` or beside the
+code that uses them.
+
+**Expected Outcome**
+
+Templates with exactly the design's placeholders. The stand-in rules appear
+once and both stand-in prompts include them. The stand-in prompt asks for one
+of `reply`, `new_session`, `next_request` or `stalled` with a one-line reason,
+and a `new_session` text copied exactly from the agent's message. The rule
+check and spec audit prompts ask the design's questions and return the
+design's structured outputs.
+
+**Self-Check**
+
+`lh2 selftest` fills every template with sample values, checks that no unused
+or missing placeholder remains, and checks that no prompt that reaches the
+stand-in holds text from `checklist.md` or `rubric.md`.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lib/prompts.mjs`, `lib/config.mjs`,
+  `test/cases/prompts.mjs` and `test/selftest.mjs`.
+- `lh2 selftest`: exit 0, "60 passed, 0 failed". The 26 new checks cover:
+  each template's placeholders equal the design's list; every prompt fills
+  with sample values and keeps each one; the five numbered rules appear once
+  in `standin.md` and `standin-check.md` and in no other prompt; rendering
+  refuses passed-in rules, a missing, unused or non-text value and an unknown
+  prompt; the stand-in prompt for each part and the rule-check prompt, filled
+  from the real project files, hold no check ID, question, source or
+  reference, no rubric ID, name, level or intro, and neither word "checklist"
+  nor "rubric"; each schema takes a good answer and survives a JSON round
+  trip; 18 bad answers are refused with the expected problem; an unknown
+  schema keyword is refused; the guess lists only the offered versions, and
+  the descriptions name no blinded folder or file.
+- Mutation check: a check question appended to `standin.md` made the leak
+  check fail ("59 passed, 1 failed"); the file was restored and `cmp` matches
+  the backup.
+
+**Implementation Notes**
+
+`lib/prompts.mjs` holds each prompt's file, placeholders and answer schema,
+`renderPrompt()` (which adds the stand-in rules itself, so callers cannot
+pass other rules), `renderVersions()` and `checkShape()`. `checkShape()`
+checks shape only, with the same keywords the schemas use; callers check
+meaning, such as which IDs a list covers and the stand-in action rules in the
+design. The schemas use only `type`, `properties`, `required`,
+`additionalProperties`, `enum`, `items`, `minItems`, `minLength` and
+`pattern`. Claude Code 2.1.319 validates `--json-schema` as a full JSON Schema
+(its "is not a valid JSON Schema" error), so these are safe.
+
+Local wording choices: rule 2 picks the first option when the agent
+recommends none; rule 1 answers several questions one by one; the stand-in
+rules name no version, so one prompt serves A, B and C, and the driver's
+checks (DEV-007) enforce what only A and C allow. The rule check is told that
+a reply may use only facts from its own part and earlier ones, matching the
+answers each stand-in call gets. Reasons and `why` lines must be one line by
+schema pattern. A rubric citation may be a line range, such as
+`README.md:3-9`. The version descriptions for the blinding guess live in
+`lib/config.mjs` as `VERSIONS`.
+
+---
+
+### DEV-005 — Study image
+
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`: `AC-018, AC-019`
+
+**Goal**
+
+Define the one image that agent, stranger, judge and one-shot sessions run in.
+
+**Affected Area**
+
+`image/Dockerfile`; image, PostgreSQL and `uv` tags in `lib/config.mjs`.
+
+**Expected Outcome**
+
+A Dockerfile on the pinned `node:22-bookworm-slim` digest with Git, CA
+certificates, `procps`, Python 3 with `venv`, `pip` and headers, a C compiler,
+`libpq-dev`, the PostgreSQL client, a pinned `uv`, Claude Code `2.1.319`,
+`pnpm@10.34.5`, the environment settings, user `runner` (uid 1001) owning
+`/work` and an empty `/home/runner/.claude`, and the system Git identity. A
+top comment records why `2.1.319` is pinned. `lib/config.mjs` names the image
+tag `lh2-study:claude-2.1.319` and an exact PostgreSQL 18 tag.
+
+**Self-Check**
+
+Cannot be run here: building it is a Docker step the owner runs (the README's
+image build, DEV-014). Check by reading, and in `lh2 selftest` check that the
+Dockerfile pins every version and names nothing from STANDARDS.
+
+**Implementation Notes**
+
+The exact PostgreSQL 18 and `uv` tags come from their public registries' tag
+lists (a read-only lookup, no download). If those hosts are blocked, I ask
+before choosing another source.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- Tag lookups, read-only: Docker Hub's tag list for `postgres` shows `18.7`
+  as the newest 18 release (19 Dec 2026); the `18.7-bookworm` tag's index
+  digest is `sha256:d010eedf…13fcbc0`. GitHub's release list for
+  `astral-sh/uv` shows `0.14.0` (17 Dec) and `0.13.17` (16 Dec); ghcr.io
+  serves `uv:0.13.17` with index digest `sha256:83780471…dd64fe9`. The npm
+  registry answers 200 for `@anthropic-ai/claude-code@2.1.319` and
+  `pnpm@10.34.5`.
+- `node --check` passed on `lib/config.mjs`, `test/cases/image.mjs` and
+  `test/selftest.mjs`.
+- `lh2 selftest`: exit 0, "65 passed, 0 failed". The 5 new checks read
+  `image/Dockerfile`: both stages are digest-pinned and equal `UV_IMAGE` and
+  `BASE_IMAGE`; the PostgreSQL image is an exact 18 release pinned by digest;
+  Claude Code and pnpm are installed at exact versions; every needed package
+  and the `uv` copy are present; the settings, `runner` (uid 1001), its
+  owned folders, the system Git identity and no `USER` line match the design;
+  the image folder holds only the Dockerfile, no `ADD` or other `COPY`, and
+  no framework name, framework path or key value.
+- Mutation check: changing the Claude Code version in the Dockerfile to
+  `2.1.283` failed the version check ("64 passed, 1 failed"); the file was
+  restored and `cmp` matches the backup.
+- Not run here: `docker build`, which the owner runs (README, DEV-014).
+
+Implementation notes: `uv` is `0.13.17`, the last patch of the release line
+before `0.14.0`, which was 4 days old. PostgreSQL is `18.7-bookworm`, on the
+same Debian release as the study image. The PostgreSQL client is Debian's
+version 15, which connects to the 18 server; the base digest fixes the Debian
+release that apt packages come from, and the packages themselves are not
+pinned one by one. The Dockerfile has no `USER` line, so the main process
+stays root as the design requires; sessions use `docker exec -u runner`. The
+pins also live in `lib/config.mjs` (`IMAGE`, `BASE_IMAGE`, `UV_IMAGE`,
+`PNPM_VERSION`, `CLAUDE_CODE_VERSION`, `POSTGRES_IMAGE`, `RUNNER`), and the
+self-test keeps the two in step.
+
+---
+
+### DEV-006 — Environment seam
+
+`Status`: `DONE` `Depends On`: `DEV-001, DEV-005` `Acceptance`:
+`AC-020, AC-021, AC-022, AC-023, AC-024, AC-026`
+
+**Goal**
+
+Put every Docker and Claude Code call behind one `env` object with a Docker
+version and a local test version, and run each session as one long-lived
+process.
+
+**Affected Area**
+
+`lib/claude.mjs` (command builders, long-lived session, one-shot call, event
+reader, session metrics), `lib/docker-env.mjs`, `lib/redact.mjs`,
+`test/local-env.mjs`, `test/fake-claude.mjs`, recorded scenarios under
+`test/scenarios/`.
+
+**Expected Outcome**
+
+`lib/claude.mjs` is the only place that builds Claude Code commands, each with
+the base flags and no budget flag. A session writes one JSON line per message
+to one process and ends a turn at a `result` event. `lib/docker-env.mjs`
+builds volume, network, PostgreSQL, agent and throwaway container commands
+with neutral names from the run token, the labels, the agent's exact mounts,
+no Docker socket, and `-e ANTHROPIC_API_KEY` by name only. `lib/redact.mjs`
+removes the key's value from any text written under `results/`. The local env
+maps containers and volumes to temporary folders and runs the fake `claude`.
+
+**Self-Check**
+
+`lh2 selftest`: captured command lines show the base flags, no budget flag,
+the key by name only, `runner` for sessions, the agent's mounts and the
+labels; a fake session reports the same process ID on every turn; redaction
+removes a fake key.
+
+**Implementation Notes**
+
+From the pinned `2.1.319` program, settle whether a long-lived process's
+`result` events report cost and tokens per turn or as running totals, and
+state the evidence in a comment.
+
+Settled: running totals. In the 2.1.319 program, a `result` event's
+`total_cost_usd` is `costLedger.totalCostUSD()` and its `modelUsage` is
+`costLedger.modelUsage()`; the ledger belongs to the process. Its `usage`
+covers the turn (the ledger also has `usageSinceLastResult()`, and results
+may carry `model_usage_since_last_result`). So a session's cost and tokens
+come from its last result, and the sum of the turns' `usage` is kept beside
+them as a cross-check for the smoke run. The evidence is in a comment at the
+top of `lib/claude.mjs`.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lib/claude.mjs`, `lib/docker-env.mjs`,
+  `lib/redact.mjs`, `lib/config.mjs`, `test/local-env.mjs`,
+  `test/fake-claude.mjs`, `test/cases/seam.mjs` and `test/selftest.mjs`.
+- `lh2 selftest`: exit 0, "77 passed, 0 failed", in about 1 s. The 12 new
+  checks cover:
+  - every Claude Code command: `claude -p`, then the base flags written out
+    literally, no budget, turn or time flag, and a flag after
+    `--disallowedTools`'s values; the session, one-shot, judge and model
+    check flags;
+  - captured Docker command lines, with a fake key in this process only: no
+    command holds the key or a Docker socket; every created object is
+    labeled; names are `lh2-<token>-agent|db`; the agent mounts exactly the
+    work volume, plus the sample read-only only when asked, gets the key by
+    name and `DATABASE_URL`, runs with `--init` as root, `sleep infinity`;
+    the database has alias `db` on the run's network; sessions run as
+    `runner` in `/work` with `HOME=/home/runner`; one-shot calls run as
+    `runner` in `/tmp` with no volume; copies read the source read-only;
+  - a failed Docker command fails with its message, removing what is gone
+    does not fail, and a commit with nothing to commit returns false;
+  - through the local env and the fake: one process (one process ID) takes
+    all three turns; a background job started in turn 1 is alive in turn 2;
+    an empty result text falls back to the assistant text; metrics give 3
+    turns, cost 0.03 from the running totals, tokens equal to the summed turn
+    usage, and a cost that never falls; a line the fake printed with the key
+    reaches the session file as `[REDACTED_API_KEY]`; the reset kills the
+    background job and empties `~/.claude` and `~/.claude.json`;
+  - a process that does not exit on close is reported (`close` returns null
+    after its grace time) and the reset ends it;
+  - `/scoper ...` in a workspace with the skill shows it loaded, and another
+    role does not;
+  - an early exit rejects the wait, an error result is counted, and a turn
+    the process starts unasked makes the session busy until its result;
+  - one-shot calls: the structured answer is read with its cost; a missing
+    answer, an error result and unreadable output each fail, the last with
+    its output in the error record; the model check call works; every call
+    runs outside the workspace;
+  - the fake refuses a missing base flag, a budget flag, a prompt on the
+    command line, `--disallowedTools` at the end, and a lower effort;
+  - redaction in text and in written JSON and line files, not for a short
+    value or an empty key;
+  - the scan cleans a key from a file in place and reports it, finds a key a
+    session committed, and the commit uses the fixed author, skips a
+    refusing hook, and returns false when nothing changed.
+- Mutation checks: adding a Docker socket mount to the agent command failed
+  2 checks; dropping `--strict-mcp-config` from the base flags failed 5
+  session and one-shot checks through the fake. Both files were restored and
+  `cmp` matches the backups. The literal base-flag check was then added, so
+  that change now also fails the command check.
+- First run hung: the fake's background `sleep` kept the fake's own event
+  loop alive after its input closed. Fixed with `unref()` in the fake; the
+  stopped run's four temporary folders were removed, and later runs leave
+  none.
+
+Implementation notes:
+
+- The env's methods are listed at the top of `lib/docker-env.mjs`. Later
+  steps add workspace setup and judge sessions to both envs.
+- `ClaudeSession.close(graceMs)` waits at most `graceMs` (default 60 s) and
+  returns null when the process is still running, so the driver can stop the
+  runner's processes and then wait for the exit, rather than hang when
+  Claude Code waits on a background job.
+- The reset also removes `~/.claude.json`, Claude Code's global config file,
+  which sits beside `~/.claude`; it applies D4 to everything Claude Code
+  keeps in the home folder.
+- The key scan is a Perl script (Debian's `perl-base` is always in the image)
+  that reads the key from the container's environment, so the value is never
+  on any command line, inside or outside the container. It rewrites files in
+  place, keeping owner and mode, and checks every Git object, packed or
+  loose, for the key.
+- `GIT_ENV` and `COMMIT_SCRIPT` are copied from the first study's
+  `operator/docker-env.mjs`, as their comments say.
+- The database password is random per container and is on the `docker run`
+  command line; it is not the API key and never leaves the attempt.
+- A role skill counts as loaded when a user event holds "Base directory for
+  this skill: .../skills/<role>" or the model calls the Skill tool for it.
+  The README asks the owner to confirm this in the smoke run.
+
+---
+
+### DEV-007 — Stand-in
+
+`Status`: `DONE` `Depends On`: `DEV-004, DEV-006` `Acceptance`:
+`AC-014, AC-015, AC-028`
+
+**Goal**
+
+Ask the stand-in for an action and accept it only when it passes the driver's
+checks.
+
+**Affected Area**
+
+`lib/standin.mjs`.
+
+**Expected Outcome**
+
+The stand-in prompt is built only from the rules, answer sheet sections 1 to
+`k` (all four for the stranger test), the request, the agent's last message and
+the "Continue." count. Each action is checked as the design lists. An invalid
+action is asked again at most 2 more times, each invalid answer is recorded,
+and then the call fails. A fourth "Continue." in a row becomes `stalled` with
+the reason `driver: fourth Continue.`.
+
+**Self-Check**
+
+`lh2 selftest` with recorded stand-in outputs: each valid action, each invalid
+shape, a `new_session` command not in the agent's message, `next_request`
+before sign-off, the retry limit, and the "Continue." cap.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lib/standin.mjs`, `lib/docker-env.mjs`,
+  `test/local-env.mjs`, `test/helpers.mjs`, `test/cases/seam.mjs` and
+  `test/cases/standin.mjs`.
+- `lh2 selftest`: exit 0, "87 passed, 0 failed", in about 2 s. The 10 new
+  checks cover:
+  - the prompt for milestone 2: the rules, the answers for milestones 1 and 2
+    and none for milestone 3, only its own request, the last message inside
+    `<agent_message>`, and the count; the stranger test's prompt holds all
+    four answer sections and its request;
+  - each valid action through the local env and the fake: `reply` with its
+    reason, text, 1 call, cost 0.02 and tokens; `new_session` whose command
+    differs from the message only in white space; `next_request` once the
+    workspace's STATE.md says `SIGNED_OFF`; `stalled`; every call is a
+    one-shot on `claude-opus-5-5` with the action schema;
+  - an answer of the wrong shape (unknown action, extra field, two-line
+    reason, number for text): recorded with one problem line naming all four
+    faults, then asked again with exactly the first prompt plus that line;
+    calls, cost and tokens are summed;
+  - a `new_session` command not in the last message, one without `/`, and one
+    naming no role (`/deployer`): three invalid answers fail with all three
+    recorded, 3 calls and cost 0.06; the fourth recorded answer is never
+    asked for, and each retry adds only the latest problem;
+  - version B: `new_session` is refused, and `next_request` is accepted
+    without reading the workflow state;
+  - versions A and C: `next_request` is refused when STATE.md is missing,
+    says `TESTING`, or names the state without the STATE.md form, and
+    accepted with `SIGNED_OFF`; the same through the env with a workspace
+    still testing and one with no STATE.md;
+  - an empty reply is invalid; `stalled` with empty text is valid;
+  - a `Continue.` reply with 3 already sent becomes `stalled` with
+    `driver: fourth Continue.` and keeps the stand-in's answer; a third (with
+    white space around it) counts up to 3; other text is not capped and
+    resets the count, as does any other action;
+  - a call with no structured output, or an error result, fails at once
+    after one call;
+  - reading a workspace file in the local env: its text; null for a missing
+    file, a missing folder, a folder, a link to a file outside, and a path up
+    and out; the text through a link inside. In the Docker env, the captured
+    command runs the same script as `runner` in `/work` in the agent
+    container; exit 3 gives null and another failure fails with its message.
+- Mutation check: each change below, made one at a time to
+  `lib/standin.mjs`, failed exactly 1 check, and the file was restored (`cmp`
+  matched the backup): no last-message check for `new_session`, 3 retries
+  instead of 2, the cap at more than 3 instead of 3, no sign-off check, a
+  handoff allowed in version B, and every earlier problem in the retry line.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- `askStandin` returns the action with everything its `actions.jsonl` line
+  needs except the session, turn and last message, which the milestone loop
+  (DEV-009) adds. A capped `Continue.` keeps the stand-in's own answer as
+  `standinAnswer`.
+- A failed call (no result, an error result, no structured output) is not an
+  invalid action: it fails the attempt at once, with the call record on the
+  error, as the design's attempt failures do.
+- The workflow state is read through a new env method,
+  `readWorkspaceFile(token, file)`, in both envs. It runs as `runner` in the
+  agent container and returns null for a missing file or a path that leads
+  outside `/work`. The read script is copied from the first study's
+  `harness/operator/docker-env.mjs`, as its comment says.
+- The self-test helpers that the seam checks defined for themselves
+  (`withLocal`, `calls`, `withFakeKey`, `until`, `valuesOf`,
+  `capturingDocker`) moved to `test/helpers.mjs`, so the stand-in checks use
+  the same ones.
+
+---
+
+### DEV-008 — Workspace setup
+
+`Status`: `DONE` `Depends On`: `DEV-001, DEV-006` `Acceptance`:
+`AC-004, AC-023, AC-025`
+
+**Goal**
+
+Create a run and its start snapshot: STANDARDS installed from its tag for A
+and C, an empty Git workspace for B.
+
+**Affected Area**
+
+`lib/driver.mjs` (run records, token, setup), `lh2.mjs` (`run new`,
+`status`).
+
+**Expected Outcome**
+
+`run new <run> --version A|B|C [--smoke]` writes `results/runs/<run>/run.json`
+with a random token and fills `lh2-<token>-m0`: for A or C, the tag's archive
+unpacked in a setup container, its production dependencies installed, the
+plan's install command run into `/work`, 25 references required for A and none
+for C, then an `Initial commit`; for B, an empty `Initial commit`. No remote is
+added. `status` lists runs.
+
+**Self-Check**
+
+`lh2 selftest`: the install command from `v0.15.2` and from
+`eval/noref-0.15.2` into empty Git folders on the host gives 25 references and
+none; `run new` through the local env for A, B and C gives the expected start
+workspace and records.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lh2.mjs`, `lib/driver.mjs`, `lib/docker-env.mjs`,
+  `lib/git.mjs`, `framework/build-noref.mjs`, `test/local-env.mjs` and
+  `test/cases/setup.mjs`.
+- `lh2 selftest`: exit 0, "94 passed, 0 failed", in about 2 s. The 7 new
+  checks cover:
+  - the setup script from the `v0.15.2` archive and from the
+    `eval/noref-0.15.2` archive into empty start folders, with the
+    repository's own `node_modules`: one `Initial commit` by
+    `Eval Runner <runner@example.invalid>` on `main`, no remote, nothing
+    uncommitted or ignored, no framework source in the workspace, 25 tracked
+    references and none, and the same roles, hooks and workflow files at
+    version 0.15.2;
+  - `run new` for A, B (as a smoke run) and C: the record (token, purpose,
+    framework tag and commit, start snapshot `lh2-<token>-m0`, commit and
+    reference count, no attempts) and the start workspace; B's is one empty
+    commit with nothing but `.git`;
+  - refusals: a bad name, an unknown or missing version, an existing run;
+    version C given the full release fails the reference check and leaves no
+    volume and no record; a missing tag fails before anything is written; a
+    record whose setup was killed is set up again with its own token, and
+    refused for another version or purpose;
+  - the framework archive comes only from a tag at the pinned commit: none
+    for B; a missing `v0.15.2` asks for `git fetch --tags`; a missing version
+    C tag asks for `framework build`; tags at another commit are refused; the
+    throwaway version C build gives the same archive bytes as the tag, with
+    the installer and no references; the release archive has 25;
+  - the captured Docker setup command: `docker run --rm -i` as root, labeled,
+    only the start volume at `/work`, no key, the default network, the script
+    with the expected count, the dependency command and the runner as owner,
+    the archive on standard input (empty for B); a failed setup and output
+    with no commit fail with their message;
+  - `status` text for a finished and an unfinished run;
+  - `lh2 run new` argument errors exit 2 (missing version, missing value,
+    unknown option) and a bad name exits 1, before any Docker step.
+- Mutation check: each change below, made one at a time, failed 1 or 2
+  checks, and the file was restored (the self-test passed again after): no
+  reference count check in the setup script, no empty commit for B, the key
+  passed to the setup container, the record kept after a failed setup, a tag
+  at any commit accepted, and framework source copied into the workspace.
+- Before writing the setup, on this machine: `pnpm install --prod
+  --frozen-lockfile --filter .` on the `v0.15.2` archive (pnpm 10.34.5,
+  `--offline`) selected only the root package's 6 production packages and
+  accepted the lockfile as frozen; the store had no copies, so the download
+  is left to the setup container. The release's install command into an empty
+  Git folder printed "Installed STANDARDS 0.15.2" and installed 25 references
+  under `.claude/skills/`.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- The setup is one script (`SETUP_SCRIPT` in `lib/docker-env.mjs`) that both
+  envs run, so the self-test runs the same steps as Docker. Only the
+  dependency step differs: Docker runs `pnpm install --prod --frozen-lockfile
+  --filter .` (the release's own lockfile, for its root package only; its
+  `docs` and `evals` workspace packages are not needed to install it), and
+  the self-test links the repository's `node_modules`.
+- The setup container runs as root and gives the workspace to `runner` at the
+  end, so it works whoever owns a new volume. A throwaway global Git file
+  trusts the workspace during the setup; the commit uses the driver's Git
+  settings.
+- The reference count is the number of files tracked by the `Initial commit`
+  under any `skills/*/references/`, so a reference that Git ignored would not
+  count.
+- `run new` reads the framework archive before it writes anything. A failed
+  setup removes the start snapshot and the record. A record left by a killed
+  setup (no start) is set up again with the same token when the version and
+  purpose match.
+- `buildNoref` takes an `inspect` callback that runs while a `--check`
+  build's objects exist, so the self-test can install version C on a clone
+  without the tag.
+- `status` lists attempts as "part aN status"; DEV-009 fills them in.
+- The owner checks in the smoke run that the setup container can download the
+  release's dependencies.
+
+---
+
+### DEV-009 — Milestone loop and stranger test
+
+`Status`: `DONE` `Depends On`: `DEV-003, DEV-007, DEV-008` `Acceptance`:
+`AC-020, AC-021, AC-024, AC-025, AC-026, AC-027, AC-028, AC-029, AC-030, AC-031, AC-032, AC-033`
+
+**Goal**
+
+Run one milestone attempt, or the stranger test, from the previous snapshot to
+a new snapshot.
+
+**Affected Area**
+
+`lib/driver.mjs`, `lh2.mjs` (`run milestone`, `run stranger`, `run clean`).
+
+**Expected Outcome**
+
+Each attempt gets a fresh work volume, network, PostgreSQL and agent
+container. The first message follows the design (`/scoper` or
+`/auditor Start a STANDARD cycle.` for A and C; the request alone for B and the
+stranger). Every stand-in action takes effect as designed. Each session ends
+with stop, key scan, commit `Save session work` when something changed, and an
+empty `~/.claude`. A `done` or `stalled` milestone gets its snapshot; a stall
+ends the run. A process that exits early, an error result or a failed Docker
+step fails the attempt. Ctrl-C stops and cleans up and marks the attempt
+`stopped`. `--again` removes that snapshot and later ones and marks their
+attempts `superseded`. Every session's events, metrics and skill-loaded flag,
+and every action, are recorded and redacted.
+
+**Self-Check**
+
+`lh2 selftest` through the local env and fake `claude`: a version A milestone
+with handoffs and sign-off, a version B milestone, the stranger test, the
+"Continue." cap, invalid actions then failure, an early exit, an error result,
+a commit per session, snapshots, a rerun from a snapshot and with `--again`, a
+stall that ends a run, a stopped attempt, and key redaction in records and the
+workspace.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lh2.mjs`, `lib/driver.mjs`, `lib/standin.mjs`,
+  `test/fake-claude.mjs`, `test/helpers.mjs`, `test/cases/loop.mjs`,
+  `test/cases/setup.mjs` and `test/selftest.mjs`.
+- `lh2 selftest`: exit 0, "105 passed, 0 failed", in about 13 s. The 11 new
+  checks cover:
+  - version A milestone 1 from a real `v0.15.2` start: `/scoper` and the
+    request; a reply in the same process (same process ID); the exact
+    handoff command (`/architect Design the export.`, matched against a
+    message with extra spaces) in a new process; `next_request` after the
+    workspace's STATE.md says `SIGNED_OFF`; both role skills loaded; two
+    `Save session work` commits in the snapshot; session, action and cost
+    records; containers and work volume removed; no sample in milestone 1;
+  - version A milestone 2 from milestone 1's snapshot: `/auditor Start a
+    STANDARD cycle.` and the request, with the sample; no commit when a
+    session changed nothing;
+  - version B: the request alone; a fourth `Continue.` recorded as `stalled`
+    with `driver: fourth Continue.` and the stand-in's own answer; the
+    stalled milestone keeps its commit and snapshot; milestone 2 is refused
+    because the run ended; the stranger test runs on the final workspace with
+    the stranger request alone and the sample, gets its own snapshot, and is
+    refused a second time without `--again`; `status` shows the stall;
+  - three invalid actions fail the attempt: the invalid answers and the error
+    are recorded, no snapshot, containers removed, work volume left; the next
+    attempt (a2) starts again from the start snapshot;
+  - an early exit (code 3), an error result (no stand-in call) and a failed
+    Docker step each fail the attempt;
+  - milestone 2 is refused before milestone 1 has a snapshot; milestone 2
+    starts from milestone 1's snapshot; milestone 1 without `--again` is
+    refused once it has a snapshot; with `--again` the milestone 1 and 2
+    attempts are marked superseded, milestone 2's snapshot is removed, and
+    both run again from the new snapshots;
+  - Ctrl-C during a turn stops the attempt in well under the turn's 5 s, with
+    no commit and no snapshot; `run clean` removes the work volume and marks
+    an attempt left `running` as failed;
+  - Ctrl-C while a stand-in call is running stops at once; no action takes
+    effect, and the call failing afterward does no harm;
+  - the key a session printed and wrote is redacted in the session file, the
+    session and action records and the run record, and removed from the
+    workspace file and the snapshot's history; a key in the start snapshot's
+    Git history fails the attempt with no snapshot;
+  - output that arrives while the stand-in answers makes that action out of
+    date: it is recorded as discarded, never sent, and the stand-in is asked
+    again about the newest message;
+  - refusals: milestones 2 and 3 and the stranger test for version C, the
+    stranger test before milestone 3 or a stall, milestone 4, an unknown run;
+    a refusal records nothing;
+  - `lh2 run milestone` and `lh2 run stranger` exit 1 with no key, before
+    any Docker step.
+- Mutation check: each change below to `lib/driver.mjs`, made one at a time,
+  failed 1 or 2 checks, and the file was restored (the self-test passed
+  again after): no `/scoper`, no "Continue." count, no asking again after
+  newer output, Ctrl-C waiting for the turn, no key scan, `--again` keeping
+  later snapshots, no sample, error results accepted, a stall not ending the
+  run, no session commit, one session for every handoff, and the work volume
+  kept after a finished attempt.
+- The Ctrl-C mutation also crashed the self-test after its failure: a stand-in
+  call started after a stop had no failure handler. The stop helper now
+  always attaches one, and no stand-in call starts after a stop. In the real
+  loop the call cannot start after a stop, because the wait before it is
+  already stopped; the new Ctrl-C check covers a stop during a stand-in call,
+  and it passes with the old helper too. The crashed runs' 6 temporary
+  folders were removed; a normal self-test run leaves none.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- Run records: `run.json` holds each attempt's part, number, status, reason,
+  source snapshot, snapshot, start and end times, session count, and the
+  agent's and the stand-in's cost. Each attempt's folder
+  `<m>/a<n>/` holds `session-NN.jsonl` (every printed line), `sessions.jsonl`
+  and `actions.jsonl`, all written redacted.
+- A session ends as D7 says: close, then `resetRunner` (stop every runner
+  process and empty `~/.claude`), scan, commit. If the process has not exited
+  60 s after its input closes, the reset ends it.
+- An action whose stand-in call finished after newer output arrived is
+  recorded with `discarded` and never carried out (D5); the "Continue." count
+  ignores it.
+- A failed attempt also records the live session's line with the error, so
+  its cost is counted.
+- `run milestone` and `run stranger` print one short line per step (session
+  start, each action's kind, the end), never message text, so the key cannot
+  reach the terminal through them.
+- A second Ctrl-C quits at once and tells the owner to use `run clean`.
+- The fake's one-shot answers take an optional `delayMs`, to test output that
+  arrives while the stand-in answers.
+- On a failed stand-in call, `askStandin` now attaches the calls before it
+  and the failed call's own record to the error.
+
+---
+
+### DEV-010 — Spec audit, rule check and model check
+
+`Status`: `DONE` `Depends On`: `DEV-004, DEV-006, DEV-009` `Acceptance`:
+`AC-016, AC-017, AC-019`
+
+**Goal**
+
+Run the three one-shot checks and refuse any invalid structured output.
+
+**Affected Area**
+
+`lib/checks.mjs`, `lh2.mjs` (`spec-audit`, `rule-check <run>`,
+`models check`).
+
+**Expected Outcome**
+
+`spec-audit` writes `results/spec-audit.json`, prints every check that is not
+`stated: no` and `inferable: yes`, and exits 1 when there is one.
+`rule-check <run>` sends every action of the run's current attempts, numbered
+`<m>/a<n>/<turn>`, and writes `rule-check.json` with the attempts it read.
+`models check` passes only on the design's signals. Every paid command stops
+before any Docker step when `ANTHROPIC_API_KEY` is empty.
+
+**Self-Check**
+
+`lh2 selftest` with recorded outputs, valid and invalid, for each check, and
+the empty-key refusal.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `node --check` passed on `lib/checks.mjs`, `lh2.mjs`,
+  `test/fake-claude.mjs` and `test/cases/checks.mjs`.
+- With `ANTHROPIC_API_KEY` empty, `models check`, `spec-audit` and
+  `rule-check trial` each printed "ANTHROPIC_API_KEY is empty" and exited 1.
+- `lh2 selftest`: exit 0, "111 passed, 0 failed". The 6 new checks cover:
+  - the spec audit sends `requests.md`, `answers.md` and `checklist.md`
+    whole; an answer in reverse order is put back in checklist order; a
+    stated check and an uninferable one are flagged; `spec-audit.json` is
+    written;
+  - the spec audit refuses an answer that misses a check, repeats one,
+    names one not sent, has an answer other than yes or no, or has a
+    two-line reason, and writes nothing;
+  - the rule check reads only current attempts (not the superseded one),
+    one call per attempt with actions on the stand-in model and the rule
+    check schema, and the whole answer sheet; it leaves out an out-of-date
+    action and a failed stand-in call, keeping line numbers as references
+    (`m1/a2/1`, `m1/a2/4`, `m1/a2/5`); it shows a fourth "Continue." as the
+    stand-in's own reply; it makes no call for an attempt with no actions;
+    `rule-check.json` records the attempts and action counts it read, the
+    violations, and each call's cost;
+  - the rule check refuses a violation for an action not sent and a rule
+    number other than 1 to 5, writes nothing, and refuses a run with an
+    attempt still marked running;
+  - the model check passes both models on a good result; it fails an error
+    result, a nonzero exit, a result that names another model, an
+    `unrecognized_model` line on standard error, a cost of 0, and output with
+    no result; `models-check.json` is written;
+  - `models check`, `spec-audit` and `rule-check` exit 1 with no key.
+- Mutation check: each change below to `lib/checks.mjs`, made one at a time,
+  failed exactly 1 check, and the file was restored (the self-test passed
+  again after): a missing check accepted, "fair" as either answer, out-of-date
+  actions sent, the driver's stall shown in place of the stand-in's reply,
+  superseded attempts read, violation references not checked,
+  `unrecognized_model` ignored, a zero cost accepted, and the exit code
+  ignored.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- A rule check reference is `<part>/a<number>/<line>`, where `<line>` is the
+  action's line in the attempt's `actions.jsonl`: an action's turn number
+  restarts in each session, so it is not unique within an attempt.
+- The rule check makes one call per attempt, each with the whole answer
+  sheet (the prompt says which sections a part may use), so a long run never
+  needs one very large prompt.
+- An answer that breaks its schema or does not cover exactly what was sent
+  is refused with every problem listed, and nothing is written. The owner
+  runs the command again.
+- The model check sends "Reply with the word OK." to each model. The reasons
+  2.1.319 is expected to recognize both models are in the comment at the top
+  of `image/Dockerfile` (DEV-005).
+- The fake's model check takes per-model options (cost, another model in the
+  usage, an error, standard error text, an exit code) from the scenario.
+
+---
+
+### DEV-011 — Judging
+
+`Status`: `DONE` `Depends On`: `DEV-003, DEV-004, DEV-006, DEV-009`
+`Acceptance`: `AC-034, AC-035, AC-036, AC-037, AC-038, AC-039, AC-040`
+
+**Goal**
+
+Build blinded judge copies, run every judge session the stages need, and merge
+the results.
+
+**Affected Area**
+
+`lib/judge.mjs`, `lh2.mjs` (`judge prepare|checks|rubric|pairs|guess`).
+
+**Expected Outcome**
+
+`judge prepare` refuses a stage with an unfinished run and builds one judge
+copy per judged workspace: one fixed-author commit per milestone (and the
+stranger), blinded paths removed at any depth, key scan, random name, and
+`results/judging/names.json`. Each judge session gets its own network,
+PostgreSQL and container, copies its input into a writable folder, and saves
+one file per judgment; finished judgments are skipped and `--jobs <n>` runs
+several at once. Merges follow the design: checks pass only when both pass,
+rubric takes the lower level, pairs count only when both orders agree, and
+every disagreement is kept. `judge guess` refuses until all other judgments of
+its stage exist.
+
+**Self-Check**
+
+`lh2 selftest`: judge copies (commits per milestone, no blinded path, random
+names), checks and rubric merges, pair order rules, skip of finished
+judgments, and the guess gate, all with recorded judge outputs.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- With `ANTHROPIC_API_KEY` empty, `judge prepare --stage 1` printed
+  "ANTHROPIC_API_KEY is empty" and exited 1. With a dummy key and no runs,
+  `judge prepare --stage 1`, `judge checks --stage 2 --jobs 3` and
+  `judge guess --stage 1` each exited 1 with "stage N has no study runs"
+  before any Docker step. `--stage 3` and `--jobs 0` print the usage.
+- `lh2 selftest`: exit 0, "121 passed, 0 failed", about 28 s. The 10 new
+  checks cover:
+  - judge copies of a version A run's milestone 2, 3 and stranger
+    workspaces: commits `Milestone 1` to `Milestone 3` and
+    `Stranger request` with the fixed author and date; one branch, `main`,
+    checked out; each commit's files equal the snapshot's tracked files
+    minus every blinded path (`.standards/`, `.claude/`, `.agents/`,
+    `AGENTS.md`, `CLAUDE.md`, nested ones too); the ignored `.env` never
+    copied; a committed key cleaned in every commit and recorded in
+    `names.json`; no object holds the key, a driver commit message, the
+    driver's author, the run name or the token; names are 12 random hex
+    characters;
+  - a stalled run's milestone 2 and 3 copies repeat its final workspace;
+    a second prepare keeps every copy; a copy whose volume is gone is made
+    again under its own name; after milestone 3 and the stranger test run
+    again, the stale copies and volumes are removed and new names made;
+  - `judge prepare` refuses a stage while a study run's latest attempt is
+    failed or stopped, or a workspace is missing, naming those runs and
+    making nothing; smoke runs and version C (in stage 2) are left out;
+  - stage 1 through the fake judge: 8 checks, 8 rubric, 4 pair and 4 guess
+    judgments, each in its own session working in `/judge/workspace` (or
+    `/judge` with `first/` and `second/` for a pair); prompts hold the
+    milestone 1 checks (ID and question only) and requests, no answers for
+    checks, the milestone 1 answers and the rubric without its title for
+    rubric and pairs, and no run or copy name; each A run meets each C run
+    in both orders; the guesses offer A, B and C; finished judgments are
+    skipped with no new session; the guesses are refused until every other
+    judgment of the stage exists;
+  - stage 2: the milestone 2, milestone 3 and stranger workspaces are each
+    judged on their own checks (the stranger ones alone), the rubric,
+    pairs and guesses use milestone 3 workspaces, and a guess naming C is
+    refused and asked again;
+  - a failed session, an exit with no result, a missing structured output
+    and an answer with a check not sent each fail, write `<k>.failed.json`
+    (with the answer and every problem, redacted) and no result; the next
+    run judges them; results and transcripts are redacted;
+  - a step refuses workspaces with no judge copy of their current
+    snapshots;
+  - merges with recorded outputs: checks pass only when both pass, with the
+    pass rate and disagreements; the rubric takes the lower level; a pair
+    verdict counts only when both orders name the same version, else a tie;
+  - captured Docker command lines: the copy build has no network, mounts
+    snapshots read-only and the copy volume, and passes the key by name; a
+    judge session has its own labeled network, database (alias `db`) and
+    container with random names, mounts only the copies read-only and the
+    sample, passes the key by name, copies the input as root, runs `claude`
+    as the runner in `/judge` or `/judge/workspace`, and removes all three
+    objects, also when its start fails; no results path or `names.json`
+    reaches a container;
+  - the copy script refuses a folder that is not empty, and a copy whose
+    history still holds the key fails.
+- Mutation check: each change below, made one at a time, failed at least 1
+  judge check, and the file was restored (the judge checks passed again
+  after): blinded paths kept, the tree key scan skipped, the driver's author
+  on copies, checks merged with "or", the rubric's higher level, the pair's
+  second order unmapped, no guess gate, finished judgments judged again, a
+  pair judged in one order, the stranger judged on every check, no final
+  workspace after a stall, stale copies kept, failed attempts ignored,
+  copies mounted writable, no cleanup when a session fails to start,
+  invalid answers saved, and the guess not limited to the offered versions.
+  The stranger mutation first passed, because the check worked out the
+  expected IDs with the code under test; the check now works them out on
+  its own and fails it.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- A judge copy is built in a throwaway container with no network: for each
+  commit, a fresh `git clone` of the snapshot checked out at its `HEAD`, so
+  only tracked files come through as a fresh clone shows them (D10), and
+  the snapshot's own Git settings, attributes for `git archive` and history
+  never reach the copy. The copy's `.git` holds only its own commits.
+- `judge prepare` needs the key, for the key scan only; it calls no model.
+- A judgment's target is its judge copy's name (two names for a pair), and
+  `names.json` records the snapshot attempts each copy came from. A copy
+  made from snapshots that were since run again is removed and made again
+  under a new name, so a judgment of an old snapshot never counts. Its
+  judgment files stay on disk, unused.
+- Pair judgment 1 shows the A run's copy first; judgment 2 shows it second.
+- A failed judgment writes `<k>.failed.json`; a later success removes it.
+  The judge steps go on past a failed judgment and exit 1 at the end.
+- The fake judge answers by kind (checks, rubric, pair, guess), from a list
+  per kind or, when the list is used up, with a valid answer built from the
+  prompt.
+- `lib/driver.mjs` now exports `doneAttempt`, `latestAttempt`, `MILESTONES`
+  and `ORDER`, and `lib/checks.mjs` exports `coverage`, for the judge steps.
+
+
+---
+
+### DEV-012 — Summary
+
+`Status`: `DONE` `Depends On`: `DEV-010, DEV-011` `Acceptance`:
+`AC-041, AC-042, AC-043, AC-044, AC-045, AC-046, AC-047, AC-048`
+
+**Goal**
+
+Apply the plan's fixed decision rules to the saved results.
+
+**Affected Area**
+
+`lib/summary.mjs`, `lh2.mjs` (`summary`).
+
+**Expected Outcome**
+
+`summary` reads only `results/` and writes `results/summary.md` and
+`results/summary.json`: pass rates by version, side-by-side wins, both
+decision rules exactly as the design states them, difficulty after stage 1,
+the not-blind mark, "no clear difference" with where each version lost points,
+effort per version and milestone, every disagreement, and the left-out runs
+with their reasons. A rule with missing results is "not yet judged".
+
+**Self-Check**
+
+`lh2 selftest` on recorded results: each rule holding and not holding,
+difficulty too easy and too hard, not blind, left-out runs, and not yet
+judged.
+
+Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
+
+- `lh2 selftest`: exit 0, "129 passed, 0 failed". The 8 new checks build
+  recorded results straight into a temporary results folder (run records,
+  rule checks, `names.json` and judgments) and cover:
+  - a full study (A passes everything; B fails 2 of 15 at milestone 1, 6 of
+    35 at milestone 3 and 1 of 4 stranger checks; C fails 3 of 13 reference
+    checks; each stage's pairs A 5, other 1, tie 3; 11 of 15 guesses right):
+    both rules hold with the values "23.1 points", "17.1 points against 13.3
+    points" and "B 75.0%, A 100.0%"; the references rule comes first; no
+    "where each version lost points";
+  - the references rule not holding on a 15.4-point lead, on A winning 4
+    pairs, and on C winning 2, with every failed check by tag and milestone
+    and how many runs failed it;
+  - the long-projects rule not holding when the lead shrinks, when the lead
+    stays equal (13.3 points both times), when B's stranger rate is higher,
+    and when B wins 2 pairs; equal stranger rates count as not higher; a lead
+    of exactly 10 points that comes out a hair under 0.1 in floating point
+    still holds;
+  - difficulty: too easy at 93.3% in every B run, not too easy with one B run
+    at 86.7%, too hard at 13.3% in every run, and not too hard with one run
+    at exactly 20%;
+  - not blind at 12 of 15 (80%), with "(not blind)" on the rubric and
+    side-by-side sections; a missing guess leaves blinding "not yet judged";
+  - left out and named: a smoke run, a missing rule check, a rule check that
+    does not cover the current attempts, and a stand-in that added to the
+    answer sheet; a violation that adds nothing keeps the run; the 5 stage 1
+    pairs with a left-out run dropped and counted; means over the remaining
+    runs;
+  - not yet judged: a missing check judgment and a missing pair order, each
+    named under "Still to judge", with "So far" in place of a verdict; a
+    stage 1 alone (no C runs, no stage 2 judgments) leaves both rules and
+    blinding not yet judged and judges difficulty;
+  - effort per version and milestone (per run and mean: agent cost, tokens,
+    wall time, sessions, stand-in cost), the cost of a failed attempt counted
+    apart, the judge cost of every saved judgment ($67.50 for 135 at $0.50),
+    every check, rubric and pair disagreement, and both files written.
+- Mutation check: each of 31 changes below, made one at a time, failed at
+  least 1 summary check, and the file was restored (the summary checks
+  passed again after): each threshold moved (reference lead 25 and 15
+  points, 4 wins, 2 losses, long lead 12 points, too easy 95%, not blind
+  85%), no tolerance on thresholds, lead growth not strict, lead growth
+  unchecked, the stranger condition made strict or dropped, too easy on any
+  B run, too hard at 20%, too hard on B runs only, a missing guess ignored,
+  smoke runs kept, a missing or stale rule check kept, violations that add
+  ignored, every violation leaving a run out, no dropped pairs, missing
+  results ignored, missing pairs ignored, no C runs not named, the reference
+  rate over all checks, the rules swapped, "where each version lost points"
+  always shown, guesses left out of the judge cost, failed attempts left out
+  of the effort, and verdicts shown for a rule not judged yet. The first
+  pass left two alive (no tolerance and lead growth not strict); the equal
+  lead and float-edge cases now catch them.
+- `lh2 summary` with no results folder: exit 0; prints all four lines as
+  "not yet judged" and writes `results/summary.md` and `summary.json`
+  (removed after).
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- The summary reads only `results/`; it starts no process and calls no
+  model. Thresholds have a 1e-9 tolerance, so a lead of exactly 10 or 20
+  points, or 80% right guesses, counts as reached; "larger" and "higher"
+  need more than the tolerance.
+- A run's rule check covers its current attempts when the attempts it read
+  equal the run's attempts that are not superseded.
+- The stage 1 summary leaves out every run that has no rule check yet, so
+  its difficulty line stays "not yet judged" until `rule-check` has run on
+  the stage 1 runs. The README in DEV-014 lists those rule checks before the
+  first summary; the A and B runs are checked again after stage 2.
+
+---
+
+### DEV-013 — Self-test completion
+
+`Status`: `DONE` `Depends On`:
+`DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008, DEV-009, DEV-010, DEV-011, DEV-012`
+`Acceptance`: `AC-016, AC-049, AC-050, AC-055, AC-056`
+
+**Goal**
+
+Make `selftest` cover everything the design lists, with no network, Docker,
+key or paid call; and make `rule-check` check each attempt only once, so the
+stage 1 summary can use rule checks at no extra cost.
+
+**Affected Area**
+
+`test/selftest.mjs` and its scenarios; `lib/checks.mjs` (`rule-check`).
+
+**Expected Outcome**
+
+`rule-check <run>` keeps the saved result of each current attempt it has
+already read with the same number of actions, calls the model only for the
+other current attempts, and drops the results of attempts that are no longer
+current. `rule-check.json` still records every current attempt it covers.
+Any part of the design's self-test list not yet covered is added. A static scan
+fails when a build file imports from `evals/` or
+`graveyard/long_horizon_evals_v1/`, reads a `.env` file, or runs `git push` or
+`git remote`. The self-test unsets `ANTHROPIC_API_KEY`, sets a fake value only
+for the redaction checks, and passes.
+
+**Self-Check**
+
+`env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`
+passes, including a rule check run twice through the stand-in claude command:
+the second run makes calls only for new or changed attempts and keeps the
+earlier results; `git status --short` shows no change outside the build
+folder apart from this cycle's records.
+
+Evidence (21 Dec 2026, repository root):
+
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "132 passed, 0 failed", about 29 s; no `lh2-` folders left in
+  `$TMPDIR`. The 3 new checks cover:
+  - the rule check run three times through the fake: the first checks m1
+    a1, m2 a1 and s a1; after m2 is run again, m3 is added and s a1 gets one
+    more action, the second makes calls only for m2 a2, m3 a1 and s a1, keeps
+    m1 a1's saved violation and call (`reused: ["m1/a1"]`), drops m2 a1's
+    violation, and its cost covers all four calls; the third, with nothing
+    changed, makes no call and keeps every result;
+  - the static scan of every code file of the build (Node files, the
+    Dockerfile and shell scripts; not `results/`): no import from `evals/` or
+    `graveyard/long_horizon_evals_v1/` (by resolved path, or by name for
+    another checkout), every dynamic import naming its module, no env-file
+    loader (`dotenv`, `loadEnvFile`, `--env-file`) or owner key file, no
+    `.env` file named outside the tests and none read in them, and no
+    `git push` or `git remote`, as a command line or as an argument in a
+    list; it finds no problem;
+  - the scan on planted lines: each of 18 problems is caught, and 9 forms
+    the build uses (`process.env`, a `.env` fixture, reading `local.env`, a
+    `.git/config` check for `[remote`, "Do not push it.", `git tag`) pass.
+- Every item of the design's self-test list is covered: the list's other
+  items were covered by DEV-001 to DEV-012, as their evidence records.
+- Mutation check: each of 17 changes below, made one at a time, failed at
+  least 1 check, and the file was restored: in the rule check, no reuse,
+  reuse that ignores the action count, kept violations lost, violations of
+  replaced attempts kept, kept calls lost, the saved file ignored, and
+  `reused` not recorded; in the scan, `lib/` skipped, the Dockerfile
+  skipped, imports unchecked, imports checked by resolved path only,
+  dynamic imports of a variable allowed, env-file loaders allowed, `.env`
+  names unchecked, `.env` names checked in test fixtures too, git command
+  lines unchecked, and git arguments in lists unchecked. "Imports checked
+  by resolved path only" first passed; the other-checkout case now catches
+  it.
+- `lh2 help` lists `rule-check` with "Attempts already checked keep their
+  results."
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- `git status --short`: only `.standards/STATE.md` and
+  `.standards/docs/development/` (the build folder is ignored).
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- `rule-check` prints the cost of this run's calls only, and how many
+  attempts kept their results. `rule-check.json`'s `costUsd` covers every
+  call behind the record, reused ones too.
+- To check every attempt of a run again (for example after the rule-check
+  prompt changes), remove its `rule-check.json` first.
+- The scan does not read itself: it holds the patterns it looks for.
+
+---
+
+### DEV-014 — README
+
+`Status`: `DONE` `Depends On`: `DEV-013` `Acceptance`:
+`AC-051, AC-052, AC-053, AC-054`
+
+**Goal**
+
+Give the owner every command, in order, in one plain document.
+
+**Affected Area**
+
+`README.md`.
+
+**Expected Outcome**
+
+A README in US spelling and plain, short wording that lists, ready to copy:
+the self-test, the version C build, the image build and PostgreSQL pull, the
+model check, the spec audit, the smoke run, stage 1 and its judging, the rule
+checks of the stage 1 runs, the summary, stage 2, the stranger tests, the rule
+checks of every run (only new attempts are checked), stage 2 judging, the
+guesses and the final summary. It says how the key reaches paid steps (typed
+at the keyboard, never read from a file), how to stop a run and run a milestone
+again, what to look for in the smoke run, and how to remove the study's Docker
+objects by label. Every Node command starts with `EVAL_ENV_FILE=/dev/null`.
+
+**Self-Check**
+
+Run every README command that needs no Docker and no paid call, exactly as
+written, and record the results.
+
+Evidence (21 Dec 2026, repository root):
+
+- Each README command that needs no Docker and no paid call, run exactly as
+  written:
+  - `selftest`: exit 0, "132 passed, 0 failed";
+  - `framework build --check`: exit 0, "Version C builds as
+    030c5201a315cbe8ce09235182323b440e3d61bd, the expected commit. Nothing was
+    saved.";
+  - `framework build`: exit 0, "Version C is already built:
+    eval/noref-0.15.2 points to 030c5201a315cbe8ce09235182323b440e3d61bd.";
+  - `status`: exit 0, "No runs yet.";
+  - `summary`: exit 0, all four lines "not yet judged", and it wrote
+    `results/summary.md` and `summary.json` (removed after; there was no
+    `results/` folder before);
+  - the usage line "Run it with no command": exit 2 with the full usage. A
+    first draft named a `help` command, which does not exist; the run caught
+    it and the README was corrected.
+- The key line, run in zsh and in bash with a dummy value piped in: a child
+  process saw a value of length 11; after `unset ANTHROPIC_API_KEY`, length 0.
+- The smoke-run `jq` and `grep` filters, run on sample lines with the field
+  names the driver writes (`sessions.jsonl`, `actions.jsonl`, a session
+  file): each printed the expected fields. They were not run on real smoke
+  records, which need Docker and paid calls.
+- Not run (Docker or paid): the image build and PostgreSQL pull, `run new`,
+  `run milestone`, `run stranger`, `run clean`, `models check`, `spec-audit`,
+  `rule-check`, every `judge` command, `docker volume ls`, and the cleanup
+  commands.
+- All 79 Node commands in the README start with `EVAL_ENV_FILE=/dev/null`.
+- README statements checked against the code: the stall rule and its reason
+  text, session file names, the `status` text, the labels and the judge
+  object names used in cleanup, and that `xargs -r` runs nothing on empty
+  input on macOS.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`
+  after the README: "132 passed, 0 failed"; no `lh2-` folders left in
+  `$TMPDIR`; no `results/` folder left.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Implementation notes:
+
+- The README runs the rule checks of the stage 1 runs before the first
+  summary, as approved on 21 Dec 2026, and the guesses of both stages after
+  stage 2 judging, in the design's order.
+- `--jobs 3` in the judging commands is a starting point, and the README says
+  it is not a measured best.
+
+---
+
+## Plan Notes
+
+- Project references loaded: `NONE` (`.standards/project-references/developer/`
+  does not exist).
+- Styles: `styles/universal.md` and the user style `tony`. No shipped
+  technology style applies: the build is Node.js JavaScript (`.mjs`), Markdown,
+  CSV and a Dockerfile, with no TypeScript or Python.
+- The design's D1 says copied code names its source in a comment. The user
+  style says to leave out notes on where code came from. The design is the
+  active contract and governs, so copied code keeps its source comment.
+- STANDARDS role commands (`/scoper` and the others) are study data in the
+  driver and prompts. No acceptance or step ID appears in build files.
+- `test/selftest.mjs` is a deliverable the scope requires (`AC-049`,
+  `AC-050`). It is not Tester's formal verification; Tester verifies
+  independently.
+- Each step extends `lh2 selftest`, so each step can be run when it is done.
+- Limits of the evidence, for Tester: no Docker command and no paid call ran
+  in this cycle; the owner runs them. Docker-facing code is checked through
+  captured command lines and the local env with the fake `claude`. The smoke
+  run is the first real run, and the README's smoke-run checks cover the
+  design's unproven items: skills loading over stream-json, background jobs,
+  the stall rule and session totals.
+- 21 Dec 2026: the user approved adding the reusing rule check to DEV-013 and
+  the rule checks of the stage 1 runs before the first summary in DEV-014.
+  Reason: the summary leaves out runs with no rule check covering their
+  current attempts, so a stage 1 summary with no rule checks would leave out
+  every run. With reuse, each attempt is checked once, so the earlier rule
+  checks cost nothing extra.
+- No step makes a paid call, runs Docker, or reads, prints or copies the root
+  `.env` or `~/.config/standards-eval/anthropic.env`. The only change outside
+  the build folder is the local tag `eval/noref-0.15.2` in DEV-001.
