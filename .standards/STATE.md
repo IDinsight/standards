@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
+`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -25,8 +25,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`Rework built (DEV-015, DEV-016): --again keeps failed and stopped attempts, and the summary adds the bias-check figures; Tester verifies AC-057 to AC-059 and reverifies affected evidence.`
+`Kind`: `FORWARD` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
+`Rework verified: AC-057 to AC-059 and affected evidence pass (138 self-test cases); Reviewer reassesses the implementation (frame 1 RerunThrough REVIEWING_IMPLEMENTATION).`
 
 ## Recovery
 

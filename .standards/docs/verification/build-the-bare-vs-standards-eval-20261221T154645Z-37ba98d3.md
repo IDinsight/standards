@@ -11,41 +11,50 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 ## Assessed Inputs
 
-- Repository `HEAD` `422dbdf7`, branch `tz6/evals`, clean tracked tree apart
+- Repository `HEAD` `1218369d`, branch `tz6/evals`, clean tracked tree apart
   from this report. The build folder `graveyard/long_horizon_evals_v2/` is
   ignored by Git, so its content identity is computed from the build folder
   with
   `find . -type f ! -path './results/*' ! -name PLAN.md -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`
-  (first 16 hex digits): `c9ec85b58cfb1808` after this reconciliation's
-  milestone 3 scenario. Superseded values: `606891f91b7a81d8` (Developer's
-  sign-off correction, before that scenario), `80c0f8c768158777` (the
-  comment-only correction), and `4313091c40908571` and `cad8e9ef04c671c2`
-  (initial verification, after and before its test additions).
-- Records (SHA-256 prefix): scope `0d1696e1b2e4` (unchanged), design
-  `6d85e7b3d5bd` (was `47693dbd5d72`; the sign-off check correction, commit
-  `9406c772`), development plan `e2bc3adae90d` (`COMPLETE`,
-  `AFTER_IMPLEMENTATION`, `Current Increment: NONE`; DEV-007 and DEV-009
-  reopened and `DONE` again, commit `422dbdf7`), implementation review
-  `f4763a033a34` (its sign-off finding open), `.standards/CONTEXT.md`
-  `dd2b24bdced2`, study plan `PLAN.md` `508e09778ae2`. Current acceptance set `AC-001` to `AC-056`,
-  unchanged.
-- Build files changed for the sign-off check (SHA-256 prefix): `lib/standin.mjs`
-  `952c9ea461ef`, `lib/driver.mjs` `87d25a42efda`, `test/cases/standin.mjs`
-  `af2e784b1ea2` (Developer), `test/cases/loop.mjs` `adea64614619`
-  (Developer's `31a8cf7e6fec` plus this report's milestone 3 scenario). No
-  other build file is newer than the review report.
+  (first 16 hex digits): `a4128d1f0dd5c6c9` after this reconciliation's
+  stalled `--again` scenario. Superseded values: `b5011a11f8635884`
+  (Developer's summary rework, before that scenario, matching the plan),
+  `c9ec85b58cfb1808` (the sign-off check reconciliation), `606891f91b7a81d8`
+  (Developer's sign-off correction), `80c0f8c768158777` (the comment-only
+  correction), and `4313091c40908571` and `cad8e9ef04c671c2` (initial
+  verification, after and before its test additions).
+- Records (SHA-256 prefix): scope `d2ed3b30fb2b` (was `0d1696e1b2e4`;
+  `AC-057` to `AC-059` and the attempt terms added, commit `6f1a015c`), design
+  `a595bf5af93b` (was `6d85e7b3d5bd`; D15, D16, **Bias-check figures**, the
+  self-test list, criteria, Build Plan step 13 and risks, commit `30df7a34`),
+  development plan `1908f5f10322` (`COMPLETE`, `AUTONOMOUS`,
+  `AFTER_IMPLEMENTATION`, `Current Increment: NONE`; DEV-015 and DEV-016
+  `DONE`, commit `1218369d`), implementation review `8c00f9b302e0`
+  (`COMPLETE` for the earlier frame), `.standards/CONTEXT.md` `dd2b24bdced2`
+  (unchanged), study plan `PLAN.md` `508e09778ae2` (unchanged). Current
+  acceptance set `AC-001` to `AC-059`; `AC-057` to `AC-059` are new, and no
+  identifier was retired.
+- Build files changed for the summary rework (SHA-256 prefix), each matching
+  the plan's hash: `lib/driver.mjs` `c1f02fb02470`, `lib/project.mjs`
+  `ebe36e20a56c`, `lib/summary.mjs` `fec8761bae3c`, `test/cases/judge.mjs`
+  `56a70bfac4d3`, `test/cases/summary.mjs` `9df6a04c59b6`, `README.md`
+  `9f171ec8b891`, and `test/cases/loop.mjs` `b43c5649ce20` (Developer's
+  `de2c2830bc07` plus this report's stalled `--again` scenario).
+  `find … -newer <this report>`, run before this report was edited, listed
+  only those seven files.
 - Tags: `v0.15.2` -> `392638249c1d…`; `eval/noref-0.15.2` -> `030c5201a315…`.
 - Environment: macOS, Node `v23.10.0`, jq `1.7.1`, sandboxed shell with
   filtered network. Every Node command ran with `EVAL_ENV_FILE=/dev/null`; the
   root `.env` and `~/.config/standards-eval/anthropic.env` were not read. No
   Docker command and no paid model call ran.
 - Reason: initial full verification after Developer's `FORWARD` handoff; a
-  REVERIFY after the comment-only correction (an earlier recovery frame 1,
-  since closed); and this REVERIFY for the current recovery frame 1 (the
-  sign-off finding, `ARCHITECTURE` from `REVIEWING_IMPLEMENTATION`,
-  `RerunThrough: TESTING`), after Architect's design correction and
-  Developer's rerun. Purpose `FULL`,
-  target `NONE`: this phase is the rerun boundary and the frame returns to
+  REVERIFY after the comment-only correction and another after the sign-off
+  check correction (two earlier recovery frames, each numbered 1, since
+  closed); and this REVERIFY for the current recovery frame 1 (user rework,
+  `SCOPING` from `DOCUMENTING`, `ResumeAt: DOCUMENTING`, `RerunThrough:
+  REVIEWING_IMPLEMENTATION`), after Scoper added `AC-057` to `AC-059`,
+  Architect added D15 and D16, and Developer built DEV-015 and DEV-016.
+  Purpose `FULL`, target `NONE`: this phase is a rerun state on the way to
   Reviewer, which needs the full gate. Session metadata cannot certify
   freshness; this assessment is rebuilt from the persisted records and the
   repository.
@@ -90,7 +99,7 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-028 | self-test "stand-in: a fourth Continue…", loop "version B … stalls"; reading the driver                                             | Verified. No turn, time or cost limit; the 60-second grace only bounds a process close after its session ends.                                                                                                                                             |
 | AC-029 | self-test loop version A case; "scan and commit: … every change is committed without hooks"                                         | Verified.                                                                                                                                                                                                                                                  |
 | AC-030 | self-test loop cases                                                                                                                | Verified.                                                                                                                                                                                                                                                  |
-| AC-031 | self-test "loop: a milestone runs from its previous snapshot; --again…"; added stranger `--again` case                              | Verified.                                                                                                                                                                                                                                                  |
+| AC-031 | self-test "loop: a milestone runs from its previous snapshot; --again…", "loop: --again supersedes only done attempts…", the stall case extended with `--again`; stranger `--again` case | Verified, rechecked after the rework (D15 changed what `--again` records). A milestone still reruns from the previous snapshot, with and without `--again`; after `--again` on milestone 1, milestone 2 runs from the new milestone 1 snapshot past a kept failed and stopped attempt, and a stalled milestone run again no longer ends the run. |
 | AC-032 | self-test loop version A case; session case                                                                                         | Verified.                                                                                                                                                                                                                                                  |
 | AC-033 | self-test loop version B case; added version A stranger case                                                                        | Verified. Request alone, no role command, a handoff refused, no sign-off needed, its own snapshot, on A and B final workspaces.                                                                                                                             |
 | AC-034 | self-test "judge copies: …" (2 cases), "judge copy script: …", judge Docker case                                                    | Verified.                                                                                                                                                                                                                                                  |
@@ -108,34 +117,119 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-046 | self-test "summary: the references rule does not hold … says where each version lost points"                                       | Verified.                                                                                                                                                                                                                                                  |
 | AC-047 | self-test "summary: effort per version and milestone, judge cost, every disagreement…"                                              | Verified.                                                                                                                                                                                                                                                  |
 | AC-048 | self-test "summary: leaves out and names smoke runs … runs whose stand-in added to the answers"                                     | Verified.                                                                                                                                                                                                                                                  |
-| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 135 passed, 0 failed, rerun at build identity `c9ec85b58cfb1808`.                                                                                                                                                                                |
-| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 135 passed; no stand-in was called; no network violation reported by the sandbox. Rerun at build identity `c9ec85b58cfb1808`.                                                                                                                    |
-| AC-051 | Reading `README.md`                                                                                                                 | Verified. Every command in order, from the version C build and images through the model check, spec audit, smoke run, both stages, stranger test, rule checks, judging, guesses and summary, with stopping and `--again`.                                  |
+| AC-041 to AC-048 / design **Summary rules**, after the rework | the seven pre-existing summary cases; "summary: bias-check figures count …; the rules do not change"; reading `lib/summary.mjs` | Verified again. `lib/summary.mjs` changed (`versionRates` now calls `runRates`; the bias figures were added). The pre-existing cases still assert the same values (23.1 points, 17.1 against 13.3 points, the pair counts, difficulty, blinding, left-out runs, effort) and pass at build identity `a4128d1f0dd5c6c9`. |
+| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 138 passed, 0 failed, rerun at build identity `a4128d1f0dd5c6c9`.                                                                                                                                                                                |
+| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 138 passed; no stand-in was called; no network violation reported by the sandbox. Rerun at build identity `a4128d1f0dd5c6c9`.                                                                                                                    |
+| AC-051 | Reading `README.md`                                                                                                                 | Verified, reread after the rework. Every command in order, from the version C build and images through the model check, spec audit, smoke run, both stages, stranger test, rule checks, judging, guesses and summary, with stopping and `--again`. "Final summary" now describes the bias-check figures, their small subsets and the `bias` key; "Stop a run, and run a milestone again" says `--again` marks finished attempts `superseded` and keeps failed and stopped ones. Both match the design. |
 | AC-052 | Reading `README.md`; the key prompt and `unset` lines run in bash and zsh with a placeholder value                                  | Verified. The key is typed; no command reads, prints or copies either env file; every Node line starts with `EVAL_ENV_FILE=/dev/null`.                                                                                                                     |
 | AC-053 | The six smoke-run look-for commands run as written on fake `smoke-a` and `smoke-b` records                                          | Verified. Each command runs and shows the handoff command, `skillLoaded`, the stall reason and the session totals; the background-job `grep` lists nothing, as the README says it may.                                                                     |
-| AC-054 | Every no-Docker, no-paid README command run as written                                                                              | Verified. `selftest`, `framework build --check`, `framework build`, `status`, `summary`, the no-command usage (exit 2), the key lines and the look-for commands; `results/` removed afterwards.                                                           |
-| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `422dbdf7`. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                  |
+| AC-054 | Every no-Docker, no-paid README command run as written                                                                              | Verified. `selftest`, `framework build --check`, `framework build`, `status`, `summary`, the no-command usage (exit 2), the key lines and the look-for commands; `results/` removed afterwards. After the rework, `selftest`, `framework build --check`, `status`, `summary` and the no-command usage were run again; the README's other commands did not change. All 79 lines that run `lh2.mjs` start with `EVAL_ENV_FILE=/dev/null`. |
+| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `1218369d`. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                  |
 | AC-015, AC-027 / design D6 and **Stand-in** (`next_request`, starting cycle ID, reading `STATE.md`) | Reading `lib/standin.mjs` and `lib/driver.mjs` against the design; the stand-in and loop cases above; planted defects | Verified. The driver reads the starting cycle ID once per attempt, after the work volume is copied from the previous snapshot and the agent container starts, before the first session, and only for version A or C milestones. `WorkflowState` is the first such field; the cycle ID is the first `Id` in `## Active Work`; any white space may come between label and value. v0.15.2 keeps `Active Work` after sign-off "for traceability until `NEW_CYCLE` replaces them" (`PROTOCOL.md` line 327) and gives each cycle a new, never reused ID, as the check assumes. |
 | AC-056 | self-test static scan (2 cases); `grep` for `long_horizon_evals_v1`, `evals/`                                                       | Verified. Mentions are source comments and one error message; the version C build reads its own patch copy.                                                                                                                                                |
+| AC-057 | self-test "summary: bias-check figures count the failed, stopped and superseded attempts …"; `lh2 summary` with no results; reading `biasAttempts` and `renderBias` | Verified. On recorded results: A 1 failed, 1 stopped, 1 superseded; B 1 failed, from a run left out for a missing rule check; C 0, 0, 0; a smoke run's failed attempt and a `running` attempt are not counted. Each attempt is listed with run, part, number, status and the first line of its reason in `summary.md`; `summary.json` keeps the whole reason. With no results, every count is 0. Planted defects caught: smoke runs counted, left-out runs not counted. |
+| AC-057 / design D15 and **Run records** (`--again` supersedes only `done` and `stalled` attempts) | loop cases "--again supersedes only done attempts; failed and stopped attempts keep their status and reason" (Developer) and the stall case extended with `--again` (this report); reading `supersede` and `markUnfinished` | Verified. After `--again`: `m1 a1 superseded`, `m2 a1 failed`, `m2 a2 stopped`, `m1 a2 done`, with both reasons kept and `status` showing them; a stalled milestone 1 and the stranger attempt on it become `superseded`, the stranger snapshot is removed and the run no longer ends there. A `running` attempt is marked `failed` before the next attempt starts. Planted defects caught: every attempt superseded; stalled attempts not superseded (before this report's scenario, no case caught it). |
+| AC-058 | self-test "summary: bias-check pass rates on checks not tagged reference and by trigger source …"; independent subset count; reading `biasFigures` and `subsetRates` | Verified. Only checks tagged `long-horizon` or `general` (2, 7 and 13 on the milestone 1, 2 and 3 workspaces, counted here independently from the parsed checklist) and only included runs: B, which fails every reference-tagged check, stays at 100%, 100% and 12 of 13, and a left-out B run that fails everything is not used. A run not judged yet is named. Planted defect caught: left-out runs used in the rates. |
+| AC-059 | the same self-test case and its changed-project part; independent group count; reading `triggerGroup` | Verified. Every check is in exactly one group; an independent grouping agrees for all 39 checks. Sizes, request against answer sheet only: 3 and 12, 7 and 19, 13 and 22, 0 and 4 on the milestone 1, 2, 3 and stranger workspaces. A check whose trigger names `answers.md` moves to the request group when its quote, wrapped over lines, is added to a request at its own part, and stays put when added only to a later request. The empty stranger request group is `{ checks: 0, mean: null }` and shows "no checks". Planted defect caught: request sections after the check's part searched. |
+| AC-057 to AC-059 / design D16 (reporting only) | "summary: bias-check figures count …; the rules do not change"; the pre-existing rule cases; reading `buildSummary` | Verified. The bias figures are computed from `context` without changing it, and the rules, difficulty and blinding read only `context.rates`, `context.pairs` and the guesses. A full study with and without extra failed, stopped and superseded attempts gives equal `rules`, `difficulty`, `blinding`, `passRates` and `pairs`. Planted defects caught: a bias rate fed into the long-projects rule (where it differs from the rule's own rate), and the bias step changing a rule input. |
 
 ## Scenario Budget
 
-| Source file                         | Reused coverage                                                     | Active-change allocations                                                                                                                                                   | User additions |
-| ----------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `lib/driver.mjs`                    | The 12 existing loop cases and the setup and status cases, including Developer's milestone 2 sign-off scenario | 4 of 5: version A stranger test (request alone, handoff refused, no sign-off needed); stranger `--again` replaces only its own snapshot; version C milestone through the loop; (recovery frame 1) version A milestone 3 from milestone 2's signed-off snapshot refuses `next_request` until a third cycle is signed off | NONE           |
-| Every other build file              | The other 121 existing self-test cases                              | 0                                                                                                                                                                           | NONE           |
+| Source file             | Reused coverage                                                                                                                                       | Active-change allocations                                                                                                                                                                                                                                                                                                                                                                            | User additions |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `lib/driver.mjs`        | The existing loop, setup and status cases, including Developer's milestone 2 sign-off scenario and Developer's `--again` case with failed and stopped attempts | 5 of 5: version A stranger test (request alone, handoff refused, no sign-off needed); stranger `--again` replaces only its own snapshot; version C milestone through the loop; version A milestone 3 from milestone 2's signed-off snapshot refuses `next_request` until a third cycle is signed off; (rework) `--again` on a stalled milestone supersedes it and the stranger attempt on it, and the run no longer ends there | NONE           |
+| `lib/summary.mjs`       | The seven pre-existing summary cases and Developer's two bias-check cases                                                                             | 0                                                                                                                                                                                                                                                                                                                                                                                                    | NONE           |
+| Every other build file  | The other existing self-test cases                                                                                                                    | 0                                                                                                                                                                                                                                                                                                                                                                                                    | NONE           |
 
 The two stranger scenarios share one test function in `test/cases/loop.mjs`
 and count separately. The milestone 3 scenario extends the version A loop
 case and is charged to `lib/driver.mjs` only: the check in `lib/standin.mjs`
 is the same one the milestone 2 scenario and the stand-in cases already
-verify. Developer's sign-off correction added one stand-in case (121 other
-cases now) and changed two in place; they are reused coverage. The
-expected-hash probe, the stand-in `PATH` run, the README command runs and the planted-defect runs are executions, not added
-scenarios. The reconciliation after the comment-only correction added no
-scenario; its reproducer, fingerprints and self-test reruns are executions.
+verify. The stalled `--again` scenario extends the version B stall case and
+is charged to `lib/driver.mjs` only (`supersede`). `lib/driver.mjs` has no
+allowance left for this cycle. The rework's Developer cases (one loop case,
+two summary cases) and the changes to the `redo` helper in
+`test/cases/judge.mjs` are reused coverage; `lib/project.mjs` only exports
+`squash`, already covered by the project and summary cases. The
+expected-hash probe, the stand-in `PATH` runs, the README command runs, the
+independent subset count and the planted-defect runs are executions, not
+added scenarios. The reconciliation after the comment-only correction added
+no scenario.
 
 ## Execution Evidence
+
+### Reconciliation after the summary rework
+
+Run on 21 Dec 2026 at `HEAD` `1218369d`, from the repository root, every Node
+command with `EVAL_ENV_FILE=/dev/null` and no API key. Build identity
+`a4128d1f0dd5c6c9`.
+
+- Inputs: build identity `b5011a11f8635884` before this reconciliation,
+  which matches the plan's rework record; the seven changed files match the
+  plan's hashes, and no other build file is newer than this report was.
+  `node .standards/bin/check.mjs` at entry reported only this report (still
+  `COMPLETE` without `AC-057` to `AC-059`); it was reopened, and `check`
+  then passed.
+- Reading: `lib/driver.mjs` `supersede`, `markUnfinished`, `current` and
+  `planAttempt`; `lib/summary.mjs` `biasAttempts`, `triggerGroup`,
+  `subsetRates`, `biasFigures`, `buildSummary` and `renderBias`;
+  `lib/judge.mjs` `notReady` (unchanged; a kept failed attempt makes
+  `judge prepare` wait, as the design's D15 risk says), against D15, D16,
+  **Run records** and **Bias-check figures**. They match.
+- Independent subset count: a scratch script loaded the parsed project,
+  grouped every check by its own rule (trigger names `requests.md`, or its
+  squashed quote is in a request section at or before its part) and counted
+  per workspace. It agrees with `triggerGroup` for all 39 checks and with the
+  sizes in the plan and the tests (not tagged `reference`: 2, 7, 13; request
+  against answer sheet only: 3 and 12, 7 and 19, 13 and 22, 0 and 4). With
+  today's checklist every request-group check names `requests.md`.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "138 passed, 0 failed", about 33 s, before and after this report's
+  scenario. No `lh2-` folder in `$TMPDIR` before or after; no `results/`
+  folder.
+- The same self-test with failing, logging stand-ins for `docker`, `claude`,
+  `curl`, `wget`, `nc` and `ssh` first on `PATH` (confirmed with
+  `command -v`): exit 0, "138 passed, 0 failed", 0 stand-in calls.
+- Planted defects, each served in memory by a Node load hook (no file
+  edited):
+  - `supersede` marking every later attempt: 137 passed, 1 failed
+    (Developer's failed-and-stopped `--again` case).
+  - `supersede` marking only `done` attempts, not `stalled`: 138 passed
+    before this report's scenario, so no case caught it; after it, 137
+    passed, 1 failed (the extended stall case).
+  - `biasAttempts` over every run, smoke runs included: 1 failed (the
+    attempts case).
+  - `biasAttempts` over included runs only: 1 failed (the attempts case).
+  - `subsetRates` over every study run of the version, left-out runs
+    included: 1 failed (the rates case).
+  - `triggerGroup` searching every request section: 1 failed (the rates
+    case, its changed-project part).
+  - A's not-reference milestone 3 rate fed into the long-projects rule: 138
+    passed, because A passes every check in the fixtures, so the two rates
+    are equal. The same with B's rate: 136 passed, 2 failed (the two rule
+    cases that assert the rule's values).
+  - The bias step emptying B's milestone 1 rate list before the difficulty
+    check runs: 1 failed (the difficulty case).
+- `lh2 status` ("No runs yet.", exit 0); `lh2 summary` with no `results/`
+  folder: exit 0, four "not yet judged" lines, `summary.md` with the
+  bias-check section between the hard-check pass rates and the side-by-side
+  results (every count 0, "None.", the subset sizes above, "no checks" for
+  the stranger request group), `summary.json` with the top-level `bias` key
+  (`attempts`, `notReference`, `triggerSource`); `results/` then removed.
+  The no-command usage: exit 2. `framework build --check`: exit 0, builds
+  `030c5201a315…`, "Nothing was saved". Tags unchanged.
+- Workflow-ID scan of the build's `.mjs`, `.md`, `.sh`, `.json`, `.csv` and
+  Dockerfile files for `AC-`, `DEV-`, `F-`, `DOC-` and `D<n>` IDs, `PLAN.md`
+  aside: no lines. The added scenario follows the user style `tony`.
+- `git diff --name-only 8745aab5 HEAD`: only this cycle's records.
+- Reuse: the framework build, project files, image, judge, prompts,
+  stand-in, checks and the other library files did not change, and nor did
+  `CONTEXT.md`, `PLAN.md`, the tags or any earlier acceptance condition. The
+  design changes touch only `--again`, the run-record statuses and the
+  summary. So the evidence below for `AC-001` to `AC-040` and `AC-052`,
+  `AC-053` and `AC-056` stays valid, apart from `AC-031`, which is rechecked.
+  The self-test counts, build identity, and the `AC-041` to `AC-051`,
+  `AC-054` and `AC-055` evidence are replaced by the runs above.
 
 ### Reconciliation after the sign-off check correction
 
@@ -279,6 +373,16 @@ build identity `4313091c40908571` at `HEAD` `79eb473b`, on 21 Dec 2026.
 
 No open finding, blocking question or later-role dependency.
 
+- Closed in this reconciliation, Tester-owned: **no case caught `--again`
+  leaving a stalled attempt un-superseded** (D15). The planted defect passed
+  all 138 cases. The version B stall case now runs milestone 1 again with
+  `--again` and asserts both attempts become `superseded` and the run no
+  longer ends; the planted defect now fails it. Not an implementation defect:
+  the driver already behaved as designed.
+- Non-blocking observation, `AC-059`: with today's checklist every check in
+  the request group names `requests.md`, so the rule that also places an
+  `answers.md` check whose quote is in a request matters only if the
+  checklist changes. The changed-project test case covers it.
 - Resolved, verified at `HEAD` `422dbdf7`: **the review finding that the
   `next_request` sign-off check passed without a new sign-off in milestones 2
   and 3**
@@ -310,36 +414,44 @@ No open finding, blocking question or later-role dependency.
 
 ## Resume or Handoff
 
-Full verification is complete for recovery frame 1 (the sign-off finding).
-Tester's phase is the frame's `RerunThrough`, so the frame closes here and the
-workflow resumes at Reviewer, review kind `IMPLEMENTATION`. Every current
-acceptance condition, `AC-001` to `AC-056`, has current evidence at `HEAD`
-`422dbdf7`, build identity `c9ec85b58cfb1808`; none is pending a later role.
+Full verification is complete for the current recovery frame 1 (user rework:
+the summary's bias-check figures and `--again` keeping failed and stopped
+attempts). Testing is a rerun state on that frame's route; its
+`RerunThrough` is `REVIEWING_IMPLEMENTATION`, so the frame stays on the stack
+and the workflow goes forward to Reviewer, review kind `IMPLEMENTATION`.
+After Reviewer passes, the frame closes and the workflow resumes at
+`DOCUMENTING`. Every current acceptance condition, `AC-001` to `AC-059`, has
+current evidence at `HEAD` `1218369d`, build identity `a4128d1f0dd5c6c9`;
+none is pending a later role.
 
 For the review:
 
 - Inputs: the records and hashes in Assessed Inputs, and the build folder
-  `graveyard/long_horizon_evals_v2/`, which Git ignores; recompute its identity
-  with the command there.
-- The sign-off finding: the corrected check and its evidence are in the
-  AC-015, AC-027 and D6 rows and the sign-off reconciliation under Execution
-  Evidence.
-- Tester-owned test changes: two stranger scenarios and one milestone 3
-  scenario in `test/cases/loop.mjs`, recorded in Scenario Budget. Developer's
-  `test/selftest.mjs` and the other cases, including the milestone 2 sign-off
-  scenario, are a scope deliverable that this report reused as coverage.
+  `graveyard/long_horizon_evals_v2/`, which Git ignores; recompute its
+  identity with the command there.
+- The rework: the `AC-057` to `AC-059`, D15 and D16 rows, the `AC-031` and
+  `AC-041` to `AC-048` rechecks, and the summary-rework reconciliation under
+  Execution Evidence.
+- Tester-owned test changes: two stranger scenarios, one milestone 3 scenario
+  and (this reconciliation) one stalled `--again` scenario in
+  `test/cases/loop.mjs`, recorded in Scenario Budget. Developer's
+  `test/selftest.mjs` and the other cases, including the rework's loop and
+  summary cases, are a scope deliverable that this report reused as coverage.
 - Limits: no real Docker command, image build, PostgreSQL service or paid
   model call ran, by the cycle's constraints. Container isolation, the image,
   real Claude Code behavior, the `STATE.md` a real agent writes, and the
   judge's real answers rest on captured commands, the fake `claude`, the
   `v0.15.2` template and reading; the README's smoke-run checks are the
-  owner's first real check of them.
-- The two non-blocking observations above need no change.
+  owner's first real check of them. The bias-check figures are checked on
+  recorded results only. The rework's test files are ignored by Git, so
+  their earlier content cannot be diffed; the pre-existing summary cases
+  were read and still assert the values recorded at the first verification.
+- The non-blocking observations above need no change.
 
-No Tester assignment was suspended for the current frame 1: it was pushed from
-Reviewer after this report was complete. Suspended Assignment 1 below belongs
-to the earlier frame 1 (workflow IDs in build comments), which closed when
-that assignment finished.
+No Tester assignment was suspended for the current frame 1: it was pushed
+from `DOCUMENTING` after this report was complete. Suspended Assignment 1
+below belongs to an earlier frame 1 (workflow IDs in build comments), which
+closed when that assignment finished.
 
 ### Suspended Assignment 1
 
