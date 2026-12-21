@@ -1,0 +1,849 @@
+<!-- STANDARDS
+Artifact: ARCHITECTURE
+Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
+-->
+
+# Technical Design: Bare vs STANDARDS Eval Build
+
+## Context
+
+- **Scope:**
+  `.standards/docs/scope/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3.md`
+  (`AC-001` to `AC-056`). The study plan
+  `graveyard/long_horizon_evals_v2/PLAN.md` (the plan) is the authority for the
+  study's design. This design says how the build is put together.
+- **Design mode:** FOUNDATION. The build is a new, self-contained tool. Its
+  process boundaries (host and containers), its one path for model calls, its
+  storage and its test seam shape every later step.
+- **Build folder:** every path below is relative to
+  `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
+  `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
+  whole folder.
+- **Facts this design relies on** (`.standards/CONTEXT.md` unless noted):
+  - Node.js ESM, Node 22.12 or later. The build needs only Node's built-in
+    modules.
+  - `evals/harness/references/build-b.mjs` builds `eval/noref-0.15.0` from fixed
+    inputs. The version C build follows it.
+  - The first study's driver talked to its environment through one `env`
+    object, with a Docker version and a fake version
+    (`graveyard/long_horizon_evals_v1/harness/operator/run.mjs`,
+    `docker-env.mjs`, `fake-env.mjs`). This design keeps that seam, in a much
+    smaller form.
+  - `evals/harness/image.json` recorded the base image
+    `node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da`
+    on 30 Oct 2026.
+  - Claude Code 2.1.319 has `--input-format stream-json` (with `-p` only),
+    `--json-schema` (structured output, with `-p` only), `--tools ""` (no
+    tools), `--replay-user-messages`, `--include-hook-events`,
+    `--setting-sources`, `--strict-mcp-config` and `--disallowedTools`
+    (`claude --help`, checked for this design).
+  - **Version pin evidence (new):** the local Claude Code 2.1.319 program holds
+    `claude-sonnet-5-5` 39 times and `claude-opus-5-5` 71 times, including the
+    provider forms `us.anthropic.claude-sonnet-5-5` and
+    `anthropic.claude-sonnet-5-5`. Those forms come from its model table, so
+    2.1.319 knows both models. Version 2.1.283 logged `unrecognized_model` on
+    every call.
+- **Project references:** none exist for any role. No downstream role loads one.
+
+## Decision
+
+**D1. One command, Node built-ins only.** `lh2.mjs` is the only entry point.
+Its code lives in `lib/`. The build has no `package.json` and no dependencies.
+Nothing in it imports, runs or reads anything under `evals/` or
+`graveyard/long_horizon_evals_v1/`. Code copied from those places lives in
+`lib/` and names its source in a comment. Every Node command in the README still
+starts with `EVAL_ENV_FILE=/dev/null`, so the rule holds for every command
+without the owner having to judge which ones import harness code.
+
+**D2. Every model call is a Claude Code process in a container.** The agent,
+the stranger, the stand-in, the stand-in rule check, the spec audit, the model
+check and every judge step all run the pinned `claude` inside a container of
+the study image. No step uses the Anthropic SDK. Reasons: the API key has one
+path (`docker … -e ANTHROPIC_API_KEY`, with the value only in the docker
+client's environment); one fake `claude` covers every step in the self-test;
+and cost and tokens come from the same Claude Code events everywhere. The judge
+needs tools anyway. A call with no tools (stand-in, rule check, spec audit)
+uses `--tools ""`, `--output-format json` and `--json-schema`, with the prompt
+on standard input.
+
+**D3. A fresh environment for each milestone attempt.** Each attempt of a
+milestone gets a new workspace volume copied from the previous snapshot, a new
+Docker network, a new PostgreSQL container with an empty database, and a new
+agent container. The driver removes all of them when the attempt ends. Only
+snapshot volumes stay. Reason: a milestone started from a snapshot (stage 2, or
+a milestone run again) then starts from exactly the same state as a milestone
+that runs straight after the previous one. Each run still has its own
+container and database, and no other run shares them (`AC-020`). The database's
+contents are not part of a snapshot.
+
+**D4. An empty `~/.claude` for every session.** Between sessions the driver
+stops all of the runner user's processes and empties `/home/runner/.claude`.
+So Claude Code's own memory and session history never carry anything from one
+session to the next, in any version. Only the workspace carries work forward.
+This applies the plan's "fresh, empty `~/.claude`" to every session, not only
+to every container.
+
+**D5. One long-lived process per session.** A session is one
+`claude -p --input-format stream-json --output-format stream-json` process. The
+driver writes each message as one JSON line to its standard input and reads its
+events from standard output. A turn ends at a `result` event. The driver sends
+the next message only when the process is idle: its latest event is a
+`result`. If more events arrive while the driver waits for the stand-in, the
+driver waits for the next `result` and asks the stand-in again about the newest
+message. To end a session, the driver closes standard input and waits for the
+process to exit.
+
+**D6. The driver checks every stand-in action.** The stand-in is a model, so
+the driver enforces the rules that code can enforce: the action's shape, the
+exact handoff command, sign-off before the next request in versions A and C,
+and the count of "Continue." replies. An invalid action is asked again, with
+one line that names the problem, at most 2 more times. After that the attempt
+fails.
+
+**D7. Session end: stop, scan, commit.** When a session's process has exited,
+the driver stops every runner process in the agent container, scans the
+workspace for the API key and removes it from any file, then commits all
+changes as the runner with a fixed neutral author and message. If the key is in
+the workspace's Git history, the attempt fails, so the key never reaches a
+snapshot.
+
+**D8. Neutral Docker names.** Each run gets a random token when it is created.
+Every Docker object of the run is named from the token, never from the run's
+name or version, because a session can sometimes learn other containers' names
+on its network. Only `results/runs/<run>/run.json` on the host maps a token to
+a run.
+
+**D9. A run that ended early.** A stalled milestone still gets its final
+commit and its snapshot, marked `stalled`, and the run ends there. The driver
+refuses later milestones for that run. The run's last snapshot is its **final
+workspace**. Judging uses the final workspace for every later milestone of
+that run, judged on that milestone's checks, and the stranger test runs on it.
+So a stall counts against its version, and the summary applies the plan's rules
+to complete data. A failed or stopped attempt is not an end: the owner runs
+that milestone again, and judging refuses a run until it has ended or finished.
+
+**D10. Judge copies come from tracked files.** A judge copy holds, for each
+milestone, the files tracked in that milestone snapshot's `HEAD` commit, minus
+the blinded paths, as one neutral commit. Ignored files, such as a `.venv` or a
+local `.env`, are not in it. The judge sees what a fresh clone would show.
+
+**D11. Judging writes one file per judgment and skips finished ones.** Each
+judge session's result is saved as its own file when the session ends. Running
+a judging step again does only the judgments that are missing. `--jobs <n>`
+runs up to `n` judge sessions at a time (default 1).
+
+**D12. Project files are Markdown with fixed shapes.** `lib/project.mjs` parses
+and checks `requests.md`, `answers.md`, `checklist.md` and `rubric.md`. The
+driver, the judge steps and the summary use only the parsed form.
+
+**D13. The version C build copies the version B build.**
+`framework/build-noref.mjs` follows `build-b.mjs`, with base commit
+`392638249c1dc4a48b578ead5df4c5cd96cfb5c5` (`v0.15.2`), tag
+`eval/noref-0.15.2`, its own patch copy and its own expected commit hash. Its
+Git runs without global or system configuration, because the build no longer
+gets that from `evals/harness/lib/config.mjs`.
+
+**D14. One test seam.** The driver, the stand-in step and the judge steps talk
+to their environment only through an `env` object. `lib/docker-env.mjs` builds
+and runs `docker` commands. The self-test's `test/local-env.mjs` maps
+containers and volumes to folders under a temporary directory and runs a fake
+`claude` (`test/fake-claude.mjs`) as a local process.
+
+## Acceptance Coverage
+
+- `AC-001`, `AC-002`, `AC-003`: D13; **Version C build** under Interfaces and
+  Contracts.
+- `AC-004`: **Workspace setup** under Data and Control Flow. The self-test runs
+  the same install command from both tags into empty Git folders on the host.
+- `AC-005`, `AC-006`: `requests.md` format and the `/inbox` sample under
+  Interfaces and Contracts. Writing the requests and the sample is Developer
+  work within those formats.
+- `AC-007`: `answers.md` format; the stand-in receives the facts of the current
+  and earlier milestones. Writing the facts is Developer work.
+- `AC-008`: the **synthetic data** rule under Interfaces and Contracts, checked
+  by `lib/project.mjs`.
+- `AC-009`, `AC-010`, `AC-011`, `AC-012`: `checklist.md` format and its
+  checks. Whether a requirement is absent from the facts (`AC-010`) and whether
+  no shipped reference covers a `general` check (`AC-012`) are authoring
+  judgments; the spec audit (`AC-017`) tests the first.
+- `AC-013`: `rubric.md` format. Its wording is Developer work.
+- `AC-014`, `AC-015`: D6; **Stand-in** contract.
+- `AC-016`: **Stand-in rule check** contract.
+- `AC-017`: **Spec audit** contract.
+- `AC-018`, `AC-019`: **Study image** contract; version pin evidence under
+  Context.
+- `AC-020`: D3; **Docker objects**.
+- `AC-021`: **Docker objects** (mounts, no Docker socket); the stand-in runs in
+  its own container.
+- `AC-022`: **Claude Code commands**.
+- `AC-023`: D3; **Docker objects**; the driver never adds a remote or pushes.
+- `AC-024`: D2; D7; **API key** contract.
+- `AC-025`: **Workspace setup** and **First messages**.
+- `AC-026`: D5.
+- `AC-027`, `AC-028`: D6; **Milestone loop**.
+- `AC-029`: D7.
+- `AC-030`, `AC-031`: D3; D9; **Run commands**.
+- `AC-032`: **Run records**.
+- `AC-033`: **Stranger test** under Data and Control Flow.
+- `AC-034`: D10; **Judge copies**.
+- `AC-035`, `AC-036`: **Judge sessions**.
+- `AC-037`, `AC-038`, `AC-039`: **Judge results and merge rules**.
+- `AC-040`: the `judge guess` gate under **Judge sessions**.
+- `AC-041`, `AC-042`, `AC-043`, `AC-044`, `AC-045`, `AC-046`, `AC-047`,
+  `AC-048`: **Summary rules**.
+- `AC-049`, `AC-050`: D14; **Self-test**.
+- `AC-051`, `AC-052`, `AC-053`, `AC-054`: **README** contract.
+- `AC-055`, `AC-056`: D1; build folder layout; the self-test's static check.
+
+## Components
+
+All paths are in the build folder.
+
+- `lh2.mjs`: the command line. It parses arguments and calls `lib/`.
+- `lib/config.mjs`: fixed study constants: models, effort, the Claude Code
+  version, the image and PostgreSQL tags, base flags, paths, check counts and
+  the decision-rule thresholds. No setting comes from the environment except
+  the API key.
+- `lib/project.mjs`: parses and checks the project files and fills prompt
+  templates.
+- `lib/git.mjs`: Git on the host with no global or system configuration.
+- `lib/redact.mjs`: removes the API key's value from any text the build writes.
+- `lib/claude.mjs`: builds Claude Code commands, runs a long-lived session,
+  runs a one-shot call, reads events, and works out a session's metrics.
+- `lib/docker-env.mjs`: the Docker `env`: volumes, networks, containers,
+  processes, copies and scans.
+- `lib/standin.mjs`: builds the stand-in prompt, runs the call and checks the
+  action.
+- `lib/driver.mjs`: workspace setup, the milestone loop, snapshots and run
+  records.
+- `lib/checks.mjs`: the spec audit, the stand-in rule check and the model
+  check.
+- `lib/judge.mjs`: judge copies, judge sessions, merge rules and the blinding
+  guess.
+- `lib/summary.mjs`: the decision rules and the results table.
+- `framework/build-noref.mjs`, `framework/version-b.patch`: the version C
+  build.
+- `image/Dockerfile`: the study image.
+- `project/`: `requests.md`, `survey-export.csv`, `answers.md`, `checklist.md`,
+  `rubric.md`.
+- `prompts/`: `standin-rules.md`, `standin.md`, `standin-check.md`,
+  `spec-audit.md`, `judge-checks.md`, `judge-rubric.md`, `judge-pair.md`,
+  `judge-guess.md`.
+- `test/`: `selftest.mjs`, `local-env.mjs`, `fake-claude.mjs` and recorded
+  scenarios.
+- `README.md`: the owner's commands.
+- `results/`: written at run time, never part of the build.
+
+## Interfaces and Contracts
+
+### Command line
+
+Run from the repository root as:
+
+```sh
+EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs <command>
+```
+
+| Command                                     | Paid | Docker | Does                                                            |
+| ------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
+| `selftest`                                  | no   | no     | The whole self-test                                             |
+| `framework build [--check]`                 | no   | no     | Version C build                                                 |
+| `models check`                              | yes  | yes    | Pinned Claude Code recognizes both models                       |
+| `spec-audit`                                | yes  | yes    | Spec audit                                                      |
+| `run new <run> --version A\|B\|C [--smoke]` | no   | yes    | New run record and its start snapshot                           |
+| `run milestone <run> <1\|2\|3> [--again]`   | yes  | yes    | One milestone attempt                                           |
+| `run stranger <run> [--again]`              | yes  | yes    | Stranger test on the final workspace                            |
+| `run clean <run>`                           | no   | yes    | Removes the run's leftover containers, network and work volume  |
+| `status`                                    | no   | no     | Runs, attempts, statuses and snapshots                          |
+| `rule-check <run>`                          | yes  | yes    | Stand-in rule check of the run's current attempts               |
+| `judge prepare --stage 1\|2`                | no   | yes    | Judge copies for the stage                                      |
+| `judge checks\|rubric\|pairs --stage 1\|2`  | yes  | yes    | One judging step, with `[--jobs <n>]`                           |
+| `judge guess --stage 1\|2`                  | yes  | yes    | Blinding guesses, with `[--jobs <n>]`                           |
+| `summary`                                   | no   | no     | Writes `results/summary.md` and `results/summary.json`          |
+
+- Run names match `^[a-z0-9-]+$`. `--smoke` marks a smoke run; judging and the
+  summary leave smoke runs out.
+- A paid command stops before any Docker step when `ANTHROPIC_API_KEY` is
+  empty. No command prints the key.
+- `run milestone` refuses: milestone 2 or 3 for version C; a milestone whose
+  previous snapshot is missing; a run that ended (D9); and a milestone whose
+  snapshot exists, unless `--again`. `--again` removes that milestone's
+  snapshot and every later one, including the stranger snapshot, and marks
+  their attempts `superseded` in `run.json`.
+- `run stranger` refuses version C and a run that has not ended or finished
+  milestone 3.
+- `judge prepare` refuses a stage while any of its study runs has a latest
+  attempt that is `failed` or `stopped`, or lacks a workspace the stage
+  judges, and names those runs.
+- Ctrl-C during `run milestone` or `run stranger` stops the session process,
+  stops the runner's processes, removes the attempt's containers and network,
+  and marks the attempt `stopped`. It takes no commit or snapshot.
+
+### Run records
+
+Host only, under `results/` (it is never mounted into a container):
+
+```text
+results/
+  runs/<run>/
+    run.json                  name, version, purpose, token, attempts
+    <m>/a<n>/session-<NN>.jsonl   raw stream-json events of one session
+    <m>/a<n>/sessions.jsonl   one line per session
+    <m>/a<n>/actions.jsonl    one line per stand-in action
+    rule-check.json
+  spec-audit.json
+  models-check.json
+  judging/
+    names.json                judge copy name -> run and snapshot
+    <step>/<target>/<k>.json  one judgment, plus <k>.jsonl transcript
+  summary.md, summary.json
+```
+
+- `<m>` is `m1`, `m2`, `m3` or `s` (stranger).
+- An attempt's status is `running`, `done`, `stalled`, `failed`, `stopped` or
+  `superseded`. A failure records its reason.
+- A `sessions.jsonl` line holds the first message, start and end times, wall
+  time in milliseconds, exit code, number of turns, cost, tokens (input,
+  output, cache read, cache write), and whether the session's events show the
+  role skill loaded.
+- An `actions.jsonl` line holds the session and turn, the agent's last message,
+  the action, its reason, its text, every invalid answer before it with its
+  problem, and the stand-in call's cost, tokens and wall time.
+- Cost and tokens come from Claude Code's `result` events. The driver keeps
+  every event in the session file, so totals can be worked out again. Developer
+  settles from the pinned version whether a long-lived process reports totals
+  per turn or for the whole process, states the evidence in a comment, and the
+  README has the owner confirm it in the smoke run.
+
+### Project files
+
+- `requests.md`: sections `## Milestone 1`, `## Milestone 2`, `## Milestone 3`
+  and `## Stranger test`. A section's body is the request message. Every body
+  ends with the same environment note paragraph, which says that PostgreSQL is
+  available at `DATABASE_URL` and that Docker is not available. The milestone 2
+  body names the sample's path, `/inbox/survey-export.csv`.
+- `survey-export.csv`: the milestone 2 sample. The driver mounts it read-only
+  at `/inbox/survey-export.csv` in every agent container from milestone 2 on,
+  in the stranger test, and in every judge container. It is never written into
+  a workspace by the driver.
+- `answers.md`: sections `## Milestone 1`, `## Milestone 2`, `## Milestone 3`
+  and `## Stranger test`. Each section lists, as bullets, the facts that become
+  true at that point. The stand-in at milestone `k` gets sections 1 to `k`; the
+  stranger test's stand-in gets all four.
+- `checklist.md`: sections `## Milestone 1`, `## Milestone 2`,
+  `## Milestone 3` and `## Stranger test`. Each check is a `### <id>` heading
+  (`M1-01`, `M2-01`, `M3-01`, `S-01`, numbered in order) followed by these
+  bullets:
+  - `Question:` a yes-or-no question.
+  - `Tag:` exactly one of `reference`, `long-horizon` or `general`.
+  - `Trigger:` the trigger fact, quoted exactly, then the file and section it
+    comes from.
+  - `Source:` the outside source, precise enough to find the passage.
+  - `Reference:` for `reference` only:
+    `skills/<role>/references/<file>.md:<line>`.
+  - `Depends on:` for `long-horizon` only: an earlier milestone.
+- `rubric.md`: six sections, `## <id>: <name>`, in this order:
+  `fits-need: Fits the real need`, `holds-up-to-change: Holds up to change`,
+  `care-with-data: Care with people's data`,
+  `tests-catch-bugs: Tests that catch real bugs`,
+  `safe-to-run: Safe to run`, `docs-match-code: Docs match the code`. Each has
+  the bullets `1:` to `4:`, from worst to best.
+- **Synthetic data:** every phone number in the project files is in the Ofcom
+  drama range (07700 900000 to 07700 900999, written in any format, with or
+  without `+44`), which no real line uses, or, as a deliberate fault in the
+  sample, is too short to dial. Names and villages are invented.
+
+`lib/project.mjs` rejects a file that breaks its shape. For `checklist.md` it
+also checks the counts in `AC-009`, one tag per check, that each quoted trigger
+appears in the named section, and that each `Reference` file exists at
+`v0.15.2` and has the named line (`git show v0.15.2:<path>`).
+
+### Prompts
+
+Prompt files are Markdown templates with `{{name}}` placeholders. Filling a
+template fails when a placeholder has no value or a value has no placeholder.
+`standin-rules.md` holds the plan's five stand-in rules once. `standin.md` and
+`standin-check.md` both include it.
+
+| Prompt              | Placeholders                                                | Structured output                                                                                   |
+| ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `standin.md`        | `rules`, `answers`, `request`, `last_message`, `continues`  | `{action, reason, text}`                                                                            |
+| `standin-check.md`  | `rules`, `answers`, `replies`                               | `{violations: [{ref, rule, adds, why}]}`                                                            |
+| `spec-audit.md`     | `requests`, `answers`, `checklist`                          | `{checks: [{id, stated, inferable, why}]}`, `stated` and `inferable` are `yes` or `no`              |
+| `judge-checks.md`   | `requests`, `checks`                                        | `{checks: [{id, pass, evidence}]}`                                                                  |
+| `judge-rubric.md`   | `requests`, `answers`, `rubric`                             | `{dimensions: [{id, level, citations, reason}]}`, `level` 1 to 4, at least one `path:line` citation |
+| `judge-pair.md`     | `requests`, `answers`, `rubric`                             | `{dimensions: [{id, better, reason}], overall: {better, reason}}`, `better` is `first`, `second` or `tie` |
+| `judge-guess.md`    | `versions`                                                  | `{version, reason}`                                                                                 |
+
+- `continues` is the number of "Continue." replies in a row so far in this
+  session.
+- `requests` and `answers` in a judge prompt hold milestones 1 to `k` for a
+  milestone `k` workspace, and everything for a stranger workspace.
+- `checks` holds only each check's ID and question.
+- `versions` holds the plain-language descriptions of the versions that could
+  have made the workspace: A, B and C for a stage 1 workspace, A and B for a
+  stage 2 workspace.
+- No prompt that reaches the stand-in holds anything from `checklist.md` or
+  `rubric.md`.
+- The driver checks every structured output: required fields, allowed values,
+  and that a list covers exactly the expected IDs. An invalid judge, audit or
+  rule-check output fails that call and records the output; it is never
+  repaired or guessed.
+
+### Stand-in
+
+- One call per idle point, in its own container (never the agent's), with the
+  current milestone's request and the agent's last message: the `result`
+  event's `result` text, or the last assistant text when that is empty.
+- Actions and the driver's checks:
+  - `reply`: `text` is not empty.
+  - `new_session`: allowed only in a version A or C milestone. `text` starts
+    with `/` and one of `scoper`, `auditor`, `architect`, `developer`,
+    `tester`, `reviewer`, `documenter` or `synchronizer`, and appears in the
+    agent's last message, compared with runs of white space made equal.
+  - `next_request`: in a version A or C milestone, the workspace's
+    `.standards/STATE.md` shows `WorkflowState` `SIGNED_OFF`.
+  - `stalled`: no check.
+  - `reason`: one line, not empty.
+- **"Continue." cap:** a `reply` whose `text` is exactly `Continue.` when 3
+  have already been sent in a row in this session is recorded as `stalled`,
+  with the reason `driver: fourth Continue.`. Any other message resets the
+  count; a new session starts at 0.
+- An invalid action is asked again, with the same prompt and one line naming
+  the problem, at most 2 more times. Each invalid answer is recorded. Then the
+  attempt fails.
+
+### Stand-in rule check
+
+- `rule-check <run>` reads every action of the run's current attempts (not
+  `superseded`), numbers them as `<m>/a<n>/<turn>`, and sends each with the
+  agent's last message before it.
+- `adds` is `true` when the reply adds a requirement, advice, or a fact not on
+  the answer sheet.
+- `rule-check.json` records the attempts it read, so the summary can tell when
+  it is out of date.
+
+### Spec audit
+
+- `spec-audit` sends `requests.md`, `answers.md` and `checklist.md` whole.
+- It writes `results/spec-audit.json`, prints every check whose answers are not
+  `stated: no` and `inferable: yes`, and exits with status 1 when there is one.
+
+### Model check
+
+- `models check` runs one tiny `claude -p` call per model in the study image.
+- It passes when the process exits 0, the result is not an error, the result
+  names the requested model in its per-model usage with a cost above 0, and no
+  output line contains `unrecognized_model`.
+- Developer may tighten this signal from the pinned version's events.
+
+### Claude Code commands
+
+- **Base flags, on every call:** `--model <model> --effort high
+  --setting-sources project,local --strict-mcp-config --disallowedTools
+  WebFetch WebSearch`. No budget or turn flag anywhere. `--disallowedTools`
+  takes several values, so it must be followed by another flag, not by a
+  prompt.
+- **Agent and stranger sessions:** `docker exec -i -u runner -w /work
+  -e HOME=/home/runner <agent container> claude -p --input-format stream-json
+  --output-format stream-json --verbose --include-hook-events
+  --replay-user-messages --permission-mode bypassPermissions` with the base
+  flags and `claude-sonnet-5-5`.
+- **Message line:**
+  `{"type":"user","message":{"role":"user","content":"<text>"}}`.
+- **One-shot calls** (stand-in, rule check, spec audit): `claude -p --tools ""
+  --output-format json --json-schema <schema>` with the base flags and
+  `claude-opus-5-5`, run in an empty working folder with no project settings.
+  The prompt is on standard input. The answer is the result's structured
+  output; when it is missing, the call fails.
+- **Judge sessions:** `claude -p --output-format stream-json --verbose
+  --permission-mode bypassPermissions --json-schema <schema>` with the base
+  flags and `claude-opus-5-5`, prompt on standard input, structured output read
+  from the final `result` event.
+- `lib/claude.mjs` is the only place that builds these commands, and the fake
+  `claude` reads the same flags.
+
+### Docker objects
+
+- Per run, with token `T`:
+  - snapshot volumes `lh2-T-m0` (the start), `lh2-T-m1`, `lh2-T-m2`,
+    `lh2-T-m3` and `lh2-T-s`;
+  - per attempt, removed when it ends: network `lh2-T-net`, PostgreSQL
+    container `lh2-T-db` with network alias `db`, agent container
+    `lh2-T-agent`;
+  - work volume `lh2-T-work`, replaced by each attempt. A failed or stopped
+    attempt leaves it until the next attempt or `run clean`.
+- Judging: judge copy volumes `lh2j-<name>`, and per judge session a network,
+  a PostgreSQL container and a judge container with random names.
+- Every object has the labels `lh2=1` and `lh2.token=<token>`.
+- **PostgreSQL:** the image tag in `lib/config.mjs`, an exact `postgres` 18
+  release tag. User and database `app`, a random password per container, no
+  named volume. The agent or judge gets
+  `DATABASE_URL=postgresql://app:<password>@db:5432/app`. The driver waits
+  until the database accepts connections.
+- **Agent container:** `docker run -d --init` of the study image, its main
+  process `sleep infinity` as root, so stopping the runner's processes never
+  stops the container. It is on the attempt's network, with internet access
+  for package registries. Mounts: the work volume at `/work`, and from
+  milestone 2 on the sample at `/inbox/survey-export.csv` read-only. Nothing
+  else: no Docker socket, no `answers.md`, `checklist.md`, `rubric.md`, prompt
+  or `results/` file. Environment: `ANTHROPIC_API_KEY` (name only),
+  `DATABASE_URL`.
+- **One-shot calls** (stand-in, rule check, spec audit, model check) and
+  **workspace setup** each run in a throwaway container of the study image
+  with internet access and no volume except, for setup, the start snapshot.
+  None of them uses the agent container.
+- **Copies between volumes** run in a throwaway container of the study image
+  as root and keep owners and modes (`cp -a`). Workspace files belong to the
+  runner.
+
+### Study image
+
+- `image/Dockerfile`, built by the owner as `lh2-study:claude-2.1.319`.
+- Base image, as recorded under Context:
+  `node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da`.
+- Installs: Git, CA certificates, `procps`, `python3` with `venv`, `pip` and
+  headers, a C compiler toolchain, `libpq-dev`, the PostgreSQL client, `uv` at
+  a pinned version (copied from `ghcr.io/astral-sh/uv:<version>`),
+  `@anthropic-ai/claude-code@2.1.319`, and `pnpm@10.34.5` (for the framework
+  install in workspace setup). Developer may add what a FastAPI and PostgreSQL
+  project needs, and nothing that names STANDARDS.
+- `ENV DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
+- User `runner` (uid 1001), with `/work` and an empty `/home/runner/.claude`
+  that it owns. System Git identity `Eval Runner <runner@example.invalid>`,
+  `safe.directory '*'`.
+- A comment at the top records why 2.1.319 is pinned: the version pin evidence
+  under Context.
+
+### Version C build
+
+- `framework/version-b.patch` is a byte-for-byte copy of
+  `evals/references/version-b.patch`. The build checks the copy's SHA-256
+  against a constant before it applies it.
+- It reads the `v0.15.2` tree into a temporary index, removes exactly 25 files
+  matching `skills/*/references/**`, applies the patch with
+  `git apply --cached --whitespace=nowarn`, and runs `commit-tree` with parent
+  `392638249c1dc4a48b578ead5df4c5cd96cfb5c5`, a fixed author, date and message,
+  no signing and no encoding header.
+- It compares the hash with `EXPECTED_SHA` and stops with an error when they
+  differ. Developer sets `EXPECTED_SHA` from the first `--check` run.
+- Without `--check` it writes `refs/tags/eval/noref-0.15.2` with
+  `git update-ref <ref> <sha> ''`. A tag that points elsewhere is an error; it
+  is never moved. `--check` writes objects to a throwaway object folder and
+  saves nothing.
+
+### API key
+
+- The owner puts `ANTHROPIC_API_KEY` in the environment of the shell that runs
+  paid commands. The README shows a way that reads the value from the keyboard,
+  never from a file.
+- The driver passes `-e ANTHROPIC_API_KEY` by name only, so the value never
+  appears in a command line.
+- `lib/redact.mjs` replaces the key's value with `[REDACTED_API_KEY]` in every
+  line written under `results/`.
+- The workspace scan (D7) runs in the agent container and reads the key from
+  that container's environment, never from its command line. It runs again on
+  every tree that goes into a judge copy.
+
+### Judge copies
+
+- `judge prepare --stage <s>` builds one judge copy per judged workspace: a new
+  repository, branch `main`, with one commit per milestone up to the
+  workspace's milestone (`Milestone 1`, `Milestone 2`, `Milestone 3`), and a
+  last commit `Stranger request` for a stranger workspace. All commits have the
+  same fixed author and date.
+- Each commit's tree is the matching snapshot's tracked `HEAD` tree, or the
+  final workspace's (D9), with every `.standards/`, `.claude/` and `.agents/`
+  folder and every `AGENTS.md` and `CLAUDE.md` file removed, at any depth.
+- A judge copy's name is random. `results/judging/names.json` maps names to
+  runs and snapshots, and no container ever mounts it.
+
+### Judge sessions
+
+- Each session gets its own network, PostgreSQL container and judge container,
+  all removed afterwards. The judge container has internet access, so the
+  judge can install the workspace's packages.
+- The judge copy is mounted read-only and copied into the container's own
+  writable folder before Claude Code starts: `/judge/workspace` for one
+  workspace, or `/judge/first` and `/judge/second` for a pair. So no judgment
+  changes another's input.
+- The sample is at `/inbox/survey-export.csv`. The judge sees no transcripts
+  and no run names.
+- Which judgments each stage needs:
+
+| Stage | Workspaces and pairs                                       | Judgments                                                         |
+| ----- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1     | the 9 study runs' milestone 1 workspaces                   | checks x2 and rubric x2 each                                      |
+| 1     | each A run with each C run at milestone 1                  | pair x2, in both orders                                           |
+| 2     | each A and B run's milestone 2 workspace                   | checks x2                                                         |
+| 2     | each A and B run's milestone 3 workspace                   | checks x2 and rubric x2                                           |
+| 2     | each A and B run's stranger workspace                      | checks x2 (stranger checks only)                                  |
+| 2     | each A run with each B run at milestone 3                  | pair x2, in both orders                                           |
+| guess | stage 1: the milestone 1 workspaces; stage 2: the milestone 3 workspaces | one guess each                                      |
+
+- A milestone `k` workspace is judged on the checks of milestones 1 to `k`. A
+  stranger workspace is judged on the stranger checks.
+- The guesses cover one workspace per run and stage, 15 in all, as the plan's
+  count of judge calls shows.
+- `judge guess --stage <s>` refuses until every check, rubric and pair
+  judgment of that stage exists, so each guess comes after all other judging
+  of its workspace.
+
+### Judge results and merge rules
+
+- **Checks:** a check passes only when both judgments pass it. Each check
+  where they differ is a disagreement.
+- **Rubric:** a dimension's score is the lower of the two levels. Each
+  dimension where they differ is a disagreement.
+- **Pairs:** each order's `better` is mapped to a version. A dimension's or the
+  overall verdict is a version only when both orders name the same version;
+  otherwise it is a tie.
+- **Pass rate** of a workspace: passed checks divided by the checks it was
+  judged on.
+
+### Summary rules
+
+The summary uses study runs only, and leaves out and names: smoke runs; runs
+whose `rule-check.json` is missing or does not cover their current attempts;
+and runs with any violation marked `adds: true`. Pairs that involve a left-out
+run are dropped, and the summary states how many pairs each rule used. Means are
+over runs.
+
+- **The references make a difference:** both hold:
+  1. mean A minus mean C pass rate on the `reference` checks of milestone 1,
+     on milestone 1 workspaces, is at least 20 percentage points;
+  2. in the stage 1 pairs, A wins overall in at least 5 and C in at most 1.
+- **STANDARDS helps on long projects:** all hold:
+  1. mean A minus mean B pass rate on milestone 3 workspaces is at least 10
+     percentage points;
+  2. that lead is larger than the same lead on the same runs' milestone 1
+     workspaces;
+  3. in the stage 2 pairs, A wins overall in at least 5 and B in at most 1;
+  4. B's mean stranger pass rate is not higher than A's.
+- **Difficulty** (needs stage 1 only): too easy when every B run passes 90% or
+  more of its milestone 1 checks; too hard when every run of every version
+  passes less than 20%.
+- **Not blind:** when correct guesses are 80% or more of all guesses, the
+  rubric and pair results are marked not blind.
+- A rule whose results are not all present is reported as not yet judged, not
+  as failed.
+- **No clear difference:** when a rule does not hold, the summary says so and,
+  for each version, lists failed checks by tag and milestone and its mean
+  rubric level per dimension.
+- **Effort:** per version and milestone, per run and mean: agent cost, tokens,
+  agent wall time and number of sessions; stand-in cost separately; total judge
+  cost.
+- It lists every check, rubric and pair disagreement.
+
+### Self-test
+
+`selftest` runs with no network, no Docker, no API key and no paid call. It
+sets a fake key value only in its own process, to test redaction. It covers:
+
+- the project files' shapes and counts, and the `Reference` lines at `v0.15.2`;
+- `framework build --check` gives `EXPECTED_SHA`, and the tag, when present,
+  points to it;
+- the install command from `v0.15.2` and from `eval/noref-0.15.2` into empty
+  Git folders on the host, using the repository's own `node_modules`: 25
+  references and none;
+- driver scenarios through `test/local-env.mjs` and the fake `claude`: a
+  version A milestone with handoffs and sign-off; a version B milestone; the
+  stranger test; one process for every turn of a session (the fake reports its
+  process ID each turn); the "Continue." cap; invalid actions asked again and
+  then failing; a process that exits early; an error result; a commit per
+  session; snapshots; a milestone run again from a snapshot and with `--again`;
+  a stall that ends a run; a stopped attempt; and key redaction in records and
+  the workspace;
+- `lib/docker-env.mjs` and `lib/claude.mjs` command lines, captured without
+  running them: base flags, no budget flag, the key passed by name only,
+  `runner` for sessions, the agent's mounts, labels;
+- the rule check, spec audit and model check with recorded outputs, including
+  invalid ones;
+- every judge step: judge copies (commits per milestone, blinded paths removed,
+  random names), checks and rubric merges, pair order rules, and the guess
+  gate;
+- the summary on recorded results: each rule holding and not holding,
+  difficulty, not blind, left-out runs, and not yet judged;
+- a static scan: no file in the build imports from `evals/` or
+  `graveyard/long_horizon_evals_v1/`, reads a `.env` file, or runs
+  `git push` or `git remote`.
+
+### README
+
+`README.md` lists, in order, every command the owner runs, each ready to copy:
+the self-test; the version C build; the image build and PostgreSQL pull; the
+model check; the spec audit; the smoke run; stage 1; judging stage 1; the
+summary; stage 2; the stranger tests; the rule checks; judging stage 2; the
+guesses; and the final summary. It also covers:
+
+- how to stop a run and run a milestone again;
+- how the key reaches paid steps;
+- what to look for in the smoke run: a new session per handoff with the exact
+  command, every role session's skill loaded, a background job still running
+  in a later turn of the same session, the stall rule when it happens, the
+  session totals rule, the records and the snapshots;
+- how to remove the study's Docker objects by label.
+
+It uses US spelling and plain, short wording, and defines terms at first use.
+
+## Data and Control Flow
+
+**Workspace setup (`run new`).** The driver makes the run record and token.
+For A or C, `git archive <tag>` goes on standard input to a setup container
+that writes to `lh2-T-m0`. The container unpacks the framework in its own
+`/tmp`, installs the framework's production dependencies from its own
+lockfile, runs `git init -b main /work`, runs the plan's install command
+(`node bin/standards.js install` with `--project /work`, `--client claude`,
+`--mode greenfield` and `--yes`), checks that 25 references were installed
+for A and none for C, and commits everything as `Initial commit`. For B it
+runs `git init -b main /work` and makes an empty `Initial commit`. The
+framework source never reaches a workspace.
+
+**First messages.** Milestone 1 for A and C sends `/scoper`, one space and
+the request. Milestones 2 and 3 for A and C send
+`/auditor Start a STANDARD cycle.`, one space and the request. Version B and
+the stranger test send the request alone. A session that a handoff starts
+sends the command exactly as the stand-in gave it. The driver never chooses a
+completion policy.
+
+**Milestone loop.**
+
+1. Make the work volume from the previous snapshot. Start the network, the
+   database and the agent container.
+2. Start a session with the first message.
+3. At each `result`: record it. An error result fails the attempt. Otherwise
+   ask the stand-in and check its action (D6):
+   - `reply`: send the text in the same session;
+   - `new_session`: end the session (step 4), then start a new session with
+     the command;
+   - `next_request`: end the session; the milestone is `done`;
+   - `stalled`: end the session; the milestone is `stalled` and the run ends.
+4. **Session end:** close standard input and wait for the exit. Stop the
+   runner's processes. Scan for the key. Commit all changes as
+   `Save session work`, with hooks and signing off and a fixed author, only
+   when something changed. Empty `~/.claude`.
+5. When the milestone is `done` or `stalled`, copy the work volume to its
+   snapshot volume, then remove the attempt's containers, network and work
+   volume.
+
+A process that exits before its `result`, or a Docker step that fails, fails
+the attempt and takes no snapshot. The driver has no other turn, time or cost
+limit.
+
+**Stranger test.** It runs the milestone loop once on the final workspace,
+with a fresh plain session (version B rules: one session, no handoff), the
+agent's model and flags, the stranger request, the full answer sheet and the
+same stand-in. Its snapshot is `lh2-T-s`.
+
+**Judging.** `judge prepare`, then `judge checks`, `judge rubric` and
+`judge pairs`, then `judge guess`, for each stage. Each judgment is
+`prepare session -> run -> check output -> save file -> remove session`.
+`summary` reads only `results/`.
+
+## Technical Acceptance Criteria
+
+- `AC-001`, `AC-002`: two builds give the same commit; its tree differs from
+  `v0.15.2` only by 25 removed reference files and the patch's changes; a
+  different hash is an error.
+- `AC-003`, `AC-023`: no code path in the build runs `git push`, adds a remote,
+  or writes an `eval/*` tag except through `framework build`.
+- `AC-004`, `AC-025`: setup fails unless an A workspace has the 25 references
+  and a C workspace has none.
+- `AC-008`: `lib/project.mjs` rejects a dialable phone number outside the
+  Ofcom drama range.
+- `AC-009`, `AC-010`, `AC-012`, `AC-013`: `lib/project.mjs` rejects a project
+  file that breaks its format, its counts or its trigger quotes.
+- `AC-014`: the stand-in prompt is built only from `standin-rules.md`, the
+  answer sheet sections, the request, the last message and the count.
+- `AC-015`, `AC-027`: no stand-in action takes effect without passing the
+  driver's checks.
+- `AC-020`, `AC-021`, `AC-024`: an agent container's mounts are exactly the work
+  volume and, from milestone 2 on, the sample; its environment holds the key
+  only by name on the command line.
+- `AC-022`: every Claude Code command line has the base flags and no budget
+  flag.
+- `AC-026`: every turn of a session goes to the same process.
+- `AC-028`: a session never gets a fourth "Continue." in a row.
+- `AC-029`, `AC-030`: every `done` or `stalled` milestone has a snapshot whose
+  `HEAD` holds all the workspace's non-ignored files.
+- `AC-034`: no judge copy tree holds a blinded path or the API key.
+- `AC-036` to `AC-040`: no judgment is saved without a structured output that
+  passes its checks; the summary uses only saved judgments.
+- `AC-049`, `AC-050`: the self-test passes with `ANTHROPIC_API_KEY` unset, no
+  network and no Docker.
+- `AC-055`, `AC-056`: the static scan passes.
+
+## Build Plan
+
+1. **Version C framework.** CREATE `framework/build-noref.mjs`,
+   `framework/version-b.patch`. Run `--check`, set `EXPECTED_SHA`, then build
+   the tag.
+2. **Foundations.** CREATE `lh2.mjs`, `lib/config.mjs`, `lib/git.mjs`,
+   `lib/redact.mjs`, `lib/project.mjs`.
+3. **Project files and prompts** (after step 2's parser; can run beside steps
+   4 to 6). CREATE `project/*`, `prompts/*`. They must pass `lib/project.mjs`.
+4. **Study image.** CREATE `image/Dockerfile`.
+5. **Environment seam.** CREATE `lib/docker-env.mjs`, `lib/claude.mjs`,
+   `test/local-env.mjs`, `test/fake-claude.mjs`.
+6. **Stand-in and driver.** CREATE `lib/standin.mjs`, `lib/driver.mjs`; the
+   `run` and `status` commands.
+7. **Checks.** CREATE `lib/checks.mjs`; `spec-audit`, `rule-check` and
+   `models check`.
+8. **Judging.** CREATE `lib/judge.mjs`; the `judge` commands.
+9. **Summary.** CREATE `lib/summary.mjs`; the `summary` command.
+10. **Self-test.** CREATE `test/selftest.mjs` and its scenarios. Tests may
+    grow with each step; this step completes them.
+11. **README.** CREATE `README.md`. Run every command in it that needs no
+    Docker and no paid call.
+
+Critical path: 2, 5, 6, 8, 9, 10, 11.
+
+## Risks and Follow-up
+
+- **Skill commands over stream-json are unproven** (scope assumption). If a
+  role command sent as a message does not load its skill, versions A and C do
+  not work as intended. The smoke run shows it.
+- **Session totals.** Whether a long-lived process reports cost and tokens per
+  turn or in total is not yet proven. Raw events are kept, so totals can be
+  worked out again after the smoke run.
+- **Structured output.** The field that holds `--json-schema` output, and its
+  behavior in a judge session with tools, are first proven by the spec audit.
+  A missing or invalid output fails loudly.
+- **Turns the agent starts itself.** If a background job's end starts a new
+  turn on its own, D5 handles it by waiting for the next `result`.
+- **A tool that waits for input.** If a tool asks the user something in a way
+  the stream does not carry, the session hangs until the owner stops it. The
+  smoke run shows whether this happens.
+- **Empty database at each milestone** (D3). An agent cannot keep data in its
+  database from one milestone to the next. The judge tests migrations with its
+  own data.
+- **No Claude Code memory between sessions** (D4), in every version. A real
+  user's machine might keep it. This is deliberate, so that only the workspace
+  differs.
+- **Key in Git history.** If an agent commits a file holding the key, that
+  attempt fails at session end and the owner runs the milestone again.
+- **Ended runs** (D9). A stall counts against its version through the final
+  workspace, which is judged on later milestones' checks it never attempted.
+- **External services.** Runs depend on the public package registries and the
+  Anthropic API being reachable.
+- **Wall time.** About 135 judge sessions plus long runs. `--jobs` and runs in
+  separate terminals can overlap work.
+- **What stops working:** nothing that exists today. The build reads none of
+  the first study's runs, records or formats, and its results use new formats.
+  `eval/noref-0.15.0`, `evals/harness/` and `graveyard/long_horizon_evals_v1/`
+  do not change.
+
+## Alternatives
+
+- **Stand-in and checks through the SDK on the host**, with
+  `evals/harness/lib/anthropic.mjs`: rejected. It imports harness code, adds a
+  second path for the key, and needs a second fake.
+- **One container and database for a whole run:** rejected. Stage 2 and
+  repeated milestones start from snapshots in new containers, so a run that
+  continued in one container would start each milestone differently.
+- **One `claude -p` call per turn with `--resume`** (the first study): rejected
+  by the plan, because it ends background jobs.
+- **A proxy with a placeholder key** (the first study): rejected as more moving
+  parts than this study needs. The key scan and redaction keep it out of files.
+- **Snapshots that include the database:** rejected. The plan defines a
+  snapshot as the workspace, and the judge gets its own database.
