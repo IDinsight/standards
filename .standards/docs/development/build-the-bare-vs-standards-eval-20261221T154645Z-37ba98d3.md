@@ -561,7 +561,9 @@ the reason `driver: fourth Continue.`.
 
 `lh2 selftest` with recorded stand-in outputs: each valid action, each invalid
 shape, a `new_session` command not in the agent's message, `next_request`
-before sign-off, the retry limit, and the "Continue." cap.
+before sign-off, `next_request` when the only sign-off shown carries the
+starting cycle ID (or no cycle ID), `STATE.md` fields wrapped onto the next
+line, the retry limit, and the "Continue." cap.
 
 Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
 
@@ -611,6 +613,46 @@ Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
   instead of 2, the cap at more than 3 instead of 3, no sign-off check, a
   handoff allowed in version B, and every earlier problem in the retry line.
 - `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Rerun evidence for recovery frame 1
+(`.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/implementation.md#F-001`),
+21 Dec 2026, repository root,
+`EVAL_ENV_FILE=/dev/null`, no API key:
+
+- `lib/standin.mjs`: `next_request` in a version A or C milestone now needs
+  `WorkflowState` `SIGNED_OFF` and a cycle ID that is set, is not `UNSET`, and
+  differs from `startCycleId`, a new option of `actionProblems` and
+  `askStandin`. Problem lines: a sign-off with the starting cycle ID says "the
+  sign-off shown belongs to the earlier request, and this request's work is
+  not signed off yet"; a sign-off with a missing, empty or `UNSET` ID says it
+  shows `SIGNED_OFF` with no cycle ID. A new `cycleId(text)` reads the first
+  `Id` field in the `## Active Work` section (to the next `## ` heading). Both
+  it and `workflowState` allow any white space, line breaks included, between
+  a label and its value, and read an empty value as missing.
+- `test/cases/standin.mjs`: the STATE.md helper now writes the shape STANDARDS
+  writes, with the `Id` value wrapped onto the next line; the m2 helper passes
+  the earlier milestone's cycle as `startCycleId`. The sign-off case now
+  covers: missing, `TESTING` and label-only states; a new cycle accepted; the
+  starting cycle refused with the earlier-request line; a missing, empty or
+  `UNSET` ID refused; a milestone 1 start (`UNSET`) and a `null` start
+  accepted; through the env, a workspace showing only the earlier sign-off is
+  refused and asked again with that line. A new case reads fields across
+  wrapped lines (the same result as a single line), takes the first `Id` in
+  the section, ignores one in another section or with no section, and reads
+  the `v0.15.2` brownfield template as `AUDITING` and `UNSET`.
+- `test/cases/loop.mjs`: its signed-off STATE.md now carries a cycle ID, so
+  milestone 1 still moves on. Until DEV-009 passes the starting cycle ID, the
+  driver passes none, so the milestone 2 gap is still open there.
+- `node --check` passed on the three files.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "135 passed, 0 failed"; no `lh2-` folders left in `$TMPDIR`.
+- Mutation check: each change below to `lib/standin.mjs`, made one at a time,
+  failed 1 or 3 stand-in cases, and the file was restored (`cmp` matched):
+  no start-ID comparison, no missing or `UNSET` check, a single space required
+  between label and value, spaces but no line breaks allowed there, the
+  section running to the end of the file, an `Id` read with no section, and
+  `askStandin` not passing `startCycleId` on.
 - No Docker command and no paid call were run.
 
 Implementation notes:
@@ -775,7 +817,9 @@ and every action, are recorded and redacted.
 **Self-Check**
 
 `lh2 selftest` through the local env and fake `claude`: a version A milestone
-with handoffs and sign-off, a version B milestone, the stranger test, the
+with handoffs and sign-off, a version A milestone 2 that starts from a
+signed-off snapshot (`next_request` refused until a new cycle is signed off,
+then accepted), a version B milestone, the stranger test, the
 "Continue." cap, invalid actions then failure, an early exit, an error result,
 a commit per session, snapshots, a rerun from a snapshot and with `--again`, a
 stall that ends a run, a stopped attempt, and key redaction in records and the
@@ -846,6 +890,46 @@ Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
   and it passes with the old helper too. The crashed runs' 6 temporary
   folders were removed; a normal self-test run leaves none.
 - `node .standards/bin/check.mjs`: "STANDARDS check passed."
+- No Docker command and no paid call were run.
+
+Rerun evidence for recovery frame 1
+(`.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/implementation.md#F-001`),
+21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`, no API key:
+
+- `lib/driver.mjs`: `runAttempt` sets `handoffs` once per attempt (version A or
+  C, not the stranger test). For such an attempt it reads the cycle ID from
+  the work volume's `.standards/STATE.md` with `cycleId`, after the agent
+  container starts and before the first session, and keeps it in the attempt
+  context (`null` when the file or its `Id` is missing). Every idle point of
+  every session passes it to `askStandin` as `startCycleId`. A milestone run
+  again reads it again, because each attempt copies its source snapshot and
+  reads it afresh. Version B and stranger attempts read nothing, as before.
+- `test/cases/loop.mjs`: the version A case now runs the design's milestone 2
+  scenario from milestone 1's snapshot, which shows milestone 1's cycle
+  signed off. At the first idle point the stand-in's `next_request` is
+  refused with "the sign-off shown belongs to the earlier request" and asked
+  again; its `new_session` answer starts a session that signs off a new
+  cycle; then `next_request` is accepted. The case checks the two actions and
+  the recorded invalid answer, the messages, the sessions' commits (none for
+  the session that changed nothing, one for the sign-off), the snapshot's
+  three `Save session work` commits and its new cycle ID. Milestone 1 of the
+  same case (start `UNSET`) and the version C case still move on after their
+  sign-off. The header comment names the new scenario.
+- `node --check` passed on `lib/driver.mjs`, `lib/standin.mjs`,
+  `test/cases/loop.mjs` and `test/cases/standin.mjs`.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "135 passed, 0 failed"; no `lh2-` folders left in `$TMPDIR`.
+- Mutation check: each change below to `lib/driver.mjs`, made one at a time,
+  failed 1 or 2 loop cases, and the file was restored (`cmp` matched): the
+  starting cycle ID not passed to the stand-in, read in milestone 1 only,
+  never read, and read again at each idle point instead of once before the
+  first session. A first form of the last one changed only the attempt
+  context after the session had copied the value, so it changed no behavior
+  and passed; the form that changes the value each idle point uses failed 2
+  cases.
+- The workflow IDs scan over the four changed files (`AC-`, `DEV-`, `F-` and
+  design decision IDs) finds nothing. The prompts and the README state no
+  sign-off rule that changed, so they are unchanged.
 - No Docker command and no paid call were run.
 
 Implementation notes:
@@ -1430,3 +1514,34 @@ Implementation notes:
 - No step makes a paid call, runs Docker, or reads, prints or copies the root
   `.env` or `~/.config/standards-eval/anthropic.env`. The only change outside
   the build folder is the local tag `eval/noref-0.15.2` in DEV-001.
+- Rerun, 21 Dec 2026 (recovery frame 1, `ARCHITECTURE` from
+  `REVIEWING_IMPLEMENTATION`, `RerunThrough: TESTING`, for finding
+  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/implementation.md#F-001`:
+  the next_request sign-off check passes without a new sign-off in milestones
+  2 and 3).
+  Architect corrected the design (commit `9406c772`): in a version A or C
+  milestone, `next_request` needs `WorkflowState` `SIGNED_OFF` and an
+  `Active Work.Id` that is set, is not `UNSET`, and differs from the starting
+  cycle ID, which the driver reads once per attempt before the first session;
+  `STATE.md` fields may wrap onto the next line. The approved intent of the
+  affected steps (check each action as the design lists; carry out each action
+  as designed) is unchanged, so they were reopened without a new approval:
+  DEV-007 for the check and its reading of `STATE.md`, DEV-009 for the starting
+  cycle ID and the milestone 2 scenario the design's self-test list adds. Their
+  self-check text gained the new cases. The self-test files changed here are
+  the build's own self-test (see the note on `test/selftest.mjs`). No other
+  step is affected: the change touches only `lib/standin.mjs`,
+  `lib/driver.mjs` and their self-test cases.
+- Rerun result, for Tester (recovery frame 1 stays on the stack; Tester's
+  phase is its `RerunThrough`). DEV-007 and DEV-009 are `DONE` again, with
+  evidence in each step. Changed files (SHA-256, first 12 hex digits):
+  `lib/standin.mjs` `952c9ea461ef`, `lib/driver.mjs` `87d25a42efda`,
+  `test/cases/standin.mjs` `af2e784b1ea2`, `test/cases/loop.mjs`
+  `31a8cf7e6fec`. No other build file changed. Build identity by Tester's
+  command over the whole folder: `606891f91b7a81d8` (was
+  `80c0f8c768158777`). Repository `HEAD` `9406c772` with this plan and
+  `STATE.md` uncommitted. Self-test: "135 passed, 0 failed" (one stand-in
+  case added; the sign-off case and the version A loop case changed in
+  place, so their names changed). Limits: no Docker command and no paid call
+  ran, so the real STATE.md the agent writes in a run is checked only through
+  the `v0.15.2` template and synthetic files in the STANDARDS shape.
