@@ -95,10 +95,14 @@ process to exit.
 
 **D6. The driver checks every stand-in action.** The stand-in is a model, so
 the driver enforces the rules that code can enforce: the action's shape, the
-exact handoff command, sign-off before the next request in versions A and C,
-and the count of "Continue." replies. An invalid action is asked again, with
-one line that names the problem, at most 2 more times. After that the attempt
-fails.
+exact handoff command, a sign-off made in this milestone before the next
+request in versions A and C, and the count of "Continue." replies. An invalid
+action is asked again, with one line that names the problem, at most 2 more
+times. After that the attempt fails. Every milestone 2 and 3 workspace starts
+from a snapshot that already shows the earlier milestone's sign-off, so the
+sign-off check compares the cycle ID with the one the milestone started with
+(**Stand-in** under Interfaces and Contracts). Reason: a check on
+`WorkflowState` alone passes from the first turn of those milestones.
 
 **D7. Session end: stop, scan, commit.** When a session's process has exited,
 the driver stops every runner process in the agent container, scans the
@@ -402,9 +406,25 @@ template fails when a placeholder has no value or a value has no placeholder.
     `tester`, `reviewer`, `documenter` or `synchronizer`, and appears in the
     agent's last message, compared with runs of white space made equal.
   - `next_request`: in a version A or C milestone, the workspace's
-    `.standards/STATE.md` shows `WorkflowState` `SIGNED_OFF`.
+    `.standards/STATE.md` shows `WorkflowState` `SIGNED_OFF` and an
+    `Active Work.Id` that is present, is not `UNSET`, and differs from the
+    starting cycle ID. So only a cycle signed off in this milestone counts.
+    When the state is `SIGNED_OFF` with the starting cycle ID, the problem line
+    says that the sign-off shown belongs to the earlier request and this
+    request's work is not signed off yet.
   - `stalled`: no check.
   - `reason`: one line, not empty.
+- **Starting cycle ID:** the `Active Work.Id` in the attempt's work volume
+  right after the driver makes it from the previous snapshot, before the first
+  session; `null` when that `STATE.md` or its `Id` is missing. The driver reads
+  it once per attempt, so a milestone run again (after a failed or stopped
+  attempt, or with `--again`) reads it again from the same snapshot. In
+  milestone 1 it is `UNSET`, because setup installs a fresh `STATE.md`.
+- **Reading `STATE.md`:** `WorkflowState` is the value of the first
+  `` `WorkflowState`: `` field, and the cycle ID is the value of the first
+  `` `Id`: `` field inside the `## Active Work` section. STANDARDS wraps these
+  lines, so any white space, line breaks included, may come between a label
+  and its value. A field that is not there reads as missing.
 - **"Continue." cap:** a `reply` whose `text` is exactly `Continue.` when 3
   have already been sent in a row in this session is recorded as `stalled`,
   with the reason `driver: fourth Continue.`. Any other message resets the
@@ -647,7 +667,9 @@ sets a fake key value only in its own process, to test redaction. It covers:
   Git folders on the host, using the repository's own `node_modules`: 25
   references and none;
 - driver scenarios through `test/local-env.mjs` and the fake `claude`: a
-  version A milestone with handoffs and sign-off; a version B milestone; the
+  version A milestone with handoffs and sign-off; a version A milestone 2 that
+  starts from a signed-off snapshot, where `next_request` is refused until a
+  new cycle is signed off and then accepted; a version B milestone; the
   stranger test; one process for every turn of a session (the fake reports its
   process ID each turn); the "Continue." cap; invalid actions asked again and
   then failing; a process that exits early; an error result; a commit per
@@ -757,6 +779,12 @@ same stand-in. Its snapshot is `lh2-T-s`.
   answer sheet sections, the request, the last message and the count.
 - `AC-015`, `AC-027`: no stand-in action takes effect without passing the
   driver's checks.
+- `AC-015`, `AC-027`: in a version A or C milestone, `next_request` passes
+  only when the workspace shows `SIGNED_OFF` and an `Active Work.Id` that is
+  set and differs from the starting cycle ID. A milestone 2 or 3 that starts
+  from a signed-off snapshot refuses `next_request` until a new cycle is signed
+  off. A `STATE.md` whose `Id` value is on the line after its label reads the
+  same as one on a single line.
 - `AC-020`, `AC-021`, `AC-024`: an agent container's mounts are exactly the work
   volume and, from milestone 2 on, the sample; its environment holds the key
   only by name on the command line.
@@ -798,6 +826,13 @@ same stand-in. Its snapshot is `lh2-T-s`.
 
 Critical path: 2, 5, 6, 8, 9, 10, 11.
 
+12. **Sign-off check correction** (review finding F-001, after step 11).
+    MODIFY `lib/standin.mjs` (the `next_request` check and `STATE.md` reading
+    under **Stand-in**) and `lib/driver.mjs` (read the starting cycle ID once
+    per attempt and pass it to the check). MODIFY `test/cases/standin.mjs` and
+    `test/cases/loop.mjs` for the new self-test scenario and criteria. Other
+    files change only where that scenario needs a test helper.
+
 ## Risks and Follow-up
 
 - **Skill commands over stream-json are unproven** (scope assumption). If a
@@ -822,6 +857,11 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   differs.
 - **Key in Git history.** If an agent commits a file holding the key, that
   attempt fails at session end and the owner runs the milestone again.
+- **A milestone with no new cycle.** In versions A and C, if the agent does the
+  work of milestone 2 or 3 without starting and signing off a new cycle,
+  `next_request` stays refused. The stand-in must keep replying or report
+  `stalled`. Three refused answers at one idle point fail the attempt, and the
+  owner runs the milestone again.
 - **Ended runs** (D9). A stall counts against its version through the final
   workspace, which is judged on later milestones' checks it never attempted.
 - **External services.** Runs depend on the public package registries and the
