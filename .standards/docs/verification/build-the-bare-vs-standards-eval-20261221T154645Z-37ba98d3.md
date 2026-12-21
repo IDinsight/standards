@@ -6,31 +6,38 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 # Verification Report
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
-`VERIFY` `Status`: `IN_PROGRESS` `User Style`: `tony` `Assessment Purpose`:
+`REVERIFY` `Status`: `COMPLETE` `User Style`: `tony` `Assessment Purpose`:
 `FULL` `Assessment Target`: `NONE`
 
 ## Assessed Inputs
 
-- Repository `HEAD` `79eb473b`, branch `tz6/evals`, clean tracked tree apart
+- Repository `HEAD` `e856de02`, branch `tz6/evals`, clean tracked tree apart
   from this report. The build folder `graveyard/long_horizon_evals_v2/` is
   ignored by Git, so its content identity is computed from the build folder
   with
   `find . -type f ! -path './results/*' ! -name PLAN.md -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`
-  (first 16 hex digits): `4313091c40908571` after this assessment's test
-  additions (`test/cases/loop.mjs` `2ddb415b4972`). The value recorded before
-  the additions, `cad8e9ef04c671c2`, is superseded.
+  (first 16 hex digits): `80c0f8c768158777` after Developer's comment-only
+  correction. Superseded values: `4313091c40908571` (after this assessment's
+  test additions, `test/cases/loop.mjs` `2ddb415b4972`, which is unchanged)
+  and `cad8e9ef04c671c2` (before them).
 - Records (SHA-256 prefix): scope `0d1696e1b2e4`, design `47693dbd5d72`,
-  development plan `429e29bc28a2` (`COMPLETE`, `AFTER_IMPLEMENTATION`,
-  `Current Increment: NONE`), `.standards/CONTEXT.md` `dd2b24bdced2`, study
-  plan `PLAN.md` `508e09778ae2`. Current acceptance set `AC-001` to `AC-056`.
+  development plan `46487d0bf21a` (`COMPLETE`, `AFTER_IMPLEMENTATION`,
+  `Current Increment: NONE`; changed from `429e29bc28a2` only in Plan Notes),
+  `.standards/CONTEXT.md` `dd2b24bdced2`, study plan `PLAN.md`
+  `508e09778ae2`. Current acceptance set `AC-001` to `AC-056`, unchanged.
 - Tags: `v0.15.2` -> `392638249c1d…`; `eval/noref-0.15.2` -> `030c5201a315…`.
 - Environment: macOS, Node `v23.10.0`, jq, sandboxed shell with filtered
   network. Every Node command ran with `EVAL_ENV_FILE=/dev/null`; the root
   `.env` and `~/.config/standards-eval/anthropic.env` were not read. No Docker
   command and no paid model call ran.
-- Reason: initial full verification after Developer's `FORWARD` handoff.
-  Session metadata cannot certify freshness; this assessment is rebuilt from
-  the persisted records and the repository.
+- Reason: initial full verification after Developer's `FORWARD` handoff, then
+  (REVERIFY) reconciliation after Developer's `RESUME` from recovery frame 1,
+  which reworded workflow IDs out of comments in `lib/claude.mjs`,
+  `lib/docker-env.mjs`, `lib/driver.mjs`, `lib/judge.mjs`, `lib/standin.mjs`
+  and `test/local-env.mjs`. Those six are the only build files newer than this
+  report's first commit `1f2774be`. Session metadata cannot certify
+  freshness; this assessment is rebuilt from the persisted records and the
+  repository.
 - Project references loaded: `NONE` (`.standards/project-references/tester/`
   does not exist).
 
@@ -90,13 +97,13 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-046 | self-test "summary: the references rule does not hold … says where each version lost points"                                       | Verified.                                                                                                                                                                                                                                                  |
 | AC-047 | self-test "summary: effort per version and milestone, judge cost, every disagreement…"                                              | Verified.                                                                                                                                                                                                                                                  |
 | AC-048 | self-test "summary: leaves out and names smoke runs … runs whose stand-in added to the answers"                                     | Verified.                                                                                                                                                                                                                                                  |
-| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 134 passed, 0 failed.                                                                                                                                                                                                                            |
-| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 134 passed; no stand-in was called; no network violation reported by the sandbox.                                                                                                                                                                |
+| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 134 passed, 0 failed, rerun at build identity `80c0f8c768158777`.                                                                                                                                                                                |
+| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 134 passed; no stand-in was called; no network violation reported by the sandbox. Rerun at build identity `80c0f8c768158777`.                                                                                                                    |
 | AC-051 | Reading `README.md`                                                                                                                 | Verified. Every command in order, from the version C build and images through the model check, spec audit, smoke run, both stages, stranger test, rule checks, judging, guesses and summary, with stopping and `--again`.                                  |
 | AC-052 | Reading `README.md`; the key prompt and `unset` lines run in bash and zsh with a placeholder value                                  | Verified. The key is typed; no command reads, prints or copies either env file; every Node line starts with `EVAL_ENV_FILE=/dev/null`.                                                                                                                     |
 | AC-053 | The six smoke-run look-for commands run as written on fake `smoke-a` and `smoke-b` records                                          | Verified. Each command runs and shows the handoff command, `skillLoaded`, the stall reason and the session totals; the background-job `grep` lists nothing, as the README says it may.                                                                     |
 | AC-054 | Every no-Docker, no-paid README command run as written                                                                              | Verified. `selftest`, `framework build --check`, `framework build`, `status`, `summary`, the no-command usage (exit 2), the key lines and the look-for commands; `results/` removed afterwards.                                                           |
-| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                                           |
+| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `e856de02`. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                  |
 | AC-056 | self-test static scan (2 cases); `grep` for `long_horizon_evals_v1`, `evals/`                                                       | Verified. Mentions are source comments and one error message; the version C build reads its own patch copy.                                                                                                                                                |
 
 ## Scenario Budget
@@ -109,12 +116,58 @@ commands; no real Docker command ran, by the cycle's constraint.
 The two stranger scenarios share one test function in `test/cases/loop.mjs`
 and count separately. The expected-hash probe, the stand-in `PATH` run, the
 README command runs and the planted-defect runs are executions, not added
-scenarios.
+scenarios. The reconciliation after the comment-only correction added no
+scenario; its reproducer, fingerprints and self-test reruns are executions.
 
 ## Execution Evidence
 
+### Reconciliation after the comment-only correction
+
+Run on 21 Dec 2026 at `HEAD` `e856de02`, build identity `80c0f8c768158777`,
+from the repository root (the fingerprints from the build folder), every Node
+command with `EVAL_ENV_FILE=/dev/null`.
+
+- `node .standards/bin/check.mjs`: "STANDARDS check passed.", exit 0.
+- Reproducer from the resolved finding,
+  `grep -rnE "\bAC-[0-9]{3}\b|\bD[0-9]{1,2}\b" --include='*.mjs' --include='README.md' --include='Dockerfile' graveyard/long_horizon_evals_v2 | grep -v PLAN.md`:
+  no lines, `grep` exit 1. A wider `grep` for `AC-`, `DEV-`, `F-`, `DOC-` and
+  `D<n>` IDs over the build's `.mjs`, `.md`, `.sh`, `.json`, `.csv` and
+  Dockerfile files, `PLAN.md` and `results/` aside: no lines.
+- Fingerprints all match the values saved in Suspended Assignment 1. Build
+  folder without `PLAN.md`, `results/` and the six edited files:
+  `3afef6a131525a1c`. Each edited file with full-line `//` comments removed:
+  `lib/claude.mjs` `775c9b4095f7`, `lib/docker-env.mjs` `075b51197e27`,
+  `lib/driver.mjs` `b73c5b2a6f87`, `lib/judge.mjs` `2ee7bd116e9f`,
+  `lib/standin.mjs` `7b1e4e375f1f`, `test/local-env.mjs` `3fda997296be`. So
+  the correction changed full-line comments only: no code, string, inline
+  comment, test or other file.
+- `find graveyard/long_horizon_evals_v2 -newer <this report> -type f`: the six
+  edited files only.
+- Read the full-line comments of `lib/claude.mjs`, `lib/standin.mjs` and
+  `test/local-env.mjs`, and scanned all six files' comments for workflow role
+  names, "acceptance", "cycle", "decision" and dangling "see the design"
+  pointers. The remaining hits name STANDARDS, `/scoper` and `/developer`
+  workflow state as study data, and "spec audit" as the study's own step.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "134 passed, 0 failed", about 33 s. No `lh2-` folder in `$TMPDIR`
+  before or after; no `results/` folder.
+- The same self-test with failing, logging stand-ins for `docker`, `claude`,
+  `curl`, `wget`, `nc` and `ssh` first on `PATH` (confirmed with
+  `command -v`): exit 0, "134 passed, 0 failed", 0 stand-in calls.
+- Tags: `eval/noref-0.15.2` still `030c5201a315`, `v0.15.2` still
+  `392638249c1d`; `git diff --name-only 8745aab5 HEAD` lists only this cycle's
+  records.
+- Reuse: the evidence below was produced at build identity
+  `4313091c40908571`. The fingerprints show the only later change is to
+  full-line comments, which no check reads or runs, and the scope, design,
+  context, `PLAN.md`, tags and acceptance set are unchanged. So every result
+  below stays valid except the build identity and the two self-test runs,
+  which the runs above replace.
+
+### Initial full verification
+
 All commands ran from the repository root with `EVAL_ENV_FILE=/dev/null`, on
-the assessed inputs above, on 21 Dec 2026.
+build identity `4313091c40908571` at `HEAD` `79eb473b`, on 21 Dec 2026.
 
 - `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
   exit 0, 132 passed before the additions and 134 passed, 0 failed after them,
@@ -156,19 +209,17 @@ the assessed inputs above, on 21 Dec 2026.
 
 ## Open Findings and Dependencies
 
-- **Workflow IDs in build comments.** Owner: Developer, `IMPLEMENTATION`.
-  Reproducer:
+No open finding, blocking question or later-role dependency.
+
+- Resolved, verified at `HEAD` `e856de02`: **Workflow IDs in build comments.**
+  Owner: Developer, `IMPLEMENTATION`, recovery frame 1. The reproducer
   `grep -rnE "\bAC-[0-9]{3}\b|\bD[0-9]{1,2}\b" --include='*.mjs' --include='README.md' --include='Dockerfile' graveyard/long_horizon_evals_v2 | grep -v PLAN.md`
-  gives 22 comment lines in 6 files: `lib/claude.mjs` (3, including
-  `(AC-022)` and `(AC-026)`), `lib/docker-env.mjs` (6), `lib/driver.mjs` (7),
-  `lib/judge.mjs` (3), `lib/standin.mjs` (2, including `(AC-028)`) and
-  `test/local-env.mjs` (1); the others cite design decisions such as `(D9)`.
-  The locked user style `tony` leaves acceptance IDs and workflow terms out of
-  shipped code and comments, and the plan notes say "No acceptance or step ID
-  appears in build files". Required correction: reword those comments without
-  the IDs, keeping what they say, and correct the plan note. The source
-  comments on copied code that the design requires are not part of this
-  finding. No acceptance criterion's behavior is affected.
+  gave 22 comment lines in 6 files citing `AC-022`, `AC-026`, `AC-028` and
+  design decisions `D3` to `D14`, which the locked user style `tony` leaves
+  out of shipped code, and the plan notes said none appeared. Developer
+  reworded the comments and corrected the plan note. The reproducer now gives
+  no lines, and the fingerprints show only full-line comments changed; see
+  the reconciliation under Execution Evidence.
 - Non-blocking observation, `AC-012`: `S-01` (stranger test, `general`) asks
   whether the export leaves out free-text fields. `security-fastapi.md:26` at
   `v0.15.2` says "Minimize sensitive inputs, storage, and outputs", a general
@@ -181,7 +232,27 @@ the assessed inputs above, on 21 Dec 2026.
 
 ## Resume or Handoff
 
-The full assessment is suspended for the finding above.
+Full verification is complete. Suspended Assignment 1 below was restored on
+Developer's `RESUME` from recovery frame 1 and finished as REVERIFY: the
+correction is verified and the full gate passes at `HEAD` `e856de02`, build
+identity `80c0f8c768158777`. Every current acceptance condition, `AC-001` to
+`AC-056`, has current evidence; none is pending a later role. Hand off to
+Reviewer, review kind `IMPLEMENTATION`.
+
+For the review:
+
+- Inputs: the records and hashes in Assessed Inputs, and the build folder
+  `graveyard/long_horizon_evals_v2/`, which Git ignores; recompute its identity
+  with the command there.
+- Tester-owned test change: two scenarios in `test/cases/loop.mjs`, recorded
+  in Scenario Budget. Developer's `test/selftest.mjs` and the other cases are
+  a scope deliverable that this report reused as coverage.
+- Limits: no real Docker command, image build, PostgreSQL service or paid
+  model call ran, by the cycle's constraints. Container isolation, the image,
+  real Claude Code behavior and the judge's real answers rest on captured
+  commands, the fake `claude` and reading; the README's smoke-run checks are
+  the owner's first real check of them.
+- The two non-blocking observations above need no change.
 
 ### Suspended Assignment 1
 
