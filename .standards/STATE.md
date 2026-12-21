@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -25,8 +25,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
-`Rework verified: AC-057 to AC-059 and affected evidence pass (138 self-test cases); Reviewer reassesses the implementation (frame 1 RerunThrough REVIEWING_IMPLEMENTATION).`
+`Kind`: `FAILURE` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`:
+`ARCHITECTURE` `Reason`:
+`F-002: after --again, a kept failed or stopped attempt at a milestone after one that stalls blocks stage 2 judge prepare for good; D15 contradicts D9.`
 
 ## Recovery
 
@@ -37,6 +38,13 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `From`: `DOCUMENTING` `Owner`: `SCOPING` `FailureType`: `SCOPING`
 `Reason`: `User rework: the summary adds per-version attempt counts and pass-rate splits by reference tag and by trigger source.`
 `ResumeAt`: `DOCUMENTING` `RerunThrough`: `REVIEWING_IMPLEMENTATION`
+
+### Frame 2
+
+`From`: `REVIEWING_IMPLEMENTATION` `Owner`: `ARCHITECTING` `FailureType`:
+`ARCHITECTURE`
+`Reason`: `F-002: after --again, a kept failed or stopped attempt at a milestone after one that stalls blocks stage 2 judge prepare for good; D15 contradicts D9.`
+`ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
