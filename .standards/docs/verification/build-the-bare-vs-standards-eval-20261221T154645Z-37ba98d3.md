@@ -11,31 +11,42 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 ## Assessed Inputs
 
-- Repository `HEAD` `e856de02`, branch `tz6/evals`, clean tracked tree apart
+- Repository `HEAD` `422dbdf7`, branch `tz6/evals`, clean tracked tree apart
   from this report. The build folder `graveyard/long_horizon_evals_v2/` is
   ignored by Git, so its content identity is computed from the build folder
   with
   `find . -type f ! -path './results/*' ! -name PLAN.md -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`
-  (first 16 hex digits): `80c0f8c768158777` after Developer's comment-only
-  correction. Superseded values: `4313091c40908571` (after this assessment's
-  test additions, `test/cases/loop.mjs` `2ddb415b4972`, which is unchanged)
-  and `cad8e9ef04c671c2` (before them).
-- Records (SHA-256 prefix): scope `0d1696e1b2e4`, design `47693dbd5d72`,
-  development plan `46487d0bf21a` (`COMPLETE`, `AFTER_IMPLEMENTATION`,
-  `Current Increment: NONE`; changed from `429e29bc28a2` only in Plan Notes),
-  `.standards/CONTEXT.md` `dd2b24bdced2`, study plan `PLAN.md`
-  `508e09778ae2`. Current acceptance set `AC-001` to `AC-056`, unchanged.
+  (first 16 hex digits): `c9ec85b58cfb1808` after this reconciliation's
+  milestone 3 scenario. Superseded values: `606891f91b7a81d8` (Developer's
+  sign-off correction, before that scenario), `80c0f8c768158777` (the
+  comment-only correction), and `4313091c40908571` and `cad8e9ef04c671c2`
+  (initial verification, after and before its test additions).
+- Records (SHA-256 prefix): scope `0d1696e1b2e4` (unchanged), design
+  `6d85e7b3d5bd` (was `47693dbd5d72`; the sign-off check correction, commit
+  `9406c772`), development plan `e2bc3adae90d` (`COMPLETE`,
+  `AFTER_IMPLEMENTATION`, `Current Increment: NONE`; DEV-007 and DEV-009
+  reopened and `DONE` again, commit `422dbdf7`), implementation review
+  `f4763a033a34` (its sign-off finding open), `.standards/CONTEXT.md`
+  `dd2b24bdced2`, study plan `PLAN.md` `508e09778ae2`. Current acceptance set `AC-001` to `AC-056`,
+  unchanged.
+- Build files changed for the sign-off check (SHA-256 prefix): `lib/standin.mjs`
+  `952c9ea461ef`, `lib/driver.mjs` `87d25a42efda`, `test/cases/standin.mjs`
+  `af2e784b1ea2` (Developer), `test/cases/loop.mjs` `adea64614619`
+  (Developer's `31a8cf7e6fec` plus this report's milestone 3 scenario). No
+  other build file is newer than the review report.
 - Tags: `v0.15.2` -> `392638249c1d…`; `eval/noref-0.15.2` -> `030c5201a315…`.
-- Environment: macOS, Node `v23.10.0`, jq, sandboxed shell with filtered
-  network. Every Node command ran with `EVAL_ENV_FILE=/dev/null`; the root
-  `.env` and `~/.config/standards-eval/anthropic.env` were not read. No Docker
-  command and no paid model call ran.
-- Reason: initial full verification after Developer's `FORWARD` handoff, then
-  (REVERIFY) reconciliation after Developer's `RESUME` from recovery frame 1,
-  which reworded workflow IDs out of comments in `lib/claude.mjs`,
-  `lib/docker-env.mjs`, `lib/driver.mjs`, `lib/judge.mjs`, `lib/standin.mjs`
-  and `test/local-env.mjs`. Those six are the only build files newer than this
-  report's first commit `1f2774be`. Session metadata cannot certify
+- Environment: macOS, Node `v23.10.0`, jq `1.7.1`, sandboxed shell with
+  filtered network. Every Node command ran with `EVAL_ENV_FILE=/dev/null`; the
+  root `.env` and `~/.config/standards-eval/anthropic.env` were not read. No
+  Docker command and no paid model call ran.
+- Reason: initial full verification after Developer's `FORWARD` handoff; a
+  REVERIFY after the comment-only correction (an earlier recovery frame 1,
+  since closed); and this REVERIFY for the current recovery frame 1 (the
+  sign-off finding, `ARCHITECTURE` from `REVIEWING_IMPLEMENTATION`,
+  `RerunThrough: TESTING`), after Architect's design correction and
+  Developer's rerun. Purpose `FULL`,
+  target `NONE`: this phase is the rerun boundary and the frame returns to
+  Reviewer, which needs the full gate. Session metadata cannot certify
   freshness; this assessment is rebuilt from the persisted records and the
   repository.
 - Project references loaded: `NONE` (`.standards/project-references/tester/`
@@ -63,7 +74,7 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-012 | self-test tag rules; the 17 cited lines printed at `v0.15.2`; `git grep -i` of the references for each general check's topic        | Verified. Every cited line matches its check; no general topic has a covering reference. See the observation on `S-01` below.                                                                                                                              |
 | AC-013 | Reading `project/rubric.md`; self-test rubric rules                                                                                 | Verified. Six dimensions, four concrete levels each; documentation that does not match the code scores lower.                                                                                                                                              |
 | AC-014 | self-test "prompts: the stand-in rules appear once…", "no stand-in prompt holds text from the checklist or the rubric", "stand-in: the prompt holds…" | Verified.                                                                                                                                                                                                                                                  |
-| AC-015 | self-test stand-in schemas; "stand-in: each valid action…", "a new_session command must start with a role and be in the last message" | Verified.                                                                                                                                                                                                                                                  |
+| AC-015 | self-test stand-in schemas; "stand-in: each valid action…", "a new_session command must start with a role and be in the last message", "next_request in versions A and C needs a cycle signed off in this milestone", "STATE.md fields are read across wrapped lines…" | Verified, rechecked for the sign-off finding. `next_request` in a version A or C milestone needs `SIGNED_OFF` and a set cycle ID other than the starting one; a missing, empty or `UNSET` ID and the starting ID are refused with their own problem line; a value wrapped onto the next line reads the same. Planted defects in the check fail these cases. |
 | AC-016 | self-test "rule check: …" (3 cases)                                                                                                 | Verified against the fake `claude`.                                                                                                                                                                                                                        |
 | AC-017 | self-test "spec audit: …" (2 cases)                                                                                                 | Verified against the fake `claude`.                                                                                                                                                                                                                        |
 | AC-018 | self-test "image: …" (5 cases); reading `image/Dockerfile`                                                                         | Verified by reading and static checks. The image was not built (owner step).                                                                                                                                                                               |
@@ -75,7 +86,7 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-024 | self-test key cases (docker, redaction, scan and commit, loop, judge copy); fake smoke records                                      | Verified. The key goes by name only, is redacted in every record, and is cleaned or fails the attempt; no fake key in the fake smoke records.                                                                                                              |
 | AC-025 | self-test loop cases for A, B and C (one added); setup "run new gives each version its start workspace"                             | Verified. A and C start with `/scoper` at milestone 1 and the STANDARD cycle start later; B gets the request alone; no completion policy is chosen.                                                                                                       |
 | AC-026 | self-test "session: one process takes every turn, a background job outlives its turn…"                                              | Verified with the fake `claude`. The real behavior is the owner's smoke-run check 4 in the README.                                                                                                                                                         |
-| AC-027 | self-test loop cases for A, B and the version A stranger test                                                                       | Verified.                                                                                                                                                                                                                                                  |
+| AC-027 | self-test loop cases for A, B and the version A stranger test; "loop: a version A milestone … milestones 2 and 3 move on only after a new cycle is signed off" | Verified, rechecked for the sign-off finding. Milestone 2 from milestone 1's signed-off snapshot and milestone 3 from milestone 2's each refuse `next_request` with the earlier-request line, then move on after a new cycle is signed off. Milestone 1 and version C still move on after their sign-off. |
 | AC-028 | self-test "stand-in: a fourth Continue…", loop "version B … stalls"; reading the driver                                             | Verified. No turn, time or cost limit; the 60-second grace only bounds a process close after its session ends.                                                                                                                                             |
 | AC-029 | self-test loop version A case; "scan and commit: … every change is committed without hooks"                                         | Verified.                                                                                                                                                                                                                                                  |
 | AC-030 | self-test loop cases                                                                                                                | Verified.                                                                                                                                                                                                                                                  |
@@ -97,29 +108,86 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-046 | self-test "summary: the references rule does not hold … says where each version lost points"                                       | Verified.                                                                                                                                                                                                                                                  |
 | AC-047 | self-test "summary: effort per version and milestone, judge cost, every disagreement…"                                              | Verified.                                                                                                                                                                                                                                                  |
 | AC-048 | self-test "summary: leaves out and names smoke runs … runs whose stand-in added to the answers"                                     | Verified.                                                                                                                                                                                                                                                  |
-| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 134 passed, 0 failed, rerun at build identity `80c0f8c768158777`.                                                                                                                                                                                |
-| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 134 passed; no stand-in was called; no network violation reported by the sandbox. Rerun at build identity `80c0f8c768158777`.                                                                                                                    |
+| AC-049 | `lh2.mjs selftest`                                                                                                                  | Verified. 135 passed, 0 failed, rerun at build identity `c9ec85b58cfb1808`.                                                                                                                                                                                |
+| AC-050 | `lh2.mjs selftest` with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key  | Verified. 135 passed; no stand-in was called; no network violation reported by the sandbox. Rerun at build identity `c9ec85b58cfb1808`.                                                                                                                    |
 | AC-051 | Reading `README.md`                                                                                                                 | Verified. Every command in order, from the version C build and images through the model check, spec audit, smoke run, both stages, stranger test, rule checks, judging, guesses and summary, with stopping and `--again`.                                  |
 | AC-052 | Reading `README.md`; the key prompt and `unset` lines run in bash and zsh with a placeholder value                                  | Verified. The key is typed; no command reads, prints or copies either env file; every Node line starts with `EVAL_ENV_FILE=/dev/null`.                                                                                                                     |
 | AC-053 | The six smoke-run look-for commands run as written on fake `smoke-a` and `smoke-b` records                                          | Verified. Each command runs and shows the handoff command, `skillLoaded`, the stall reason and the session totals; the background-job `grep` lists nothing, as the README says it may.                                                                     |
 | AC-054 | Every no-Docker, no-paid README command run as written                                                                              | Verified. `selftest`, `framework build --check`, `framework build`, `status`, `summary`, the no-command usage (exit 2), the key lines and the look-for commands; `results/` removed afterwards.                                                           |
-| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `e856de02`. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                  |
+| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `422dbdf7`. Only this cycle's records changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                                                  |
+| AC-015, AC-027 / design D6 and **Stand-in** (`next_request`, starting cycle ID, reading `STATE.md`) | Reading `lib/standin.mjs` and `lib/driver.mjs` against the design; the stand-in and loop cases above; planted defects | Verified. The driver reads the starting cycle ID once per attempt, after the work volume is copied from the previous snapshot and the agent container starts, before the first session, and only for version A or C milestones. `WorkflowState` is the first such field; the cycle ID is the first `Id` in `## Active Work`; any white space may come between label and value. v0.15.2 keeps `Active Work` after sign-off "for traceability until `NEW_CYCLE` replaces them" (`PROTOCOL.md` line 327) and gives each cycle a new, never reused ID, as the check assumes. |
 | AC-056 | self-test static scan (2 cases); `grep` for `long_horizon_evals_v1`, `evals/`                                                       | Verified. Mentions are source comments and one error message; the version C build reads its own patch copy.                                                                                                                                                |
 
 ## Scenario Budget
 
 | Source file                         | Reused coverage                                                     | Active-change allocations                                                                                                                                                   | User additions |
 | ----------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `lib/driver.mjs`                    | The 12 existing loop cases and the setup and status cases           | 3 of 5: version A stranger test (request alone, handoff refused, no sign-off needed); stranger `--again` replaces only its own snapshot; version C milestone through the loop | NONE           |
-| Every other build file              | The other 120 existing self-test cases                              | 0                                                                                                                                                                           | NONE           |
+| `lib/driver.mjs`                    | The 12 existing loop cases and the setup and status cases, including Developer's milestone 2 sign-off scenario | 4 of 5: version A stranger test (request alone, handoff refused, no sign-off needed); stranger `--again` replaces only its own snapshot; version C milestone through the loop; (recovery frame 1) version A milestone 3 from milestone 2's signed-off snapshot refuses `next_request` until a third cycle is signed off | NONE           |
+| Every other build file              | The other 121 existing self-test cases                              | 0                                                                                                                                                                           | NONE           |
 
 The two stranger scenarios share one test function in `test/cases/loop.mjs`
-and count separately. The expected-hash probe, the stand-in `PATH` run, the
-README command runs and the planted-defect runs are executions, not added
+and count separately. The milestone 3 scenario extends the version A loop
+case and is charged to `lib/driver.mjs` only: the check in `lib/standin.mjs`
+is the same one the milestone 2 scenario and the stand-in cases already
+verify. Developer's sign-off correction added one stand-in case (121 other
+cases now) and changed two in place; they are reused coverage. The
+expected-hash probe, the stand-in `PATH` run, the README command runs and the planted-defect runs are executions, not added
 scenarios. The reconciliation after the comment-only correction added no
 scenario; its reproducer, fingerprints and self-test reruns are executions.
 
 ## Execution Evidence
+
+### Reconciliation after the sign-off check correction
+
+Run on 21 Dec 2026 at `HEAD` `422dbdf7`, from the repository root, every Node
+command with `EVAL_ENV_FILE=/dev/null` and no API key. Build identity
+`c9ec85b58cfb1808`.
+
+- Inputs: build identity `606891f91b7a81d8` before this reconciliation, which
+  matches the plan's rerun record; the four changed files match the plan's
+  hashes. `find graveyard/long_horizon_evals_v2 -type f -newer <the review report>`
+  lists only those four files.
+- Reading: `lib/standin.mjs` `actionProblems`, `stateField`, `workflowState`
+  and `cycleId`, and `lib/driver.mjs` `runAttempt` and `runSession`, against
+  the corrected design (D6, **Stand-in**, self-test list, criteria, build
+  step 12). They match; see the row for D6 under Acceptance Evidence. The
+  stand-in prompt's `next_request` line ("finished, and signed off when the
+  agent asked for a sign-off") and the README state no rule that changed.
+- Added scenario: the version A loop case now also runs milestone 3 from
+  milestone 2's snapshot. `next_request` is refused with the earlier-request
+  line, the stand-in replies, the agent signs off a third cycle, and
+  `next_request` is accepted. `node --check` passed.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "135 passed, 0 failed", about 34 s. No `lh2-` folder in `$TMPDIR`
+  before or after; no `results/` folder.
+- The same self-test with failing, logging stand-ins for `docker`, `claude`,
+  `curl`, `wget`, `nc` and `ssh` first on `PATH` (confirmed with
+  `command -v`): exit 0, "135 passed, 0 failed", 0 stand-in calls.
+- Planted defects, each served in memory by a Node load hook (no file edited;
+  the file hashes were unchanged afterwards):
+  - `lib/driver.mjs` reads the starting cycle ID in milestone 2 only: 134
+    passed, 1 failed, the extended version A loop case (milestone 3 moved on
+    without a new sign-off). Before this scenario no case caught it.
+  - `lib/standin.mjs` without the starting-ID comparison: 133 passed, 2
+    failed (the sign-off stand-in case and the version A loop case).
+  - `lib/standin.mjs` allowing only spaces between label and value: 130
+    passed, 5 failed (three stand-in cases, the version A and C loop cases).
+- `EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs framework build --check`:
+  exit 0, builds `030c5201a315…`, "Nothing was saved". Tags unchanged.
+- Workflow-ID scan of the build's `.mjs`, `.md`, `.sh`, `.json`, `.csv` and
+  Dockerfile files for `AC-`, `DEV-`, `F-`, `DOC-` and `D<n>` IDs, `PLAN.md`
+  aside: no lines. The role names in `test/cases/loop.mjs` are role commands
+  in the study's test data.
+- `git diff --name-only 8745aab5 HEAD`: only this cycle's records.
+- `node .standards/bin/check.mjs`: "STANDARDS check passed.", exit 0, before
+  this work and after this report was updated.
+- Reuse: every other result below rests on files this correction did not
+  change (the framework build, project files, image, judge, summary, README
+  and the other library files), and on the unchanged scope, context,
+  `PLAN.md`, tags and acceptance set. The design change touches only the
+  stand-in contract and the self-test list. So those results stay valid. The
+  self-test counts, the build identity and the AC-015 and AC-027 evidence are
+  replaced by the runs above.
 
 ### Reconciliation after the comment-only correction
 
@@ -211,6 +279,16 @@ build identity `4313091c40908571` at `HEAD` `79eb473b`, on 21 Dec 2026.
 
 No open finding, blocking question or later-role dependency.
 
+- Resolved, verified at `HEAD` `422dbdf7`: **the review finding that the
+  `next_request` sign-off check passed without a new sign-off in milestones 2
+  and 3**
+  (`.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/implementation.md#F-001`).
+  Owner: Architect, `ARCHITECTURE`, recovery frame 1. Architect required a
+  cycle ID other than the milestone's starting one; Developer implemented it
+  in `lib/standin.mjs` and `lib/driver.mjs` with a milestone 2 scenario. This
+  report added a milestone 3 scenario. Both scenarios refuse `next_request`
+  until a new cycle is signed off; see the sign-off reconciliation under
+  Execution Evidence. Reviewer reassesses the finding.
 - Resolved, verified at `HEAD` `e856de02`: **Workflow IDs in build comments.**
   Owner: Developer, `IMPLEMENTATION`, recovery frame 1. The reproducer
   `grep -rnE "\bAC-[0-9]{3}\b|\bD[0-9]{1,2}\b" --include='*.mjs' --include='README.md' --include='Dockerfile' graveyard/long_horizon_evals_v2 | grep -v PLAN.md`
@@ -232,27 +310,36 @@ No open finding, blocking question or later-role dependency.
 
 ## Resume or Handoff
 
-Full verification is complete. Suspended Assignment 1 below was restored on
-Developer's `RESUME` from recovery frame 1 and finished as REVERIFY: the
-correction is verified and the full gate passes at `HEAD` `e856de02`, build
-identity `80c0f8c768158777`. Every current acceptance condition, `AC-001` to
-`AC-056`, has current evidence; none is pending a later role. Hand off to
-Reviewer, review kind `IMPLEMENTATION`.
+Full verification is complete for recovery frame 1 (the sign-off finding).
+Tester's phase is the frame's `RerunThrough`, so the frame closes here and the
+workflow resumes at Reviewer, review kind `IMPLEMENTATION`. Every current
+acceptance condition, `AC-001` to `AC-056`, has current evidence at `HEAD`
+`422dbdf7`, build identity `c9ec85b58cfb1808`; none is pending a later role.
 
 For the review:
 
 - Inputs: the records and hashes in Assessed Inputs, and the build folder
   `graveyard/long_horizon_evals_v2/`, which Git ignores; recompute its identity
   with the command there.
-- Tester-owned test change: two scenarios in `test/cases/loop.mjs`, recorded
-  in Scenario Budget. Developer's `test/selftest.mjs` and the other cases are
-  a scope deliverable that this report reused as coverage.
+- The sign-off finding: the corrected check and its evidence are in the
+  AC-015, AC-027 and D6 rows and the sign-off reconciliation under Execution
+  Evidence.
+- Tester-owned test changes: two stranger scenarios and one milestone 3
+  scenario in `test/cases/loop.mjs`, recorded in Scenario Budget. Developer's
+  `test/selftest.mjs` and the other cases, including the milestone 2 sign-off
+  scenario, are a scope deliverable that this report reused as coverage.
 - Limits: no real Docker command, image build, PostgreSQL service or paid
   model call ran, by the cycle's constraints. Container isolation, the image,
-  real Claude Code behavior and the judge's real answers rest on captured
-  commands, the fake `claude` and reading; the README's smoke-run checks are
-  the owner's first real check of them.
+  real Claude Code behavior, the `STATE.md` a real agent writes, and the
+  judge's real answers rest on captured commands, the fake `claude`, the
+  `v0.15.2` template and reading; the README's smoke-run checks are the
+  owner's first real check of them.
 - The two non-blocking observations above need no change.
+
+No Tester assignment was suspended for the current frame 1: it was pushed from
+Reviewer after this report was complete. Suspended Assignment 1 below belongs
+to the earlier frame 1 (workflow IDs in build comments), which closed when
+that assignment finished.
 
 ### Suspended Assignment 1
 
