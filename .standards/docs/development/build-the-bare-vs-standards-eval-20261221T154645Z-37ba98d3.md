@@ -1371,7 +1371,46 @@ Implementation notes:
   style says to leave out notes on where code came from. The design is the
   active contract and governs, so copied code keeps its source comment.
 - STANDARDS role commands (`/scoper` and the others) are study data in the
-  driver and prompts. No acceptance or step ID appears in build files.
+  driver and prompts. No acceptance, step or design decision ID appears in
+  build files.
+- Correction, 21 Dec 2026 (recovery frame 1, `IMPLEMENTATION` from Tester:
+  "Build comments cite acceptance and design IDs (AC-022, AC-026, AC-028, D3
+  to D14), which the locked tony style leaves out; the plan says none
+  appear."). The note above was wrong when written: 22 full-line `//`
+  comments in 6 files cited `AC-022`, `AC-026`, `AC-028` and design
+  decisions `D3` to `D14`. Each was reworded without the ID, keeping what it
+  says: `lib/claude.mjs` (3), `lib/docker-env.mjs` (6), `lib/driver.mjs` (7),
+  `lib/judge.mjs` (3), `lib/standin.mjs` (2), `test/local-env.mjs` (1). Two
+  more comment lines changed with them: `lib/judge.mjs` "What each stage
+  judges (see the design's stage table):" lost its pointer to the design, and
+  in the `lib/docker-env.mjs` method table, `buildJudgeCopy`'s line before
+  `{ commit, cleaned }` gained the `;` that the other entries use. No code,
+  string, test or step outcome changed, so no step was reopened. The
+  copied-code source comments that the design requires stay. Evidence
+  (repository root, `EVAL_ENV_FILE=/dev/null`):
+  - The edit script changed only whole lines that start with `//`, each
+    matched exactly once: "24 lines reworded in 6 files".
+  - Tester's reproducer,
+    `grep -rnE "\bAC-[0-9]{3}\b|\bD[0-9]{1,2}\b" --include='*.mjs' --include='README.md' --include='Dockerfile' graveyard/long_horizon_evals_v2 | grep -v PLAN.md`:
+    no lines. A wider `grep` for `DEV-`, `F-`, `DOC-` and `AC-` IDs over
+    the build's `.mjs`, `.md`, `.sh` and Dockerfile files, `PLAN.md` and
+    `results/` aside: no lines.
+  - Tester's fingerprints with `//` lines removed all match:
+    `lib/claude.mjs` `775c9b4095f7`, `lib/docker-env.mjs` `075b51197e27`,
+    `lib/driver.mjs` `b73c5b2a6f87`, `lib/judge.mjs` `2ee7bd116e9f`,
+    `lib/standin.mjs` `7b1e4e375f1f`, `test/local-env.mjs` `3fda997296be`.
+    The build folder without `PLAN.md`, `results/` and those 6 files:
+    `3afef6a131525a1c`, as recorded. The new build identity, by Tester's
+    command over the whole folder: `80c0f8c768158777`.
+  - `node --check` passed on the 6 files.
+  - `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+    exit 0, "134 passed, 0 failed" (Tester's 2 added cases included); no
+    `lh2-` folders left in `$TMPDIR` and no `results/` folder.
+  - Left as they are: plain-English mentions of "the design" with no ID, in
+    the `test/cases/image.mjs` header comment and in two test names
+    (`test/cases/image.mjs`, `test/cases/loop.mjs`), which read as the
+    study's design.
+  - No Docker command and no paid call were run.
 - `test/selftest.mjs` is a deliverable the scope requires (`AC-049`,
   `AC-050`). It is not Tester's formal verification; Tester verifies
   independently.
