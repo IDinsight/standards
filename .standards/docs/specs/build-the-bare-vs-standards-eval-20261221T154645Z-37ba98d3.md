@@ -16,10 +16,16 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   the result for bias toward versions A and C (`AC-057` to `AC-059`). They are
   for reporting only, and the plan's decision rules do not change. D15, D16,
   **Bias-check figures** and Build Plan step 13 hold this rework.
+- **Correction (21 Dec 2026, review finding F-002):** D15 let an attempt's
+  status decide two things: how it ended, and whether it still counts. A failed
+  attempt from before an `--again` then stayed current for good and blocked
+  stage 2 judging of a run that ended early (D9). D17 separates the two. Build
+  Plan step 14 holds this correction.
 - **Design mode:** FOUNDATION for the build. The build is a new,
   self-contained tool. Its process boundaries (host and containers), its one
   path for model calls, its storage and its test seam shape every later step.
-  The rework is a bounded addition to the summary, designed in FEATURE mode.
+  The rework and the F-002 correction are bounded changes, designed in FEATURE
+  mode.
 - **Build folder:** every path below is relative to
   `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
   `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
@@ -129,7 +135,9 @@ workspace**. Judging uses the final workspace for every later milestone of
 that run, judged on that milestone's checks, and the stranger test runs on it.
 So a stall counts against its version, and the summary applies the plan's rules
 to complete data. A failed or stopped attempt is not an end: the owner runs
-that milestone again, and judging refuses a run until it has ended or finished.
+that milestone again, and judging refuses a run while the latest current
+attempt (D17) of a part it judges is failed, stopped or running. A milestone
+after the end has no current attempt (D17), so judging never waits on one.
 
 **D10. Judge copies come from tracked files.** A judge copy holds, for each
 milestone, the files tracked in that milestone snapshot's `HEAD` commit, minus
@@ -165,13 +173,36 @@ attempt has exactly one of the scope's three kinds: `failed` (it ended on an
 error), `stopped` (the owner stopped it), or `superseded` (it finished and was
 later replaced). Reason: today `--again` turns earlier failed and stopped
 attempts into `superseded`, so the summary would undercount failures. This
-replaces the earlier `--again` rule outright.
+replaces the earlier `--again` rule outright. Status only says how an attempt
+ended. Whether it still counts is D17.
 
 **D16. Bias-check figures are reporting only.** The summary works out the
 figures of `AC-057` to `AC-059` from the same saved results as the rest, and
 no decision rule, difficulty check or blinding check reads them. Reason: the
 scope adds these figures so the owner can check the result, and keeps the
 plan's decision rules as they are.
+
+**D17. An attempt counts until `--again` replaces it.** Every attempt record
+has a boolean `replaced`, `false` when the attempt starts. `--again` on a part
+sets it to `true` on every attempt of that part and of every later part (the
+stranger test alone for `run stranger --again`), whatever the attempt's status,
+and D15 sets the status of the `done` and `stalled` ones among them to
+`superseded`. The run's **current attempts** are the ones whose `replaced` is
+`false`. `lib/driver.mjs` alone defines them. The judging readiness rule, the
+rule check and the summary's rule-check coverage test all use that definition
+and never filter attempts by status on their own. Status says how an attempt
+ended, which the bias-check count reads (`AC-057`). `replaced` says whether it
+still counts for judging and the rule check.
+
+- Reason: under D15 alone, a failed attempt from before an `--again` stayed
+  current for good. It blocked stage 2 judging of a run that then stalled at an
+  earlier milestone (F-002). Its stand-in replies also stayed in the rule
+  check, so running the run again, which the plan gives as the remedy for a
+  reply that adds to the answer sheet, could not clear them.
+- Consequence: a run that ended at milestone `j` has no current attempt at any
+  later milestone. The driver refuses later milestones after a stall, and a
+  stall at `j` after a later milestone has run needs an `--again` at `j` or
+  earlier, which replaces every later attempt. So D9 and D15 agree.
 
 ## Acceptance Coverage
 
@@ -206,16 +237,19 @@ plan's decision rules as they are.
 - `AC-026`: D5.
 - `AC-027`, `AC-028`: D6; **Milestone loop**.
 - `AC-029`: D7.
-- `AC-030`, `AC-031`: D3; D9; **Run commands**.
+- `AC-030`, `AC-031`: D3; D9; D17; **Command line**; **Run records**.
 - `AC-032`: **Run records**.
 - `AC-033`: **Stranger test** under Data and Control Flow.
 - `AC-034`: D10; **Judge copies**.
-- `AC-035`, `AC-036`: **Judge sessions**.
+- `AC-035`, `AC-036`: **Judge sessions**; for which runs a stage can judge,
+  D9, D17 and the `judge prepare` rule under **Command line**.
 - `AC-037`, `AC-038`, `AC-039`: **Judge results and merge rules**.
 - `AC-040`: the `judge guess` gate under **Judge sessions**.
-- `AC-041`, `AC-042`, `AC-043`, `AC-044`, `AC-045`, `AC-046`, `AC-047`,
-  `AC-048`: **Summary rules**.
-- `AC-057`: D15; D16; **Bias-check figures** (attempts); attempt statuses
+- `AC-041`, `AC-042`, `AC-043`, `AC-044`, `AC-045`, `AC-046`, `AC-047`:
+  **Summary rules**.
+- `AC-048`: **Summary rules**; **Stand-in rule check**; D17 for which
+  attempts the rule check reads.
+- `AC-057`: D15; D16; D17; **Bias-check figures** (attempts); attempt statuses
   under **Run records**.
 - `AC-058`, `AC-059`: D16; **Bias-check figures** (pass rates).
 - `AC-049`, `AC-050`: D14; **Self-test**.
@@ -241,8 +275,8 @@ All paths are in the build folder.
   processes, copies and scans.
 - `lib/standin.mjs`: builds the stand-in prompt, runs the call and checks the
   action.
-- `lib/driver.mjs`: workspace setup, the milestone loop, snapshots and run
-  records.
+- `lib/driver.mjs`: workspace setup, the milestone loop, snapshots, run
+  records, and the one definition of a run's current attempts (D17).
 - `lib/checks.mjs`: the spec audit, the stand-in rule check and the model
   check.
 - `lib/judge.mjs`: judge copies, judge sessions, merge rules and the blinding
@@ -296,13 +330,15 @@ EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs <command>
 - `run milestone` refuses: milestone 2 or 3 for version C; a milestone whose
   previous snapshot is missing; a run that ended (D9); and a milestone whose
   snapshot exists, unless `--again`. `--again` removes that milestone's
-  snapshot and every later one, including the stranger snapshot, and marks
-  their `done` and `stalled` attempts `superseded` in `run.json` (D15).
+  snapshot and every later one, including the stranger snapshot. In
+  `run.json` it marks every attempt of those parts `replaced` (D17) and
+  their `done` and `stalled` attempts `superseded` (D15).
 - `run stranger` refuses version C and a run that has not ended or finished
   milestone 3.
-- `judge prepare` refuses a stage while any of its study runs has a latest
-  attempt that is `failed` or `stopped`, or lacks a workspace the stage
-  judges, and names those runs.
+- `judge prepare` refuses a stage while, for any of its study runs, the latest
+  current attempt (D17) of a part the stage judges is `failed`, `stopped` or
+  `running`, or a workspace the stage judges is missing, and names those runs.
+  An attempt that is not current never blocks it.
 - Ctrl-C during `run milestone` or `run stranger` stops the session process,
   stops the runner's processes, removes the attempt's containers and network,
   and marks the attempt `stopped`. It takes no commit or snapshot.
@@ -333,6 +369,9 @@ results/
   attempt can become `superseded` (D15). An attempt still `running` when the
   run's next attempt starts is marked `failed`, because the driver did not see
   it end.
+- Every attempt also has `replaced`: `false` when it starts, set to `true`
+  only by `--again` (D17), and never set back. A replaced attempt keeps its
+  record and its files.
 - A `sessions.jsonl` line holds the first message, start and end times, wall
   time in milliseconds, exit code, number of turns, cost, tokens (input,
   output, cache read, cache write), and whether the session's events show the
@@ -462,9 +501,10 @@ template fails when a placeholder has no value or a value has no placeholder.
 
 ### Stand-in rule check
 
-- `rule-check <run>` reads every action of the run's current attempts (not
-  `superseded`), numbers them as `<m>/a<n>/<turn>`, and sends each with the
-  agent's last message before it.
+- `rule-check <run>` reads every action of the run's current attempts (D17),
+  numbers them as `<m>/a<n>/<turn>`, and sends each with the agent's last
+  message before it. A current failed or stopped attempt is read too, so
+  every reply of the run's current line of work is checked.
 - `adds` is `true` when the reply adds a requirement, advice, or a fact not on
   the answer sheet.
 - `rule-check.json` records the attempts it read, so the summary can tell when
@@ -651,7 +691,8 @@ template fails when a placeholder has no value or a value has no placeholder.
 ### Summary rules
 
 The summary uses study runs only, and leaves out and names: smoke runs; runs
-whose `rule-check.json` is missing or does not cover their current attempts;
+whose `rule-check.json` is missing or does not cover exactly their current
+attempts (D17);
 and runs with any violation marked `adds: true`. Pairs that involve a left-out
 run are dropped, and the summary states how many pairs each rule used. Means are
 over runs.
@@ -696,7 +737,8 @@ them. `summary.json` holds them under one top-level key, `bias`.
   run, its milestone (or the stranger test), its attempt number, its status
   and, for a failed or stopped attempt, the first line of its reason.
   `summary.json` keeps the whole reason. An attempt still `running` is not
-  counted.
+  counted. The count reads status only: a replaced failed or stopped attempt
+  (D17) still counts as failed or stopped.
 - **Pass rates on a subset of checks** (`AC-058`, `AC-059`): a workspace's rate
   on a subset is its passed checks in the subset divided by its checks in the
   subset, from the merged results (**Judge results and merge rules**). These
@@ -739,6 +781,13 @@ sets a fake key value only in its own process, to test redaction. It covers:
   session; snapshots; a milestone run again from a snapshot and with `--again`;
   a stall that ends a run; a stopped attempt; and key redaction in records and
   the workspace;
+- the F-002 sequence through the driver: milestone 1 done, milestone 2 failed
+  (or stopped), milestone 1 with `--again` stalled, stranger test done. The
+  milestone 2 attempt keeps its status and is replaced; `judge prepare
+  --stage 2` goes ahead and judges milestones 2 and 3 on the final workspace;
+  the rule check does not read the replaced attempt's actions; and the
+  bias-check count still lists it as failed (or stopped). A failed attempt
+  that is still current (no `--again` since) still blocks `judge prepare`;
 - `lib/docker-env.mjs` and `lib/claude.mjs` command lines, captured without
   running them: base flags, no budget flag, the key passed by name only,
   `runner` for sessions, the agent's mounts, labels;
@@ -864,13 +913,22 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-028`: a session never gets a fourth "Continue." in a row.
 - `AC-029`, `AC-030`: every `done` or `stalled` milestone has a snapshot whose
   `HEAD` holds all the workspace's non-ignored files.
+- `AC-031`, `AC-036`: after `--again` on a part, no attempt of that part or of
+  a later part that existed before it is current. `judge prepare` never
+  refuses a run because of an attempt that is not current. A run that ended
+  at milestone `j` is judged on its final workspace at every later milestone,
+  whatever attempts those milestones had before the `--again`.
+- `AC-048`: the rule check reads, and the summary's coverage test compares,
+  exactly the run's current attempts, from the one definition in
+  `lib/driver.mjs`.
 - `AC-034`: no judge copy tree holds a blinded path or the API key.
 - `AC-036` to `AC-040`: no judgment is saved without a structured output that
   passes its checks; the summary uses only saved judgments.
 - `AC-057`: for each version, the three counts equal the number of attempts
   with that status in the version's study runs, whether or not a run counts in
   the rules; no smoke-run attempt is counted; `--again` never changes a
-  `failed` or `stopped` status.
+  `failed` or `stopped` status, and a replaced attempt is counted by its
+  status like any other.
 - `AC-058`: the rates use only checks tagged `long-horizon` or `general`, and
   only the runs that the decision rules use.
 - `AC-059`: each check is in exactly one trigger-source group; a check whose
@@ -922,6 +980,17 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     new self-test coverage, and `README.md` where it describes the summary's
     contents and what `--again` does to attempts. Other files change only where
     the new coverage needs a test helper or fixture.
+14. **Current attempts** (review finding F-002, after step 13). MODIFY
+    `lib/driver.mjs` (D17: the `replaced` field, the current-attempts
+    definition and `--again`), `lib/checks.mjs` (the rule check reads the
+    shared definition) and `lib/summary.mjs` (the rule-check coverage test
+    reads it). `lib/judge.mjs` changes only if its readiness rule does not
+    already read current attempts through `lib/driver.mjs`. MODIFY
+    `test/cases/loop.mjs`, `test/cases/judge.mjs` and, where the F-002
+    sequence needs them, `test/cases/checks.mjs` and `test/cases/summary.mjs`.
+    MODIFY `README.md` where it says what `--again` does to attempts: a
+    replaced attempt no longer counts for judging or the rule check, and a
+    failed or stopped one still counts in the summary's attempts figures.
 
 ## Risks and Follow-up
 
@@ -962,14 +1031,15 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   milestone 1 has 2 checks not tagged `reference`, and all 4 stranger checks
   take their trigger from `answers.md`, so the stranger request group shows
   "no checks". Small subsets make those means coarse.
-- **Failed attempts after `--again`** (D15). A failed or stopped attempt of a
-  later milestone stays a current attempt after `--again`, as it does after a
-  plain rerun. So the rule check reads its stand-in replies, and `judge
-  prepare` waits until that milestone runs again, which `--again` requires
-  anyway.
+- **Failed attempts after a plain rerun** (D15, D17). Without `--again`, a
+  failed or stopped attempt stays current after the milestone runs again. The
+  rule check reads its stand-in replies, so a reply that adds to the answer
+  sheet there leaves the run out. Running that milestone with `--again`
+  replaces it, which is the plan's remedy. `judge prepare` is not blocked by
+  it once a later attempt of its milestone ends `done` or `stalled`.
 - **What stops working:** `--again` no longer turns failed or stopped attempts
-  into `superseded`. No study run exists yet, so no saved record changes
-  meaning. The build reads none of the first study's runs, records or formats,
+  into `superseded`, and a `run.json` attempt without `replaced` is not valid.
+  No study run exists yet, so no saved record changes meaning. The build reads none of the first study's runs, records or formats,
   and its results use new formats. `eval/noref-0.15.0`, `evals/harness/` and
   `graveyard/long_horizon_evals_v1/` do not change.
 
