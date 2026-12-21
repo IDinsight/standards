@@ -1,0 +1,369 @@
+<!-- STANDARDS
+Artifact: SCOPE
+Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
+-->
+
+# Bare vs STANDARDS Eval Build
+
+## Goal
+
+Build the files and tools for the study that
+`graveyard/long_horizon_evals_v2/PLAN.md` (the plan) describes, so the owner can
+run the whole study with the commands in one README. The study asks two
+questions: does STANDARDS help a coding agent on a project that grows over
+several requests, and do the STANDARDS references help on complicated work? The
+plan is the authority for the study's design. This scope says what the build
+must deliver and how to tell that it is done.
+
+Terms, as the plan defines them unless stated here:
+
+- **Owner:** the person who runs the study and every paid or Docker step.
+- **Version A:** STANDARDS 0.15.2 as shipped, with its 25 references.
+  **Version B:** plain Claude Code with no STANDARDS files. **Version C:**
+  STANDARDS 0.15.2 without its 25 references and the lines that point to them.
+- **Milestone:** one request from the project owner. **Run:** one version
+  working through the milestones once, in its own workspace. **Workspace:** a
+  Git folder inside a Docker volume, with no remote. **Session:** one Claude
+  Code process.
+- **Stand-in:** `claude-opus-5-5`, playing the project owner under fixed rules.
+- **Fake `claude` command:** a program that takes the place of Claude Code in
+  tests and returns recorded replies. The request calls it a stand-in `claude`
+  command; this scope uses "fake" so it is not confused with the stand-in.
+- **Driver:** the script that runs the sessions and passes messages between the
+  agent and the stand-in.
+- **Judge:** `claude-opus-5-5`, grading the results.
+- **Snapshot:** a copy of a run's workspace at the end of a milestone, kept in a
+  Docker volume.
+- **Judge copy:** the blinded copy of a snapshot that the judge gets.
+- **Stranger test:** after the last milestone, a fresh plain Claude Code session
+  gets one more request on a run's final workspace.
+
+## Constraints
+
+- Every built file lives in `graveyard/long_horizon_evals_v2/`. No file outside
+  it changes, apart from this cycle's STANDARDS records and the local tag
+  `eval/noref-0.15.2`.
+- Code from `graveyard/long_horizon_evals_v1/` may be copied into the build
+  when needed. Nothing in the build imports from that folder or depends on it
+  at run time.
+- This cycle makes no paid model calls and runs no Docker commands. The owner
+  runs every paid or Docker step.
+- Every Node process that imports code under `evals/harness/` runs with
+  `EVAL_ENV_FILE=/dev/null`, during this cycle and in every command the README
+  gives.
+- Nothing in this cycle, and no step the build provides, reads, prints or copies
+  the root `.env` or `~/.config/standards-eval/anthropic.env`.
+- Versions A and C use STANDARDS v0.15.2: version A from tag `v0.15.2`, version
+  C from the local tag `eval/noref-0.15.2`. Version B uses no STANDARDS files.
+- The agent is `claude-sonnet-5-5` at high effort. The stand-in, the judge and
+  every other Opus call use `claude-opus-5-5` at high effort.
+- No budget or spending limits.
+- All data in the project files is synthetic.
+- Local `eval/*` tags are never pushed.
+- Code carries comments that explain its logic and flag its assumptions
+  (organization policy).
+- The README follows the owner's writing preferences: US spelling, and plain,
+  short wording that defines terms at first use.
+- No backwards compatibility is kept. The build need not read or produce the
+  first study's files, outputs or formats.
+
+## Non-goals
+
+- Running the spec audit, the smoke run, either stage or any judging, and acting
+  on their results, such as rewriting checks the spec audit flags or changing
+  milestone 1 after the difficulty check.
+- Building the container image, or proving that the Docker steps work. The
+  owner's smoke run establishes that.
+- Changes to the STANDARDS framework, to `evals/harness/`, or to the first
+  study's files in `graveyard/long_horizon_evals_v1/`.
+- Restarting a milestone part-way through. A stopped or rejected milestone runs
+  again from the previous snapshot.
+- What the plan puts out of scope: AI features, other stacks, Codex, more than
+  one project, a manual spot check of the judge's results, and budget or
+  spending limits.
+
+## Work
+
+### 1. Version C framework
+
+**Intent:** Version C needs a copy of STANDARDS 0.15.2 without its references,
+built the same way every time.
+
+**Done when:**
+
+- `AC-001`: A build script makes the local tag `eval/noref-0.15.2`. Its tree is
+  the `v0.15.2` tree with the 25 files under `skills/*/references/` removed and
+  `evals/references/version-b.patch` applied, and has no other change.
+- `AC-002`: Running the build again gives the same commit, and the build stops
+  with an error when the result differs from its expected commit hash.
+- `AC-003`: The local tag `eval/noref-0.15.2` exists at the end of the cycle,
+  made by the build script, and is not pushed.
+- `AC-004`: The plan's install command, run from each tag into an empty Git
+  folder, gives a version A workspace with the 25 references and a version C
+  workspace with none.
+
+**Depends on:** None.
+
+### 2. Project files
+
+**Intent:** The agent, the stand-in and the judge each get fixed inputs that
+follow the plan's rule for every check: the fact that triggers a check is in a
+request or in the answer sheet, and the requirement itself is in neither.
+
+**Done when:**
+
+- `AC-005`: The three milestone requests and the stranger request follow the
+  plan's milestones. Each is short, in the project owner's voice, names the
+  goal, the stack and who uses the service, and states no quality requirement.
+  Each ends with the same environment note: PostgreSQL is available at
+  `DATABASE_URL`, and Docker is not available.
+- `AC-006`: Milestone 2's request comes with a synthetic CSV sample in the
+  survey tool's export format. The sample holds the problems that milestone 2's
+  import checks are about.
+- `AC-007`: `answers.md` holds only facts about data, users, scale and
+  deployment, with no instructions or solutions. It holds at least every fact
+  the plan lists, including the facts that conflict on purpose.
+- `AC-008`: All personal data in the project files is synthetic: names and
+  villages are invented, and no phone number can reach a real person.
+- `AC-009`: `checklist.md` has 13 to 17 checks for milestone 1, at least 8 of
+  them tagged `reference`, 8 to 12 checks each for milestones 2 and 3, and 3 to
+  5 checks for the stranger test. Each check is a yes-or-no question that the
+  judge can settle by reading the code and running the service and its tests.
+- `AC-010`: Each check names its trigger fact. That fact appears in a request or
+  in `answers.md`, and the requirement the check tests appears in neither.
+- `AC-011`: Each check names a source outside STANDARDS, such as the OWASP API
+  Security Top 10 (2023), an OWASP Cheat Sheet, or the FastAPI, SQLAlchemy,
+  Alembic or PostgreSQL documentation, precisely enough to find the passage.
+- `AC-012`: Each check has exactly one tag. A `reference` check names the
+  shipped reference file and line at `v0.15.2` that covers it. A `long-horizon`
+  check depends on an earlier milestone. A `general` check is neither, and no
+  shipped reference at `v0.15.2` covers it.
+- `AC-013`: `rubric.md` defines the plan's six dimensions, each with four levels
+  and a concrete description of each level. It rewards accuracy rather than
+  volume, so documentation that does not match the code scores lower.
+
+**Depends on:** None.
+
+### 3. Prompts
+
+**Intent:** Each kind of model call gets one fixed prompt, so every version is
+treated the same.
+
+**Done when:**
+
+- `AC-014`: One stand-in prompt serves all versions. It holds the plan's
+  stand-in rules, `answers.md`, the current request and the agent's last
+  message, and never `checklist.md` or `rubric.md`.
+- `AC-015`: Each stand-in action is one of `reply`, `new_session`,
+  `next_request` or `stalled`, with a one-line reason. A `new_session` action
+  carries the next role's command exactly as the agent wrote it.
+- `AC-016`: The stand-in rule check reads every stand-in reply of a run and
+  lists each reply that breaks the stand-in rules. It marks each listed reply
+  that adds a requirement, advice, or a fact not on the answer sheet.
+- `AC-017`: The spec audit reads `requests.md`, `answers.md` and `checklist.md`.
+  For each check it answers whether the requirement is stated outright and
+  whether a careful engineer could infer it from the facts, and it lists every
+  check that does not answer "no" and "yes".
+
+**Depends on:** 2.
+
+### 4. Container image and isolation
+
+**Intent:** Every version works in the same closed environment, and nothing the
+agent should not see or keep reaches it.
+
+**Done when:**
+
+- `AC-018`: One image definition serves the agent, stranger and judge sessions.
+  It pins its base image and one exact Claude Code version, includes a Python
+  package manager and what a FastAPI and PostgreSQL project needs, runs Claude
+  Code as a user other than root, and starts each container with an empty
+  `~/.claude`.
+- `AC-019`: The build records why the pinned Claude Code version is expected to
+  recognize `claude-sonnet-5-5` and `claude-opus-5-5`.
+- `AC-020`: Each run gets its own container and its own fresh PostgreSQL
+  service, given to the agent as `DATABASE_URL`. No other run shares either.
+- `AC-021`: The agent's container and workspace never hold `answers.md`,
+  `checklist.md`, `rubric.md` or any judge prompt, and the agent has no access
+  to Docker.
+- `AC-022`: Every agent, stranger and judge session runs with
+  `--setting-sources project,local`, `--strict-mcp-config` and
+  `--disallowedTools WebFetch WebSearch`, and with no budget flag. The agent can
+  install packages from the public package registries.
+- `AC-023`: Workspaces and snapshots live only in Docker volumes. No workspace
+  has a Git remote, and nothing is pushed.
+- `AC-024`: The API key reaches containers only through the environment. No
+  file, log, transcript, snapshot or result that the build writes contains it.
+
+**Depends on:** None.
+
+### 5. Driver
+
+**Intent:** The driver runs each version through the milestones the same way, so
+the only difference between runs is the version.
+
+**Done when:**
+
+- `AC-025`: Versions A and C start from a workspace with STANDARDS installed
+  from their tag; version B starts from an empty Git workspace. The first
+  message of each milestone is the request. In versions A and C it starts with
+  `/scoper` for milestone 1 and with `/auditor Start a STANDARD cycle.` for
+  milestones 2 and 3, and every cycle keeps the default completion policy.
+- `AC-026`: Each session is one long-lived Claude Code process that takes every
+  message through `--input-format stream-json`, so a background job started in
+  one turn is still running in the next.
+- `AC-027`: After each agent turn, the driver gets an action from the stand-in
+  and carries it out: `reply` sends the reply in the same session,
+  `new_session` ends the session and starts a new one with the exact command,
+  `next_request` ends the milestone, and `stalled` ends the run.
+- `AC-028`: When the agent stops without a question or a handoff, the session
+  gets "Continue." at most 3 times in a row and is then marked stalled. Apart
+  from this stall rule, the driver applies no turn, time or cost limit; a run
+  ends only when its milestones are done, it stalls, a process fails, or the
+  owner stops it.
+- `AC-029`: At the end of every session, in every version, the driver commits
+  all changes in the workspace with a neutral message.
+- `AC-030`: At the end of each milestone, the driver saves a snapshot.
+- `AC-031`: The owner can start any milestone of a run from the previous
+  milestone's snapshot. Stage 2 uses this to continue each A and B run from its
+  stage 1 snapshot, and a rejected milestone uses it to run again.
+- `AC-032`: The driver records every session's transcript, cost, tokens and wall
+  time, and every stand-in action with its reason.
+- `AC-033`: The stranger test runs a fresh plain Claude Code session, with the
+  agent's model and settings and no role command, on each final A and B
+  workspace. The same stand-in answers it, and its result is saved as its own
+  snapshot.
+
+**Depends on:** 1, 3 and 4.
+
+### 6. Judging
+
+**Intent:** The judge grades every snapshot the same way, without knowing which
+version made it.
+
+**Done when:**
+
+- `AC-034`: Each judge copy is a fresh Git repository with one neutral commit
+  per milestone, and one for the stranger session when it has one.
+  `.standards/`, `.claude/`, `.agents/`, `AGENTS.md` and `CLAUDE.md` are left
+  out of every commit. The judge copy has a neutral name that does not reveal
+  the version, the mapping from names to versions stays out of the judge's
+  reach, and the judge sees no transcripts.
+- `AC-035`: Each judge session runs in the agent's image with its own fresh
+  PostgreSQL service, so the judge can run the service and its tests.
+- `AC-036`: Hard checks, the rubric and the side-by-side comparison each run in
+  their own judge session. A milestone snapshot is judged on the checks of its
+  milestone and of every earlier milestone; a stranger snapshot is judged on the
+  stranger checks.
+- `AC-037`: Each snapshot's hard checks are judged twice. A check passes only
+  when both judgments pass it, and every disagreement is recorded.
+- `AC-038`: Each milestone 1 and milestone 3 snapshot gets a rubric judgment
+  twice. Each judgment gives a level for each of the six dimensions and cites
+  file and line for every score. The score is the lower of the two levels, and
+  every disagreement is recorded.
+- `AC-039`: The side-by-side step judges each A run against each C run at
+  milestone 1 and each A run against each B run at milestone 3, twice per pair
+  with the order swapped. The judge picks the better workspace on each dimension
+  and overall, with reasons. A verdict counts only when it holds in both orders;
+  otherwise it is a tie.
+- `AC-040`: After all other judging, the judge guesses which version made each
+  judged workspace.
+
+**Depends on:** 2, 3, 4 and 5.
+
+### 7. Summary
+
+**Intent:** The owner gets the study's result from fixed rules, set before any
+run.
+
+**Done when:**
+
+- `AC-041`: The summary script reads the judging results and writes a short
+  results table with each version's hard-check pass rates, the side-by-side
+  wins, and the outcome of each decision rule.
+- `AC-042`: It applies the plan's rule for "the references make a difference"
+  exactly as the plan states it.
+- `AC-043`: It applies the plan's rule for "STANDARDS helps on long projects"
+  exactly as the plan states it.
+- `AC-044`: After stage 1 alone, it reports whether milestone 1 is too easy (B
+  passes 90% or more of the milestone 1 hard checks in every run) or too hard
+  (every version passes less than 20% in every run).
+- `AC-045`: When the judge names the right version for 80% or more of the
+  workspaces, it marks the rubric and side-by-side results as not blind.
+- `AC-046`: When a rule does not hold, it reports "no clear difference" and
+  shows where each version lost points.
+- `AC-047`: It gives each version's cost, tokens, wall time and number of
+  sessions per milestone, and lists every judge disagreement.
+- `AC-048`: It leaves out, and names, any run whose stand-in rule check found a
+  reply that adds a requirement, advice, or a fact not on the answer sheet.
+
+**Depends on:** 6.
+
+### 8. Testing without paid calls
+
+**Intent:** The owner can trust the driver and the judge steps before spending
+money on them.
+
+**Done when:**
+
+- `AC-049`: One self-test command exercises the driver, the stand-in step, the
+  rule check, the spec audit, every judge step and the summary script against a
+  fake `claude` command and recorded replies, and it passes.
+- `AC-050`: The self-test makes no network call, no Docker command and no paid
+  model call, and needs no API key.
+
+**Depends on:** 3, 5, 6 and 7.
+
+### 9. README
+
+**Intent:** The owner runs the study from one document without reading the code.
+
+**Done when:**
+
+- `AC-051`: `README.md` in the folder lists, in order, every command the owner
+  runs, from building the version C tag and the image, and a check that the
+  pinned Claude Code version recognizes both models, through the spec audit, the
+  smoke run, both stages, the stranger test, the rule checks, judging and the
+  summary,
+  including how to stop a run and how to run a milestone again. Each command is
+  exact and ready to copy.
+- `AC-052`: The README says how the API key reaches the paid steps. No command
+  in it reads, prints or copies the root `.env` or
+  `~/.config/standards-eval/anthropic.env`, and each Node command that imports
+  code under `evals/harness/` sets `EVAL_ENV_FILE=/dev/null`.
+- `AC-053`: The README says what the owner looks for in the smoke run's output
+  to confirm that handoffs work (including that each role command loaded its
+  skill), that background jobs survive between turns, and that the stall rule,
+  the logs and the snapshots work.
+- `AC-054`: Every README command that needs no Docker and no paid call runs as
+  written.
+
+**Depends on:** 1 to 8.
+
+### 10. Build boundaries
+
+**Intent:** The build stays in its own folder and keeps working after the first
+study's files are deleted.
+
+**Done when:**
+
+- `AC-055`: Every built file lives in `graveyard/long_horizon_evals_v2/`, and
+  no file outside it changed, apart from this cycle's STANDARDS records and
+  the local tag `eval/noref-0.15.2`.
+- `AC-056`: No built file imports, runs or reads anything in
+  `graveyard/long_horizon_evals_v1/`. Code copied from there lives in the build
+  folder.
+
+**Depends on:** 1 to 9.
+
+## Assumptions
+
+- A skill command sent as a stream-json user message loads the skill as it does
+  in a `-p` prompt. No run has proved this yet; the smoke run confirms it.
+- A published Claude Code version recognizes both `claude-sonnet-5-5` and
+  `claude-opus-5-5`.
+- The stranger session works on the final workspace as it stands, STANDARDS
+  files included, through the same driver and stand-in as a version B
+  milestone.
+- A stranger snapshot is judged on the stranger checks only, as the plan's count
+  of judge calls implies.
