@@ -967,8 +967,8 @@ Implementation notes:
 
 ### DEV-010 — Spec audit, rule check and model check
 
-`Status`: `DONE` `Depends On`: `DEV-004, DEV-006, DEV-009` `Acceptance`:
-`AC-016, AC-017, AC-019`
+`Status`: `DONE` `Depends On`: `DEV-004, DEV-006, DEV-009, DEV-015`
+`Acceptance`: `AC-016, AC-017, AC-019, AC-048`
 
 **Goal**
 
@@ -985,13 +985,18 @@ Run the three one-shot checks and refuse any invalid structured output.
 `stated: no` and `inferable: yes`, and exits 1 when there is one.
 `rule-check <run>` sends every action of the run's current attempts, numbered
 `<m>/a<n>/<turn>`, and writes `rule-check.json` with the attempts it read.
+The current attempts come from the driver's one definition (design D17): every
+attempt that `--again` has not replaced, whatever its status, so a current
+failed or stopped attempt is read and a replaced one is not.
 `models check` passes only on the design's signals. Every paid command stops
 before any Docker step when `ANTHROPIC_API_KEY` is empty.
 
 **Self-Check**
 
 `lh2 selftest` with recorded outputs, valid and invalid, for each check, and
-the empty-key refusal.
+the empty-key refusal. Rerun for D17: the rule check cases mark replaced
+attempts with `replaced`, and a mutation check shows that filtering by status
+again fails a case.
 
 Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
 
@@ -1032,6 +1037,24 @@ Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
   ignored.
 - `node .standards/bin/check.mjs`: "STANDARDS check passed."
 - No Docker command and no paid call were run.
+
+Rerun evidence for D17 (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`,
+no API key):
+
+- `lib/checks.mjs` imports `currentAttempts` from `lib/driver.mjs` and reads
+  that list in place of its own status filter; its comment says a current
+  failed or stopped attempt is read. No other line of the rule check changed.
+- `test/cases/checks.mjs`: the run helper writes `replaced: false` unless a
+  case says `replaced: true`; the two superseded fixtures say it. The first
+  rule check case gains a failed `m2 a1` that `--again` replaced, with its own
+  reply and message, and the current failed attempt becomes `m2 a2`: the read
+  list, the calls and the second prompt now name `m2/a2`, and neither prompt
+  holds `m2/a1`, the replaced reply or its message.
+- Self-test: "140 passed, 0 failed" (see DEV-015's rerun evidence).
+- Mutation check: the rule check reading `status !== 'superseded'` again
+  gives "138 passed, 2 failed": this rule check case and the loop case for
+  failed and stopped attempts after `--again`. The file was restored (`cmp`
+  matches the saved copy).
 
 Implementation notes:
 
@@ -1185,7 +1208,7 @@ Implementation notes:
 
 ### DEV-012 — Summary
 
-`Status`: `DONE` `Depends On`: `DEV-010, DEV-011` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-010, DEV-011, DEV-015` `Acceptance`:
 `AC-041, AC-042, AC-043, AC-044, AC-045, AC-046, AC-047, AC-048`
 
 **Goal**
@@ -1209,7 +1232,9 @@ with their reasons. A rule with missing results is "not yet judged".
 
 `lh2 selftest` on recorded results: each rule holding and not holding,
 difficulty too easy and too hard, not blind, left-out runs, and not yet
-judged.
+judged. Rerun for D17: the coverage test compares the rule check with the
+driver's current attempts, so a replaced failed attempt is not expected in it,
+and a mutation check shows that filtering by status again fails a case.
 
 Evidence (21 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`):
 
@@ -1276,7 +1301,22 @@ Implementation notes:
   points, or 80% right guesses, counts as reached; "larger" and "higher"
   need more than the tolerance.
 - A run's rule check covers its current attempts when the attempts it read
-  equal the run's attempts that are not superseded.
+  equal the run's current attempts from the driver's one definition (design
+  D17: not replaced by `--again`). Before the D17 rerun this read "not
+  superseded".
+- Rerun evidence for D17 (21 Dec 2026, repository root,
+  `EVAL_ENV_FILE=/dev/null`, no API key): `lib/summary.mjs` imports
+  `currentAttempts` and the coverage test reads it; nothing else in the
+  summary changed. In `test/cases/summary.mjs` the `Study` helper marks a
+  superseded extra attempt `replaced`, any other only when a case says so,
+  and writes a rule check that covers the attempts that are not replaced. The
+  "rules do not change" comparison gains a stopped `m2` attempt that `--again`
+  replaced: the rules, difficulty, blinding, pass rates and pairs still equal
+  the plain study's, and the attempts list has 4 entries. Self-test: "140
+  passed, 0 failed". Mutation check: the coverage test reading
+  `status !== 'superseded'` again gives "138 passed, 2 failed" (that summary
+  case and the loop case for failed and stopped attempts after `--again`);
+  the file was restored (`cmp` matches).
 - The stage 1 summary leaves out every run that has no rule check yet, so
   its difficulty line stays "not yet judged" until `rule-check` has run on
   the stage 1 runs. The README in DEV-014 lists those rule checks before the
@@ -1453,19 +1493,24 @@ Implementation notes:
 
 ### DEV-015 — `--again` keeps failed and stopped attempts
 
-`Status`: `DONE` `Depends On`: `DEV-009` `Acceptance`: `AC-057`
+`Status`: `DONE` `Depends On`: `DEV-009` `Acceptance`:
+`AC-031, AC-036, AC-057`
 
 **Goal**
 
 Make each attempt keep how it ended, so the summary can count failed and
-stopped attempts (design D15).
+stopped attempts (design D15), and record separately whether it still counts
+for judging and the rule check (design D17).
 
 **Affected Area**
 
-`lib/driver.mjs` (`supersede` and its comment), `test/cases/loop.mjs` (the
-`--again` case and one new case), `test/cases/judge.mjs` (its `redo` helper,
-which copies what `--again` records), `README.md` (what `--again` does to
-attempts).
+`lib/driver.mjs` (`supersede` and its comment; for D17 the `replaced` field,
+the exported current-attempts definition and the check of `replaced` when a
+record is read), `test/cases/loop.mjs` (the `--again` case and new cases),
+`test/cases/judge.mjs` (its `redo` and run helpers, which copy what the driver
+records), `test/cases/checks.mjs` and
+`test/cases/summary.mjs` (their run helpers write `replaced`), `README.md`
+(what `--again` does to attempts).
 
 **Expected Outcome**
 
@@ -1474,10 +1519,21 @@ snapshot of that part and every later one, and now mark only the `done` and
 `stalled` attempts of those parts `superseded`. A `failed` or `stopped`
 attempt keeps its status and reason. An attempt still `running` when the next
 attempt starts is marked `failed`, as before. `lh2 status` shows the kept
-statuses. Nothing else in the driver changes: the snapshot rules, the start of
-each attempt and the rule-check and `judge prepare` gates read attempts as
-before. The README says that `--again` keeps failed and stopped attempts as
-they are.
+statuses. Rerun for D17: every attempt record has a
+boolean `replaced`, `false` when the attempt starts; `--again` sets it to
+`true` on every attempt of that part and of every later part, whatever the
+status, and never sets it back. `lib/driver.mjs` exports the one definition of
+a run's current attempts (`replaced` is `false`); the driver's own rules,
+`judge prepare`'s readiness rule (through `latestAttempt`), the rule check and
+the summary's coverage test all use it. Reading a `run.json` whose attempt
+has no boolean `replaced` fails with an error that names the run. So after
+milestone 1 done, milestone 2 failed or stopped, milestone 1 with `--again`
+stalled and the stranger test done, the milestone 2 attempt keeps its status,
+is not current, and `judge prepare --stage 2` judges milestones 2 and 3 on the
+final workspace. A failed attempt that is still current still blocks it. The
+README says that `--again` keeps failed and stopped attempts as they are, that
+a replaced attempt no longer counts for judging or the rule check, and that a
+failed or stopped one still counts in the summary's attempts figures.
 
 **Self-Check**
 
@@ -1493,6 +1549,23 @@ passes, with these cases through the local env and the fake `claude`:
 
 A mutation check: `supersede` marking every attempt again fails the new case.
 `node --check` on each changed file and `node .standards/bin/check.mjs`.
+
+Rerun for D17, added cases through the local env and the fake `claude`:
+
+- the reviewed sequence (milestone 2 stopped, then failed, then milestone 1
+  with `--again` stalls): `run.json` lists both milestone 2 attempts with
+  their status and `replaced: true`; `judge prepare --stage 2` goes ahead,
+  and its milestone 2 and 3 copies are made from the final workspace
+  (milestone 1's stalled attempt); the rule check does not read the replaced
+  attempts; the summary's attempts figures still list them as stopped and
+  failed;
+- a failed milestone 2 attempt with no `--again` since still blocks
+  `judge prepare --stage 2`;
+- a `run.json` attempt without `replaced` is refused when read.
+
+Mutation checks, one at a time: `--again` leaving failed and stopped attempts
+not replaced; the current-attempts definition reading status in place of
+`replaced`; a missing `replaced` accepted. Each fails at least one case.
 
 Evidence (21 Dec 2026, repository root):
 
@@ -1514,6 +1587,69 @@ Evidence (21 Dec 2026, repository root):
   stalled attempts, as the driver does; its cases pass unchanged.
 - README, "Stop a run, and run a milestone again": `--again` marks finished
   attempts `superseded`, and failed and stopped attempts keep their status.
+- No Docker command and no paid call were run.
+
+Rerun evidence for D17 (21 Dec 2026, repository root,
+`EVAL_ENV_FILE=/dev/null`, no API key):
+
+- `lib/driver.mjs`: `readRun` refuses an attempt whose `replaced` is not
+  `true` or `false`, naming the file, the attempt and its part; a new attempt
+  starts with `replaced: false`; the exported `currentAttempts` (attempts not
+  replaced) is the one definition, and `doneAttempt`, `latestAttempt` and
+  `endedAt` read it. `supersede` became `replaceAttempts`: it marks every
+  current attempt of the part and every later part `replaced`, and only the
+  `done` and `stalled` ones lose their snapshot and become `superseded`.
+  `lib/judge.mjs` did not change: its readiness rule already reads
+  `latestAttempt`, and its SHA-256 is still `09e61bd33bd5`.
+- `node --check` passed on `lib/driver.mjs`, `lib/checks.mjs`,
+  `lib/summary.mjs`, `test/cases/loop.mjs`, `test/cases/judge.mjs`,
+  `test/cases/checks.mjs` and `test/cases/summary.mjs`.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "140 passed, 0 failed" (2 new loop cases); no `lh2-` folders left
+  in `$TMPDIR`; no `results/` folder. Before the fixtures gained `replaced`,
+  the same command gave "118 passed, 20 failed", each failure the new
+  refusal of a record without `replaced`.
+- New loop case, version B through the local env and the fake `claude`:
+  milestone 1 done; milestone 2 stopped, then failed after one stand-in
+  reply; `judge prepare --stage 2` refuses with "its latest milestone 2
+  attempt (a2) is failed"; milestone 1 with `--again` stalls; the record is
+  `m1 a1 superseded replaced`, `m2 a1 stopped replaced`,
+  `m2 a2 failed replaced`, `m1 a2 stalled`, with the failure reason kept;
+  milestone 2 is refused ("ended when milestone 1 stalled"); the stranger
+  test runs; the current attempts are `m1 a2` and `s a1`. Then
+  `judge prepare --stage 2` makes 3 copies, and the milestone 2, milestone 3
+  and stranger copies come from `m1/a2` (plus `s/a1` for the stranger
+  copy); `rule-check` reads `m1/a2` and `s/a1` only, in 2 calls, and no
+  prompt holds the replaced reply or an `m2/` reference; the summary counts
+  B's attempts as 1 failed, 1 stopped and 1 superseded, lists
+  `m1 a1 superseded`, `m2 a1 stopped` and `m2 a2 failed`, and does not
+  leave the run out.
+- New loop case: a `run.json` attempt with no `replaced` is refused when
+  read, with "run.json: attempt 1 of m1 has no "replaced" value (true or
+  false)".
+- The existing `--again` case now also checks that the three earlier
+  attempts are replaced and the new one is not.
+- `test/cases/judge.mjs`: `makeRun` and `redo` write `replaced` as the
+  driver does (`redo` replaces every attempt of the part and later parts and
+  supersedes the done and stalled ones); its cases pass unchanged.
+- Mutation checks, one at a time, each file restored after (`cmp` matches
+  the saved copy):
+  - `--again` leaving failed and stopped attempts not replaced: "138
+    passed, 2 failed" (the existing `--again` case and the new loop case);
+  - `currentAttempts` reading `status !== 'superseded'`: "137 passed, 3
+    failed" (the new loop case, the rule check case and the summary case);
+  - a record without `replaced` accepted: "139 passed, 1 failed" (the new
+    refusal case).
+- README: `judge prepare` refuses on a latest attempt that still counts, and
+  an attempt replaced by `--again` no longer counts; the rule check section
+  says which attempts are current; "Run a finished milestone again" says that
+  every attempt of the replaced parts no longer counts for judging or the
+  rule check, that failed and stopped ones keep their status and still count
+  in the summary's attempt figures, and that they no longer hold up
+  `judge prepare` when the run then stalls and ends. All 79 Node commands in
+  the README still start with `EVAL_ENV_FILE=/dev/null`.
+- A `grep` for acceptance, design, step, finding and documentation IDs over
+  the build's `.mjs`, README and Dockerfile files, `PLAN.md` aside: no lines.
 - No Docker command and no paid call were run.
 
 ---
@@ -1783,3 +1919,52 @@ Evidence (21 Dec 2026, repository root):
   reverifying: `AC-049` and `AC-050` (self-test count), `AC-041` to
   `AC-048` (the summary module changed), and the `--again` behavior under
   the run-record criteria.
+- Rerun, 21 Dec 2026 (recovery frame 2, `ARCHITECTURE` from
+  `REVIEWING_IMPLEMENTATION`, `RerunThrough: TESTING`, resume at
+  `REVIEWING_IMPLEMENTATION`, for finding
+  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/implementation.md#F-002`:
+  after `--again`, a run that ends early can never be judged in stage 2).
+  Architect added D17 and Build Plan step 14 (commit `dd97805b`): every
+  attempt has `replaced`, which only `--again` sets; the run's current
+  attempts are the ones not replaced, defined once in `lib/driver.mjs`; the
+  judging readiness rule, the rule check and the summary's coverage test read
+  that definition; status still says how an attempt ended, and the summary's
+  attempt counts read status. The approved intent of the affected steps is
+  unchanged (`--again` keeps failed and stopped statuses for the summary;
+  the rule check reads the run's current attempts; the summary leaves out a
+  run whose rule check does not cover its current attempts; `judge prepare`
+  refuses while a latest current attempt failed or was stopped). D17 corrects
+  what "current" means, as the earlier sign-off rerun corrected that check, so
+  the affected steps were reopened without a new approval: DEV-015 for the
+  driver, its self-test cases and the README, DEV-010 for the rule check and
+  DEV-012 for the coverage test. DEV-010 and DEV-012 now depend on DEV-015,
+  whose export they read, and DEV-015 and DEV-010 gain the acceptance IDs
+  that D17 covers (`AC-031`, `AC-036`; `AC-048`). DEV-011 stays `DONE`:
+  `lib/judge.mjs` did not change, because its readiness rule already reads
+  `latestAttempt`, and the stage 2 case for this sequence runs through the
+  driver in `test/cases/loop.mjs`, as the design's self-test list says. No
+  other step is affected. Plan status went to `IN_PROGRESS` and is
+  `COMPLETE` again.
+- Rerun result, for Tester (recovery frame 2 stays on the stack; Tester's
+  phase is its `RerunThrough`, and frame 1 stays below it). DEV-010, DEV-012
+  and DEV-015 are `DONE` again, with evidence in each step. Changed build
+  files (SHA-256, first 12 hex digits): `lib/driver.mjs` `72790915788d`,
+  `lib/checks.mjs` `3afc85e83793`, `lib/summary.mjs` `12bf7a150d00`,
+  `test/cases/loop.mjs` `f64c845c0219`, `test/cases/judge.mjs`
+  `1392e23f5c6d`, `test/cases/checks.mjs` `6f8ce5cbe97d`,
+  `test/cases/summary.mjs` `1d2f4420284c`, `README.md` `81ada9e4c5d7`.
+  `lib/judge.mjs` is unchanged (`09e61bd33bd5`). No other build file changed.
+  Build identity by Tester's command over the whole folder:
+  `d0bf797633a2bafb` (was `a4128d1f0dd5c6c9`, which a copy of the folder
+  with the saved originals put back reproduces). Repository `HEAD`
+  `dd97805b` with this plan and `STATE.md` uncommitted. Self-test: "140
+  passed, 0 failed" (2 loop cases added; the `--again`, rule check and
+  summary cases named in the step evidence changed in place, keeping their
+  names). Every `run.json` now needs `replaced` on each attempt, so evidence
+  that reads run records through `readRun` may need reverifying: `AC-030`,
+  `AC-031` and `AC-032` (run records and `--again`), `AC-016` and `AC-048`
+  (the rule check and the summary's left-out runs), `AC-034` to `AC-036`
+  (`judge prepare` readiness), `AC-057` (attempt counts), and `AC-049` and
+  `AC-050` (self-test count). Limits: no Docker command and no paid call
+  ran, so `--again` and the stage 2 readiness are checked through the local
+  env and the fake `claude`, and the rule check through recorded answers.
