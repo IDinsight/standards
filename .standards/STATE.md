@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `SYNCHRONIZING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,18 +26,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE` `Reason`:
-`Documentation passes at build identity e8bffed186700da8; only the README changed (DOC-007 to DOC-009). Final review, kind FINAL_DELIVERABLE, reruns under recovery frame 1 as its last rerun state.`
+`Kind`: `RESUME` `From`: `REVIEWING_FINAL` `FailureType`: `NONE` `Reason`:
+`Final review passed for the background-job and assumption rework with no material findings. Frame 1 closed; Synchronizer reconciles the current deliverable and records.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `SYNCHRONIZING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
-`Owner rework after the first study runs: the driver waits while the agent's background jobs run instead of counting a stall, the stand-in answers a request to correct assumptions before a handoff and volunteers no other facts, and S-04 gets a trigger fact that supports it.`
-`ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `REVIEWING_FINAL`
+`Active`: `false`
 
 ## Outstanding Obligations
 
