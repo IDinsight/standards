@@ -29,7 +29,12 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   only; the skill-loaded check reads what Claude Code 2.1.319 prints; a new
   stand-in rule ends a request once the agent reports all its work done, with or
   without an offer of more; and "Use your best judgment." counts with
-  "Continue." toward the stall limit.
+  "Continue." toward the stall limit. Rework (22 Dec 2026, after the study runs
+  `a-1`, `b-1` and `c-1`): the driver waits while the agent's background jobs
+  run; the stand-in answers a request to correct assumptions before it moves on
+  and volunteers no other fact; check S-04 gets a trigger fact that supports it;
+  and the README's background-job check finds every job. `results/` is read
+  only.
 
 All paths below are relative to `graveyard/long_horizon_evals_v2/` (the build
 folder) unless they start with `.standards/`, `evals/` or `graveyard/`. Every
@@ -1970,6 +1975,338 @@ Evidence (22 Dec 2026, same conditions as DEV-017):
 
 ---
 
+### DEV-019 — Sessions that know their turns and running jobs
+
+`Status`: `DONE` `Depends On`: `DEV-006` `Acceptance`: `AC-068, AC-069`
+
+**Goal**
+
+Read from a session's events when a turn starts and ends, which background jobs
+are running, and everything the agent said since the driver last sent a message
+(design **Background jobs**, **Stand-in**, D5, D22).
+
+**Affected Area**
+
+`test/fake-claude.mjs` first, then `lib/claude.mjs`, `test/cases/seam.mjs` and
+`test/scenarios/session-faults.json`.
+
+**Expected Outcome**
+
+- The fake `claude` prints one `init` event for each turn, not one for each
+  session. A scenario turn can start jobs. Each job prints
+  `background_tasks_changed` then `task_started` when it starts, and
+  `task_updated`, `task_notification` then `background_tasks_changed` when it
+  ends, with the fields of the saved `a-1` events. A job can end inside a turn or
+  while the agent is idle, with or without a turn that the fake then starts by
+  itself, or never end. It can be marked `ambient`, or run in the foreground
+  (`task_started` and `task_notification` only).
+- In `ClaudeSession`, a turn starts at an `init` event, or at an `assistant` or
+  `user` event after a `result`, and ends at its `result`. A job event or a hook
+  event never starts a turn. The session is idle when no turn is open and no sent
+  message waits for its `result`. This replaces "the latest event is a result".
+- `ClaudeSession` gives the running jobs: the newest `background_tasks_changed`
+  list without `ambient` entries, empty before the first such event.
+- `messagesSince` replaces `lastMessage`. It gives the message of every turn that
+  ended since the last sent message, oldest first. One message stays as it is.
+  Several each go under a line `Message <i> of <n>`. A turn with no text is left
+  out.
+
+**Self-Check**
+
+- `lh2 selftest`, session cases: a job that ends while idle leaves the session
+  idle and able to send; an unasked turn makes it busy; the running jobs after
+  each kind of event, with `ambient` and foreground entries left out; and one,
+  several and empty turn messages.
+- Once, read-only, on the 51 saved session files: the built rule finds a job
+  running at turns 2 to 5 of `a-1/m1/a1/session-04.jsonl` and at none of the other
+  106 turn ends.
+- To see it: that check prints the four turns with their jobs. The effect on a run
+  first shows in DEV-020.
+
+Evidence (22 Dec 2026; fake `claude`, local env, `EVAL_ENV_FILE=/dev/null`, no
+Docker command and no paid call, as for every step below):
+
+- `test/cases/seam.mjs`: 14 of 14 pass. New: a job that ends inside a turn, one that ends
+  while the agent is idle and leaves the session idle and able to send, one whose
+  end starts a turn, an `ambient` job and a foreground command that never join the
+  running jobs, a wait that runs out of time and one that a process exit ends,
+  and one, several, empty and subagent messages.
+- `ClaudeSession`, fed the 51 saved session files read-only: 110 turn ends, idle
+  with one turn started for each result at all of them, and a job running at 4,
+  turns 2 to 5 of `a-1/m1/a1/session-04.jsonl`.
+- `test/scenarios/session-faults.json` needed no change: the fake now opens the
+  unasked turn with an `init` event.
+- The message for a process that exits early now ends "while the driver waited for
+  it", because the wait can be for a job, not only for a result.
+
+---
+
+### DEV-020 — The driver waits for background jobs
+
+`Status`: `DONE` `Depends On`: `DEV-009, DEV-018, DEV-019` `Acceptance`:
+`AC-027, AC-032, AC-060, AC-066, AC-067, AC-068`
+
+**Goal**
+
+Keep the stand-in out of the way while the agent waits for its own job, with a
+limit so that no job can hang a run (design D21, D22, **Background jobs**).
+
+**Affected Area**
+
+`lib/config.mjs` (the two times), `lib/driver.mjs` (the wait, its records, the
+out-of-date rule), `test/cases/loop.mjs`.
+
+**Expected Outcome**
+
+- At every idle point in every session and version, before the stand-in is
+  asked, the driver waits while a running job has waiting time left. Each job has
+  60 minutes in its session (`JOB_WAIT_MS`), added over all waits.
+- A wait ends with `turn` (a turn started; the driver takes its result and applies
+  the same rule again), `jobs ended` (the last job ended and no turn started
+  within 60 seconds, `JOB_SETTLE_MS`) or `time limit` (every job still running has
+  used up its time). After the last two the stand-in is asked.
+- During a wait nothing is sent, no stand-in call is made and the stall count
+  does not change. A process exit fails the attempt and Ctrl-C stops it, as at any
+  other point.
+- The stand-in gets every message since the last reply, so a question, a command
+  or a report from before the wait still counts.
+- Only a turn that starts while the stand-in answers makes its answer out of
+  date. A job event alone does not.
+- Each `actions.jsonl` line has `waits`: the turn each wait followed, its jobs
+  (`task_id`, `task_type`, `description`), its length and how it ended. Each
+  `sessions.jsonl` line has `waitMs`, also when the attempt fails or stops during
+  a wait. The driver logs one line when a wait starts and one when it ends.
+- No flag or environment variable sets the times. The self-test passes shorter
+  ones through the driver's options.
+
+**Self-Check**
+
+- `lh2 selftest`, loop cases with short times: each of the three ends; an exit and
+  a stop during a wait; the `a-1` sequence with no "Continue." sent or counted and
+  no stall; a job that never ends delaying only the first turn end, with a later
+  job still getting its own time and its 60 seconds; a question, a handoff and a
+  report of finished work, each acted on after a wait with and without a later
+  turn's message; no wait with no job, a foreground command or only `ambient`
+  entries; a job event alone leaving the stand-in's answer in force; and the
+  `waits` and `waitMs` records.
+- The loop cases fail against the unchanged driver before the driver changes.
+- Mutation check in scratch copies: a limit for each wait instead of each job, no
+  60 seconds after the last job, a wait that counts toward a stall, only the
+  newest message given to the stand-in, and any event making an answer out of date
+  each fail a case.
+- To see it: the self-test lines that start with `loop:` and name a background
+  job. No paid run is needed.
+
+Evidence:
+
+- Loop cases: 30 of 30 pass, 10 of them new or changed for this step. They cover
+  each end of a wait, an exit and Ctrl-C during one, five jobs in a row that each
+  start a turn with no "Continue." in between, waits that neither count toward the
+  stall limit nor reset it, a server that delays only the first turn end while a
+  later job gets its own time and settle time, time added over two waits, jobs
+  that start during a wait, a question, a handoff and a report with and without a
+  later turn, no wait without a job, and a job's end that leaves the stand-in's
+  answer in force.
+- All 10 fail with the driver, session and settings files from before this
+  rework. Three of them time out there: the old driver waits for good when a job
+  ends between turns.
+- Planted defects in scratch clones, each failing at least one case: the limit
+  counted for each wait, no settle time, a wait that counts toward the stall, a
+  wait that resets it, only the newest message passed on, any event making an
+  answer out of date, and `ambient` jobs waited for. An unchanged clone passes.
+- The 11 timed cases also passed in three runs at the same time as the full
+  self-test.
+- One guard has no case of its own: output that holds a result and the start of
+  the next turn in one read. The test process cannot choose how its output is
+  split. The driver then waits for that turn's result.
+
+---
+
+### DEV-021 — Seven stand-in rules, with assumption requests answered once
+
+`Status`: `DONE` `Depends On`: `DEV-010, DEV-017, DEV-020` `Acceptance`:
+`AC-014, AC-016, AC-062, AC-070, AC-071, AC-072, AC-073`
+
+**Goal**
+
+Make the stand-in answer a request to correct or confirm assumptions before it
+moves on, with only the facts asked about, so versions A and C get their facts by
+the same rule (design D22, D23, **Stand-in rules**, **Stand-in**, **Stand-in rule
+check**).
+
+**Affected Area**
+
+Together: `prompts/standin-rules.md`, the list under "Its rules:" in `PLAN.md`,
+`prompts/standin.md`, `prompts/standin-check.md`, `lib/prompts.mjs` (seven rules,
+`earlier_replies`), `lib/standin.mjs` (its inputs and the refusal line),
+`lib/driver.mjs` (the replies sent in this session). Then
+`test/cases/standin.mjs`, `test/cases/prompts.mjs`, `test/cases/checks.mjs` and
+`test/cases/loop.mjs`.
+
+**Expected Outcome**
+
+- Rules 1, 6 and 7 use the design's text word for word, in `standin-rules.md` and
+  in `PLAN.md`. Rules 2 to 5 do not change, and nothing else in `PLAN.md` does.
+  - Rule 1 gains: "Give only facts about what the agent asked. Never volunteer
+    another fact, however useful it looks. An invitation that names nothing, such
+    as "Anything else?", is not a question."
+  - Rule 6 changes only "under rules 1 to 3" to "under rules 1 to 3 and 7".
+  - Rule 7 is new: a request to correct or confirm assumptions is a question. The
+    stand-in names each assumption and quotes the facts that show it right or
+    wrong, or writes "Use your best judgment." It does this before it passes on a
+    command or chooses `next_request`, and once for each assumption in a session.
+- The stand-in prompt also holds the replies already sent in this session,
+  numbered, or `None.`. It says that several agent messages were written in order
+  with no reply between them, and that an earlier question, command or report
+  still counts unless a later message answers, replaces or withdraws it. Its
+  action list agrees with rule 7.
+- A refused `next_request` now says that rule 6 does not apply and the other rules
+  do, instead of "rules 1 to 4".
+- The rule check accepts rules 1 to 7. Its prompt lists, with `adds` `false`: a
+  fact the agent did not ask about (rule 1); a handoff, a `next_request` or a
+  "Continue." that skips an assumption not yet answered in that session; and a
+  reply that approves such an assumption or answers it again (rule 7). A reply
+  that also adds something not on the answer sheet keeps `adds` `true`. The prompt
+  says that a new session starts the answered assumptions again, that a message
+  can hold several parts, and that naming an assumption breaks no rule.
+
+**Self-Check**
+
+- `lh2 selftest`: seven numbered rules; the same text in both files once white
+  space is made equal; no version named; all seven in both stand-in prompts; the
+  rule check accepting rule 7 and refusing rule 8; the three refusal lines; the
+  earlier replies in order, only those that were sent, and none in a new session;
+  and a version A session that answers assumptions and then passes on the command
+  from the same message when the agent repeats it.
+- Mutation check in scratch copies: one word changed in the `PLAN.md` list, a
+  version named in a rule, an unsent reply listed, and replies carried into a new
+  session each fail a case.
+- `diff` of `PLAN.md` against a copy taken first shows only the rules list.
+- To see it: `git` does not track these files, so the diff of
+  `prompts/standin-rules.md` against its copy is shown in the step evidence.
+
+Code cannot test whether the stand-in follows rule 7. The owner's rule checks of
+the new `a-1`, `b-1` and `c-1` runs show it.
+
+Evidence:
+
+- Prompt cases 27 of 27, stand-in cases 12 of 12, rule-check cases 7 of 7. A
+  script that compares the design's quoted rules 1, 4, 6 and 7 with
+  `prompts/standin-rules.md` finds them equal with white space made equal. Rules 2
+  to 5 are as before.
+- `diff` of `PLAN.md` against its copy shows only rules 1, 6 and 7 of the list.
+  `prompts/standin-rules.md` has the same change: three lines added to rule 1,
+  "under rules 1 to 3 and 7" in rule 6, and rule 7.
+- The new loop case: a reply answers the assumption, a second reply goes out of
+  date and is never sent, the command is then passed on, and the stand-in sees
+  `None.`, one reply, the same one reply, and `None.` in the new session.
+- Planted defects in scratch clones, each failing a case: one word changed in the
+  `PLAN.md` list, a version named in rule 5 of both files, an unsent reply listed,
+  and replies carried into a new session.
+
+---
+
+### DEV-022 — The fact behind check S-04
+
+`Status`: `DONE` `Depends On`: `DEV-003` `Acceptance`: `AC-010, AC-074`
+
+**Goal**
+
+Give S-04 a trigger fact that its requirement follows from (design **Project
+files**, the `S-04` fact).
+
+**Affected Area**
+
+`project/answers.md`, `project/checklist.md`, `test/cases/project.mjs`.
+
+**Expected Outcome**
+
+- The Stranger test section of `answers.md` holds, directly after "Supervisors
+  send the monthly file to the funder.", the bullet "Each monthly file lists all
+  of the region's cases since the first version, not only that month's."
+- That sentence, from `answers.md`, Stranger test, is S-04's `Trigger`. Its
+  question, tag and source do not change, and no other fact or check changes.
+
+**Self-Check**
+
+- `lh2 selftest`, with a project case for the fact's place and S-04's trigger. It
+  still loads every project file with its counts and quotes.
+- `diff` of both files against copies taken first shows one new bullet and one
+  changed trigger.
+- To see it: the two diffs. The owner's next paid spec audit shows whether S-04 is
+  now fair.
+
+Evidence:
+
+- `lh2 selftest` project cases pass, with the new one for the fact's place and
+  S-04's trigger.
+- `diff` of both files against their copies: one new bullet in `answers.md`, and
+  one changed trigger in `checklist.md`.
+
+---
+
+### DEV-023 — README for waits and assumption requests
+
+`Status`: `DONE` `Depends On`: `DEV-014, DEV-020, DEV-021, DEV-022`
+`Acceptance`: `AC-053, AC-054, AC-055, AC-075, AC-076`
+
+**Goal**
+
+Tell the owner how to check the new behavior, and show that `results/` did not
+change.
+
+**Affected Area**
+
+`README.md`.
+
+**Expected Outcome**
+
+- The background-job check lists every session file in which a job ran, whatever
+  started it, with this command in place of the search for `run_in_background`:
+
+  ```bash
+  jq -rRn 'inputs | fromjson? | select(.subtype? == "background_tasks_changed" and any(.tasks[]; .ambient != true)) | input_filename' graveyard/long_horizon_evals_v2/results/runs/*/*/*/session-*.jsonl | sort -u
+  ```
+
+- A second command lists the `waits` with how each one ended. The README says what
+  `turn`, `jobs ended` and `time limit` mean. It says that the first wait to end
+  with `turn` or `jobs ended` shows whether Claude Code starts a turn by itself
+  when a job ends, and that `jobs ended` should be reported before stage 1 goes
+  on.
+- It says that a run can show nothing new for up to an hour while the driver waits
+  for a job, and gives the log line that says so.
+- What to look for also covers assumption requests: each one answered before the
+  next handoff or request, with only facts about those assumptions.
+
+**Self-Check**
+
+- Run each new or changed command as written, on the saved runs where it only
+  reads. The first one lists `a-1/m1/a1/session-04.jsonl` and
+  `smoke-a/m2/a1/session-04.jsonl` and nothing else. The `waits` command also runs
+  on records made by the self-test's local env, because no saved run has waits.
+- Run `status` as written, and `summary` on a copy of `results/`, because it writes
+  there.
+- Full `lh2 selftest`, then the digest of `results/` in Plan Notes again.
+
+Evidence:
+
+- Run as written from the repository root: the job command lists
+  `a-1/m1/a1/session-04.jsonl` and `smoke-a/m2/a1/session-04.jsonl` only. The
+  `waits` command prints nothing on the saved runs, which have none, and on
+  records made through the local env it prints a `turn`, a `time limit` and a
+  `jobs ended` line. The assumptions command runs on `smoke-a` as written, and
+  with `a-1` in its place it finds the message that asked for corrections.
+  `status` works as before.
+- `summary` ran on a copy of `results/` in a scratch clone and wrote its files
+  there.
+- `lh2 selftest`: "159 passed, 0 failed", exit 0, before and after the last
+  README edit.
+- `results/` still has 83 files and the digest in Plan Notes.
+- No acceptance, step or design ID in the build's `.mjs`, `.md` and `.json` files,
+  with `PLAN.md` and `results/` left out.
+
+---
+
 ## Plan Notes
 
 - Project references loaded: `NONE` (`.standards/project-references/developer/`
@@ -2261,6 +2598,61 @@ Evidence (22 Dec 2026, same conditions as DEV-017):
     summary. The refused answer is in the action's `invalid` list.
   - Still for the owner: the spec audit again, and a new version B smoke run under
     a new run name. Only that run can show whether the stand-in follows rule 6.
+
+- Plan revision, 22 Dec 2026 (recovery frame 1, `SCOPING` user rework after the
+  study runs `a-1`, `b-1` and `c-1`, resume at `SYNCHRONIZING`; reached from
+  Architect). Scope added `AC-066` to `AC-076`. The design added D21 to D23,
+  **Background jobs**, rule 7 and Build Plan step 16. DEV-019 to DEV-023 are new.
+  - DEV-001 to DEV-018 stay `DONE`. Their evidence describes the build as it was
+    then. DEV-019 and DEV-020 replace the idle and out-of-date rules of DEV-006
+    and DEV-009, DEV-021 replaces rules 1 and 6 of DEV-017, DEV-022 changes one
+    trigger of DEV-003, and DEV-023 replaces one README check of DEV-014.
+  - `results/` before any edit: 83 files. This command, run in the build folder,
+    gives the digest
+    `e43a60b22316a08ffaa6cfe7dd6aea0e6dbca7401c4d2f0f90830ef064f0402f`: <!-- pragma: allowlist secret -->
+    `find results -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`.
+    If the owner runs anything before the steps are done, take it again first.
+  - Self-test before any edit: "146 passed, 0 failed", 38 s in one process. The
+    case files are independent, so later runs start them at the same time.
+  - The design's background-job facts were checked again on the saved runs with a
+    scratch script that only reads: 51 session files, 110 turn ends, one `init`
+    for each turn, only an `init` after a `result`, no `ambient` entry, no job
+    event while idle, and jobs running at turns 2 to 5 of
+    `a-1/m1/a1/session-04.jsonl` only.
+  - Local choice: a job that first appears on the list during a wait joins that
+    wait, because `AC-066` allows no message while a job with time left is
+    running. No saved run shows this case.
+  - Files to change, as they are now (SHA-256, first 12 hex digits):
+    `lib/config.mjs` `a99d49298cb0`, `lib/claude.mjs` `c8294349e9db`,
+    `lib/driver.mjs` `601483f167c0`, `lib/standin.mjs` `0183b5b24de2`,
+    `lib/prompts.mjs` `17abd59bff19`, `prompts/standin-rules.md` `b4dd0985d07e`,
+    `prompts/standin.md` `8412bfe7e101`, `prompts/standin-check.md`
+    `c0e5147a87d4`, `PLAN.md` `fa42b6fab978`, `README.md` `4db54fd05aba`,
+    `project/answers.md` `df8062c370d5`, `project/checklist.md` `3491ee70ac46`,
+    `test/fake-claude.mjs` `f073242b47ef`.
+  - The owner approved this plan on 22 Dec 2026.
+  - DEV-019 to DEV-023 are done, and no file was added or removed. Changed files
+    (SHA-256, first 12 hex digits; `lib/checks.mjs` in a comment only):
+    `lib/config.mjs` `ef2b147471d5`, `lib/claude.mjs` `b128afb732e0`,
+    `lib/driver.mjs` `7eb7236b9cec`, `lib/standin.mjs` `c4bda54243f6`,
+    `lib/prompts.mjs` `4fa9ba96a293`, `lib/checks.mjs` `ea1438641a51`,
+    `prompts/standin-rules.md` `db9f13c6ca4c`, `prompts/standin.md`
+    `546a688d0b41`, `prompts/standin-check.md` `4a2263299720`, `PLAN.md`
+    `e6e83cb0d465`, `README.md` `3a4cbe9f28aa`, `project/answers.md`
+    `5e3b73d925ba`, `project/checklist.md` `69ad12ca9f04`,
+    `test/fake-claude.mjs` `3913b21ab390`, `test/cases/seam.mjs` `fd9e9f440f6d`,
+    `test/cases/loop.mjs` `1cc82ebf8cf2`, `test/cases/standin.mjs`
+    `2f188d0eb5c1`, `test/cases/prompts.mjs` `f26bc22a1a03`,
+    `test/cases/checks.mjs` `faa6f645ac08`, `test/cases/project.mjs`
+    `2ee8bc9c570c`.
+  - Limits of the evidence, for Tester: whether the stand-in follows rule 7, and
+    whether Claude Code starts a turn by itself when a job ends, show only in the
+    owner's next paid runs. If it does not start one, an agent that waits for
+    several jobs in a row can still stall, as the design says.
+  - After the steps: hand off to Tester. Frame 1 belongs to Scoper, and its reruns
+    continue through final review.
+  - For the owner afterwards: the spec audit again, then milestone 1 of `a-1`,
+    `b-1` and `c-1` with `--again`, and their rule checks before any judging.
 
 ### Suspended Assignment 1
 

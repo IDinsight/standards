@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`Design revised for AC-066 to AC-076: D21 to D23, Background jobs, stand-in rules 1, 6 and 7, and the S-04 fact; Developer implements Build Plan step 16, and the reruns continue through final review.`
+`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`DEV-019 to DEV-023 implement AC-066 to AC-076: the driver waits for background jobs, the stand-in rules 1, 6 and 7, the S-04 fact and the README checks. Tester verifies the full build; the reruns continue through final review.`
 
 ## Recovery
 
