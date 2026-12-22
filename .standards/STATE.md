@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`Scope revised: AC-066 to AC-076 cover the wait for background jobs, requests to correct assumptions, the S-04 fact and the README check; rerun Architect through final review, then resume Synchronizer.`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Design revised for AC-066 to AC-076: D21 to D23, Background jobs, stand-in rules 1, 6 and 7, and the S-04 fact; Developer implements Build Plan step 16, and the reruns continue through final review.`
 
 ## Recovery
 

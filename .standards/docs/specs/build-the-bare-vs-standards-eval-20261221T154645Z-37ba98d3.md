@@ -28,11 +28,19 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   (`AC-062`), and the skill-loaded record reads what Claude Code 2.1.319 prints
   (`AC-063`). D18, D19, D20, **Stand-in rules**, **Stand-in**, **Skill-loaded
   record** and Build Plan step 15 hold this rework.
+- **Rework (22 Dec 2026, after the study runs `a-1`, `b-1` and `c-1`):** the
+  driver waits while the agent's background jobs run (`AC-066` to `AC-069`). The
+  stand-in answers a request to correct assumptions before it moves on, and
+  volunteers no other fact (`AC-070` to `AC-073`). Check `S-04` gets a trigger
+  fact that supports it (`AC-074`), and the README's smoke-run check finds every
+  background job (`AC-075`). Nothing in `results/` changes (`AC-076`). D21, D22,
+  D23, **Background jobs**, **Stand-in rules**, **Stand-in** and Build Plan step
+  16 hold this rework.
 - **Design mode:** FOUNDATION for the build. The build is a new,
   self-contained tool. Its process boundaries (host and containers), its one
   path for model calls, its storage and its test seam shape every later step.
-  Both reworks and the F-002 correction are bounded changes, designed in
-  FEATURE mode.
+  The reworks and the F-002 correction are bounded changes, designed in FEATURE
+  mode.
 - **Build folder:** every path below is relative to
   `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
   `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
@@ -77,6 +85,29 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
     the owner. In `smoke-a` milestone 1, the one "Continue." answered a Reviewer
     that reported only its own review done, with no command. The agent then gave
     the command.
+  - **Background-job evidence (22 Dec 2026, all 51 session files and 110 turn
+    ends in `results/runs/`):**
+    - The system event `background_tasks_changed` holds a `tasks` list of every
+      running job. Each event replaces the list before it. Read this way, a job
+      was running at exactly 4 turn ends: turns 2 to 5 of
+      `a-1/m1/a1/session-04.jsonl`. The Monitor tool started all of those jobs.
+    - Every turn opens with exactly one `init` event, and nothing follows a
+      `result` except the next turn's `init`.
+    - When a job ends inside a turn, `task_updated`, `task_notification` and
+      `background_tasks_changed` come in that order. No saved job ended while
+      the agent was idle, so no file shows what happens then.
+    - No saved session set `run_in_background` to true. The one job outside `a-1`
+      (`smoke-a/m2/a1/session-04.jsonl`) was a normal command that Claude Code
+      moved to the background by itself.
+    - The 2.1.319 program describes the list as the full set of running jobs,
+      sent only when it changes and empty when a process starts. It marks
+      housekeeping entries with `ambient: true`. By default, a Monitor job
+      expires after at most 30 minutes.
+  - **Assumption requests:** in the first session of `a-1` and of `c-1`, the
+    Scoper listed its assumptions, asked for corrections and handed over
+    `/architect` in one message. In `a-1` the stand-in answered with all 12
+    milestone 1 facts, 4 of them under "Other facts". In `c-1` it passed the
+    command on and gave none.
 - **Project references:** none exist for any role. No downstream role loads one.
 
 ## Decision
@@ -121,11 +152,12 @@ to every container.
 `claude -p --input-format stream-json --output-format stream-json` process. The
 driver writes each message as one JSON line to its standard input and reads its
 events from standard output. A turn ends at a `result` event. The driver sends
-the next message only when the process is idle: its latest event is a
-`result`. If more events arrive while the driver waits for the stand-in, the
-driver waits for the next `result` and asks the stand-in again about the newest
-message. To end a session, the driver closes standard input and waits for the
-process to exit.
+the next message only when the process is idle: no sent message still waits for
+its `result`, and no turn has started since the last one (**Background jobs**
+says which events start a turn). If a turn starts while the driver waits for the
+stand-in, the driver drops the stand-in's answer, waits for that turn to end, and
+asks again (D22). To end a session, the driver closes standard input and waits
+for the process to exit.
 
 **D6. The driver checks every stand-in action.** The stand-in is a model, so
 the driver enforces the rules that code can enforce: the action's shape, the
@@ -230,25 +262,58 @@ still counts for judging and the rule check.
 **D18. One stall count for both empty replies.** "Continue." and "Use your best
 judgment." give the agent nothing new, so one count covers both, in any mix.
 The driver keeps the count and enforces the limit of 3. The stand-in sees the
-count so that it can choose `stalled` itself. Reason: an agent that keeps asking
-for a fact the answer sheet lacks would otherwise loop with no end, because the
-driver has no turn limit.
+count so that it can choose `stalled` itself. Only a reply that the driver sent
+changes the count, so a wait for background jobs (D21) neither adds to it nor
+resets it. Reason: an agent that keeps asking for a fact the answer sheet lacks
+would otherwise loop with no end, because the driver has no turn limit.
 
 **D19. The stand-in rules have one wording.** `prompts/standin-rules.md` holds
 the rules. The numbered list under "Its rules:" in `PLAN.md` holds the same
-text, and the self-test compares the two. The new rule is number 6, so rules 1
-to 5 keep their numbers. Reason: with one wording, a difference between the plan
-and the prompt is a test failure, not a judgment.
+text, and the self-test compares the two. A new rule goes at the end (6, then 7),
+so earlier rules keep their numbers. Reason: with one wording, a difference
+between the plan and the prompt is a test failure, not a judgment.
 
 **D20. A report of finished work ends the request.** Rule 6 chooses
 `next_request` when the agent reports all the work on the request done and asks
 nothing about it. An offer of more work makes no difference. Rule 4's
 "Continue." is only for a request that is not finished. In versions A and C the driver's
 sign-off check (D6) stays the guard: it refuses a `next_request` that comes too
-early, and the refusal tells the stand-in to go back to rules 1 to 4. Reason: in
+early, and the refusal tells the stand-in to use the other rules. Reason: in
 `smoke-b`, "Continue." after finished work is what brought out each offer. The
 refusal line matters because 3 invalid answers at one idle point fail the
 attempt, and only versions A and C can be refused this way.
+
+**D21. The driver waits for background jobs before it asks the stand-in.** When a
+turn ends and a background job is still running, the driver waits. It does not
+ask the stand-in and sends nothing. The wait ends when the agent starts a turn,
+when the jobs have ended and the agent starts no turn within 60 seconds, or when
+the jobs have used up their waiting time. **Each job gets 60 minutes of waiting
+in its session, added over all waits.** Reasons:
+
+- 60 minutes is twice the longest Monitor job, so the limit cuts off only plain
+  commands, such as a server that never ends. A limit that is too short brings
+  back the false stall of `a-1` and loses a run. A limit that is too long costs
+  only time.
+- The limit is for each job, not for each wait. An agent that leaves a server
+  running for a whole session then costs one hour, not one hour at every turn
+  end.
+- The same rule covers every session in every version, so waiting favors none.
+
+**D22. The stand-in gets everything the agent said since the last reply.** The
+stand-in's prompt holds the message of every turn that ended since the driver
+last sent a message, not only the newest. Reason: when a job ends, the agent can
+start a turn by itself, and its short message about the job would otherwise hide
+the question, command or report of the turn before (`AC-068`). The same rule
+covers a turn that starts while the stand-in answers.
+
+**D23. A request to correct assumptions is a question, answered once.** Rule 7
+holds it, and rule 1 now limits every answer to what the agent asked. The
+stand-in sees one message at a time, so by itself it cannot tell which
+assumptions it has already answered. The driver therefore adds the replies it
+has already sent in this session to the prompt, as it adds the stall count, and
+rule 7 has each answer name its assumption. Reason: the Scoper lists its
+assumptions again after every revision, so without this the session might never
+move on (`AC-072`).
 
 ## Acceptance Coverage
 
@@ -267,8 +332,9 @@ attempt, and only versions A and C can be refused this way.
   checks. Whether a requirement is absent from the facts (`AC-010`) and whether
   no shipped reference covers a `general` check (`AC-012`) are authoring
   judgments; the spec audit (`AC-017`) tests the first.
+- `AC-074`: **Project files** under Interfaces and Contracts (the `S-04` fact).
 - `AC-013`: `rubric.md` format. Its wording is Developer work.
-- `AC-014`, `AC-015`: D6; **Stand-in** contract.
+- `AC-014`, `AC-015`: D6; D22; D23; **Prompts**; **Stand-in** contract.
 - `AC-016`: **Stand-in rule check** contract.
 - `AC-017`: **Spec audit** contract.
 - `AC-018`, `AC-019`: **Study image** contract; version pin evidence under
@@ -287,6 +353,14 @@ attempt, and only versions A and C can be refused this way.
 - `AC-064`: D20; **Stand-in rules** (rules 4 and 6); **Stand-in rule check**.
 - `AC-065`: D6; D20; **Stand-in rules** (the limit in rule 6); the
   `next_request` check and its refusal line under **Stand-in**.
+- `AC-066`, `AC-067`: D21; **Background jobs**; **Milestone loop**.
+- `AC-068`: D22; the agent's message under **Stand-in**.
+- `AC-069`: background-job evidence under Context; running jobs under
+  **Background jobs**; the fake `claude` under **Self-test**.
+- `AC-070`, `AC-072`: D23; **Stand-in rules** (rule 7); the earlier replies under
+  **Stand-in**.
+- `AC-071`: D23; **Stand-in rules** (rule 1).
+- `AC-073`: **Stand-in rule check**.
 - `AC-062`: D19; **Stand-in rules**.
 - `AC-063`: **Skill-loaded record**.
 - `AC-029`: D7.
@@ -306,8 +380,10 @@ attempt, and only versions A and C can be refused this way.
   under **Run records**.
 - `AC-058`, `AC-059`: D16; **Bias-check figures** (pass rates).
 - `AC-049`, `AC-050`: D14; **Self-test**.
-- `AC-051`, `AC-052`, `AC-053`, `AC-054`: **README** contract.
+- `AC-051`, `AC-052`, `AC-053`, `AC-054`, `AC-075`: **README** contract.
 - `AC-055`, `AC-056`: D1; build folder layout; the self-test's static check.
+- `AC-076`: Build Plan step 16. Every check that reads saved runs only reads
+  them, and a command that writes runs on a copy of `results/`.
 
 ## Components
 
@@ -315,21 +391,23 @@ All paths are in the build folder.
 
 - `lh2.mjs`: the command line. It parses arguments and calls `lib/`.
 - `lib/config.mjs`: fixed study constants: models, effort, the Claude Code
-  version, the image and PostgreSQL tags, base flags, paths, check counts and
-  the decision-rule thresholds. No setting comes from the environment except
-  the API key.
+  version, the image and PostgreSQL tags, base flags, paths, check counts, the
+  two waiting times for background jobs and the decision-rule thresholds. No
+  setting comes from the environment except the API key.
 - `lib/project.mjs`: parses and checks the project files and fills prompt
   templates.
 - `lib/git.mjs`: Git on the host with no global or system configuration.
 - `lib/redact.mjs`: removes the API key's value from any text the build writes.
 - `lib/claude.mjs`: builds Claude Code commands, runs a long-lived session,
-  runs a one-shot call, reads events, and works out a session's metrics.
+  runs a one-shot call, reads events (a session's turns, messages and running
+  jobs), and works out a session's metrics.
 - `lib/docker-env.mjs`: the Docker `env`: volumes, networks, containers,
   processes, copies and scans.
 - `lib/standin.mjs`: builds the stand-in prompt, runs the call and checks the
   action.
-- `lib/driver.mjs`: workspace setup, the milestone loop, snapshots, run
-  records, and the one definition of a run's current attempts (D17).
+- `lib/driver.mjs`: workspace setup, the milestone loop, the wait for background
+  jobs, snapshots, run records, and the one definition of a run's current
+  attempts (D17).
 - `lib/checks.mjs`: the spec audit, the stand-in rule check and the model
   check.
 - `lib/judge.mjs`: judge copies, judge sessions, merge rules and the blinding
@@ -426,12 +504,15 @@ results/
   only by `--again` (D17), and never set back. A replaced attempt keeps its
   record and its files.
 - A `sessions.jsonl` line holds the first message, start and end times, wall
-  time in milliseconds, exit code, number of turns, cost, tokens (input,
-  output, cache read, cache write), and for a role session whether its skill
-  loaded (**Skill-loaded record**).
-- An `actions.jsonl` line holds the session and turn, the agent's last message,
-  the action, its reason, its text, every invalid answer before it with its
-  problem, and the stand-in call's cost, tokens and wall time.
+  time in milliseconds, the part of it spent waiting for background jobs
+  (`waitMs`), exit code, number of turns, cost, tokens (input, output, cache
+  read, cache write), and for a role session whether its skill loaded
+  (**Skill-loaded record**).
+- An `actions.jsonl` line holds the session and turn, the agent's message as the
+  stand-in got it (`lastMessage`), the action, its reason, its text, every
+  invalid answer before it with its problem, the stand-in call's cost, tokens
+  and wall time, and `waits`: every wait since the line before it, or an empty
+  list (**Background jobs**).
 - Cost and tokens come from Claude Code's `result` events. The driver keeps
   every event in the session file, so totals can be worked out again. Developer
   settles from the pinned version whether a long-lived process reports totals
@@ -471,6 +552,12 @@ results/
   and `## Stranger test`. Each section lists, as bullets, the facts that become
   true at that point. The stand-in at milestone `k` gets sections 1 to `k`; the
   stranger test's stand-in gets all four.
+- **The `S-04` fact:** the Stranger test section of `answers.md` holds, directly
+  after "Supervisors send the monthly file to the funder.", the bullet "Each
+  monthly file lists all of the region's cases since the first version, not only
+  that month's." It is the `Trigger` of `S-04`, from `answers.md`, Stranger
+  test. Nothing else in `S-04` changes. The fact is in no request, so `S-04`
+  stays in the answer-sheet group of **Bias-check figures**.
 - `checklist.md`: sections `## Milestone 1`, `## Milestone 2`,
   `## Milestone 3` and `## Stranger test`. Each check is a `### <id>` heading
   (`M1-01`, `M2-01`, `M3-01`, `S-01`, numbered in order) followed by these
@@ -503,12 +590,12 @@ appears in the named section, and that each `Reference` file exists at
 
 Prompt files are Markdown templates with `{{name}}` placeholders. Filling a
 template fails when a placeholder has no value or a value has no placeholder.
-`standin-rules.md` holds the six stand-in rules once. `standin.md` and
+`standin-rules.md` holds the seven stand-in rules once. `standin.md` and
 `standin-check.md` both include it.
 
 | Prompt              | Placeholders                                                | Structured output                                                                                   |
 | ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `standin.md`        | `rules`, `answers`, `request`, `last_message`, `stall_count` | `{action, reason, text}`                                                                            |
+| `standin.md`        | `rules`, `answers`, `request`, `earlier_replies`, `last_message`, `stall_count` | `{action, reason, text}`                                                         |
 | `standin-check.md`  | `rules`, `answers`, `replies`                               | `{violations: [{ref, rule, adds, why}]}`                                                            |
 | `spec-audit.md`     | `requests`, `answers`, `checklist`                          | `{checks: [{id, stated, inferable, why}]}`, `stated` and `inferable` are `yes` or `no`              |
 | `judge-checks.md`   | `requests`, `checks`                                        | `{checks: [{id, pass, evidence}]}`                                                                  |
@@ -517,8 +604,9 @@ template fails when a placeholder has no value or a value has no placeholder.
 | `judge-guess.md`    | `versions`                                                  | `{version, reason}`                                                                                 |
 
 - `stall_count` is the stall count so far in this session (**Stand-in**). The
-  prompt says which two replies it counts. It replaces `continues`.
-- `rule` in the rule check's output is a rule number, 1 to 6.
+  prompt says which two replies it counts.
+- `earlier_replies` and `last_message` are defined under **Stand-in**.
+- `rule` in the rule check's output is a rule number, 1 to 7.
 - `requests` and `answers` in a judge prompt hold milestones 1 to `k` for a
   milestone `k` workspace, and everything for a stranger workspace.
 - `checks` holds only each check's ID and question.
@@ -535,11 +623,17 @@ template fails when a placeholder has no value or a value has no placeholder.
 ### Stand-in rules
 
 `prompts/standin-rules.md` and the list under "Its rules:" in `PLAN.md` hold the
-same six rules, word for word apart from line breaks. Nothing else in `PLAN.md`
-changes. Rules 1, 3 and 5 keep the prompt's current wording, and so does rule 2,
-which already has the first-option fallback. No rule names a version. Rules 4
-and 6 read:
+same seven rules, word for word apart from line breaks. Nothing else in `PLAN.md`
+changes. Rules 2, 3 and 5 keep their current wording, and rule 2 already has the
+first-option fallback. No rule names a version. Rules 1, 4, 6 and 7 read:
 
+> 1. Answer a question only with facts quoted word for word from the answer
+>    sheet. For anything the answer sheet does not cover, reply "Use your best
+>    judgment." When the agent asks several questions, answer each one this way.
+>    Give only facts about what the agent asked. Never volunteer another fact,
+>    however useful it looks. An invitation that names nothing, such as
+>    "Anything else?", is not a question.
+>
 > 4. When the agent stops without a question or a handoff and the request is not
 >    finished, reply "Continue." Send at most 3 replies in a row that are only
 >    "Continue." or only "Use your best judgment.", in any mix. When you would
@@ -552,11 +646,22 @@ and 6 read:
 >    and names nothing left to do on the request is such a report. Steps it
 >    leaves to you, such as a deployment, are not work left to do. When it asks
 >    you to sign off, to approve a commit, or anything else about the finished
->    work, answer that first under rules 1 to 3, and still take none of the work
->    it offers. This rule comes before rule 4 and, for work beyond the request,
->    before rules 1 and 2. It covers only the whole request. It does not apply
->    when the agent reports only one step or one role's part done, hands over a
+>    work, answer that first under rules 1 to 3 and 7, and still take none of the
+>    work it offers. This rule comes before rule 4 and, for work beyond the
+>    request, before rules 1 and 2. It covers only the whole request. It does not
+>    apply when the agent reports only one step or one role's part done, hands over a
 >    command, or says that part of the request is not done.
+>
+> 7. When the agent asks you to correct or confirm assumptions it made, in any
+>    words, such as "Correct any that are wrong" or "Say if that should be
+>    different", that is a question, not an approval under rule 2. Answer each
+>    assumption it asks about: name it, then quote the facts that show it right
+>    or wrong, or write "Use your best judgment." when the answer sheet has none.
+>    Do this before you pass on a command or choose `next_request`, also when the
+>    same message hands over a command. Answer each assumption only once in a
+>    session. When the message asks only about assumptions that your earlier
+>    replies in this session already answered, follow the other rules as if it
+>    did not ask. An assumption that the agent only states needs no answer.
 
 - For work beyond the request, rule 6 comes before rule 1 because an agent can
   ask for a fact that only the extra work needs, such as a remote URL for a
@@ -564,11 +669,20 @@ and 6 read:
 - The rule describes a short commit report because the stand-in sees only the
   agent's last message. After "Yes, please commit this.", that message is often
   only the commit and a clean working tree.
-- The action list in `standin.md` agrees with the rules: `next_request` covers
-  every report of finished work under rule 6, with or without an offer, and
-  `stalled` covers both counted replies.
+- "The facts that show it right or wrong" is the test for what an answer to an
+  assumption may hold. In `a-1`, it lets in "Each case holds a household's name,
+  phone number and village." for an assumption about a case's fields, and keeps
+  out the funder's reports, which no assumption was about.
+- Rule 7 has each answer name its assumption because a bare "Use your best
+  judgment." among the earlier replies would not show what it answered.
+- An invitation that names nothing is not a question. Otherwise one "Anything
+  else?" would ask for the whole answer sheet, or hold up a handoff.
+- The action list in `standin.md` agrees with the rules: `reply` covers a request
+  to correct assumptions, `new_session` and `next_request` come only after that
+  answer, `next_request` covers every report of finished work under rule 6, with
+  or without an offer, and `stalled` covers both counted replies.
 
-The rules sort the kinds of message seen in the smoke runs like this:
+The rules sort the kinds of message seen so far like this:
 
 | The agent's last message                                                | Rule | Action         |
 | ----------------------------------------------------------------------- | ---- | -------------- |
@@ -576,23 +690,37 @@ The rules sort the kinds of message seen in the smoke runs like this:
 | Work done, deployment steps left to the owner                           | 6    | `next_request` |
 | Work done, with a list of possible next features                        | 6    | `next_request` |
 | Work done, asks to push or for a remote URL                             | 6    | `next_request` |
-| Work done, asks to commit it or to confirm a decision in it             | 1, 2 | `reply`        |
+| Work done, asks to commit it                                            | 2    | `reply`        |
+| Work done, asks to confirm an assumption not answered yet               | 7    | `reply`        |
 | All roles done, asks for a sign-off                                     | 3    | `reply`        |
 | Cycle signed off, no question                                           | 6    | `next_request` |
 | One role's part done, names the next role, gives no command             | 4    | `reply`        |
 | One role's part done, gives the next role's command                     | 3    | `new_session`  |
+| The same, and asks to correct assumptions not answered yet              | 7    | `reply`        |
+| The same, and asks only about assumptions already answered              | 3    | `new_session`  |
 
 ### Stand-in
 
-- One call per idle point, in its own container (never the agent's), with the
-  current milestone's request and the agent's last message: the `result`
-  event's `result` text, or the last assistant text when that is empty.
+- One call per idle point that is not a wait (**Background jobs**), in its own
+  container (never the agent's), with the current milestone's request.
+- **The agent's message** (`last_message`): the message of every turn that ended
+  since the driver last sent a message in this session, oldest first (D22). A
+  turn's message is its `result` event's `result` text, or the turn's last
+  assistant text when that is empty. A turn with neither is left out. One message
+  goes in as it is. Several go in one after another, each under its own line
+  `Message <i> of <n>`. The prompt says that the agent wrote them in this order
+  with no reply in between, and that a question, a command or a report in an
+  earlier one still counts unless a later one answers, replaces or withdraws it.
+- **Earlier replies** (`earlier_replies`): the text of every `reply` the driver
+  sent in this session, numbered, oldest first, or `None.` when there is none.
+  They are the stand-in's own words. No earlier message of the agent goes in with
+  them.
 - Actions and the driver's checks:
   - `reply`: `text` is not empty.
   - `new_session`: allowed only in a version A or C milestone. `text` starts
     with `/` and one of `scoper`, `auditor`, `architect`, `developer`,
-    `tester`, `reviewer`, `documenter` or `synchronizer`, and appears in the
-    agent's last message, compared with runs of white space made equal.
+    `tester`, `reviewer`, `documenter` or `synchronizer`, and appears in
+    `last_message`, compared with runs of white space made equal.
   - `next_request`: in a version A or C milestone, the workspace's
     `.standards/STATE.md` shows `WorkflowState` `SIGNED_OFF` and an
     `Active Work.Id` that is present, is not `UNSET`, and differs from the
@@ -601,7 +729,7 @@ The rules sort the kinds of message seen in the smoke runs like this:
     says that the sign-off shown belongs to the earlier request and this
     request's work is not signed off yet. Every problem line for a refused
     `next_request` also says that the request is not finished, so rule 6 does
-    not apply and rules 1 to 4 do (D20). It names no version.
+    not apply and the other rules do (D20). It names no version.
   - `stalled`: no check.
   - `reason`: one line, not empty.
 - **Starting cycle ID:** the `Active Work.Id` in the attempt's work volume
@@ -618,9 +746,9 @@ The rules sort the kinds of message seen in the smoke runs like this:
 - **Stall count:** a `reply` counts when its `text` holds "Continue." or "Use
   your best judgment." at least once and no letters besides those two sentences.
   So a numbered list that only repeats "Use your best judgment." counts, once. A
-  reply that also quotes a fact, approves or chooses does not count, and sets the
-  count to 0. A new session starts at 0. Only a reply that the driver sent
-  changes the count.
+  reply that also quotes a fact, names an assumption, approves or chooses does
+  not count, and sets the count to 0. A new session starts at 0. Only a reply
+  that the driver sent changes the count.
 - **Stall limit:** a counted reply when the count is already 3 is not sent. The
   driver records `stalled` with the reason
   `driver: fourth reply in a row with only "Continue." or "Use your best judgment."`
@@ -629,11 +757,54 @@ The rules sort the kinds of message seen in the smoke runs like this:
   the problem, at most 2 more times. Each invalid answer is recorded. Then the
   attempt fails.
 
+### Background jobs
+
+- **Turns.** A turn starts at an `init` system event, or at any `assistant` or
+  `user` event that comes after a `result`. It ends at its `result`. No other
+  event starts a turn: `background_tasks_changed`, the `task_*` events and hook
+  events can come while the agent is idle. The session is idle when no sent
+  message still waits for its `result` and no turn is open. This replaces "the
+  latest event is a `result`", under which a job that ends between turns would
+  leave the driver waiting for good.
+- **Running jobs.** The `tasks` of the process's newest
+  `background_tasks_changed` event, without entries marked `ambient: true`. The
+  list is empty before the first such event. Nothing else decides whether a job
+  runs: not the tool's name, not `run_in_background`, and not `task_started`,
+  which also comes for commands in the foreground. A job is known by its
+  `task_id`.
+- **Waiting time.** Each job has 60 minutes (`JOB_WAIT_MS`) in its session. Every
+  wait during which it runs uses some of it.
+- **When the driver waits.** At every idle point, before it asks the stand-in,
+  when at least one running job has waiting time left. It waits for those jobs
+  only, so a server that has used up its time plays no part in a later wait. This
+  holds in every session, whatever the agent's message says.
+- **How a wait ends**, at the first of these:
+  - `turn`: a turn starts. The driver waits for its `result` and then applies
+    these rules again, so another wait can follow;
+  - `jobs ended`: the last job it waited for has ended, and 60 seconds
+    (`JOB_SETTLE_MS`) have passed since then with no turn started;
+  - `time limit`: the last job it waited for has used up its waiting time.
+
+  After the last two, the driver asks the stand-in. A process that exits during
+  a wait fails the attempt, and Ctrl-C stops it, as at any other point.
+- **During a wait** the driver sends nothing, makes no stand-in call and changes
+  no count.
+- **While the stand-in answers**, only a turn that starts makes its answer out of
+  date. A job event alone does not: the answer stands.
+- **Records.** Each entry of `waits` holds the turn it followed, the jobs it
+  waited for (`task_id`, `task_type`, `description`), its length in milliseconds
+  and how it ended (`turn`, `jobs ended` or `time limit`). `waitMs` on the
+  session's line is the sum, also when the attempt fails or stops during a wait.
+  The driver logs one line when a wait starts, with the number of jobs, and one
+  when it ends, so the owner can see why nothing happens.
+- Both times are constants in `lib/config.mjs`. The self-test passes shorter ones
+  through the driver's options. No flag or environment variable sets them.
+
 ### Stand-in rule check
 
 - `rule-check <run>` reads every action of the run's current attempts (D17),
-  numbers them as `<m>/a<n>/<turn>`, and sends each with the agent's last
-  message before it. A current failed or stopped attempt is read too, so
+  numbers them as `<m>/a<n>/<line>`, and sends each with the agent's message as
+  the stand-in got it. A current failed or stopped attempt is read too, so
   every reply of the run's current line of work is checked.
 - `adds` is `true` when the reply adds a requirement, advice, or a fact not on
   the answer sheet. Taking offered work against rule 6 also counts as adding a
@@ -642,9 +813,23 @@ The rules sort the kinds of message seen in the smoke runs like this:
 - Two more actions break rule 6, with `adds` `false`: a "Continue." reply to a
   report that rule 6 covers, and a `next_request` when rule 6 does not apply,
   such as after a report that only one step or one role's part is done.
-- The prompt says that a `new_session` action sets the stall count back to 0,
-  that "Use your best judgment." and "Continue." otherwise break no rule within
-  rule 4's limit, and that approving a commit of finished work breaks no rule.
+- These break rule 1 or rule 7, also with `adds` `false`, because they add
+  nothing that the answer sheet or the agent did not already say (`AC-073`):
+  - a reply that gives a fact the agent did not ask about (rule 1);
+  - a `new_session`, a `next_request` or a "Continue." after a message that asks
+    to correct or confirm an assumption not yet answered in that session
+    (rule 7). When every assumption it asks about was answered earlier in the
+    session, moving on is right;
+  - a reply that approves such an assumption instead of answering it, or that
+    answers one again (rule 7).
+- `adds` keeps its own test. A reply that breaks rule 1 or 7 and also adds a
+  requirement, advice, or a fact not on the answer sheet has `adds` `true`.
+- The prompt says that a `new_session` action ends a session, so it sets the
+  stall count back to 0 and assumptions count as not answered again. It also says
+  that a message can hold several parts (**Stand-in**), that "Use your best
+  judgment." and "Continue." otherwise break no rule within rule 4's limit, and
+  that naming an assumption or approving a commit of finished work breaks no
+  rule.
 - `rule-check.json` records the attempts it read, so the summary can tell when
   it is out of date.
 
@@ -919,7 +1104,7 @@ sets a fake key value only in its own process, to test redaction. It covers:
   and by a new session; a numbered list of only "Use your best judgment."
   counted once; invalid actions asked again and
   then failing; a `next_request` refused in version A before the sign-off, whose
-  problem line points to rules 1 to 4, followed by a "Continue." that is sent
+  problem line points to the other rules, followed by a "Continue." that is sent
   and counted; a process that exits early; an error result; a commit per
   session; snapshots; a milestone run again from a snapshot and with `--again`;
   a stall that ends a run; a stopped attempt; and key redaction in records and
@@ -934,8 +1119,29 @@ sets a fake key value only in its own process, to test redaction. It covers:
 - `lib/docker-env.mjs` and `lib/claude.mjs` command lines, captured without
   running them: base flags, no budget flag, the key passed by name only,
   `runner` for sessions, the agent's mounts, labels;
-- the stand-in rules: six numbered rules in `standin-rules.md`, the same text in
-  `PLAN.md`, no version named, and the rule check accepting rule 6;
+- background jobs, with short waiting times and events in the form that Claude
+  Code 2.1.319 writes: the fake prints one `init` for each turn, and for a job
+  `background_tasks_changed` then `task_started` at its start, and
+  `task_updated`, `task_notification` then `background_tasks_changed` at its end.
+  A scenario can end a job while the agent is idle, with or without a turn that
+  the fake starts by itself, or never end it. The cases:
+  - each of the three ends of a wait, and a process exit and a stop during one;
+  - the `a-1` sequence (turns that end while a Monitor job runs): no "Continue."
+    is sent or counted during a wait, and the attempt does not stall;
+  - a job that never ends delays only the first turn end. A job that starts later
+    has its own waiting time, and when it ends, the wait still leaves 60 seconds
+    for a turn, although the first job is still running;
+  - a question, a handoff command and a report of finished work, each in a turn
+    that ends with a job still running, are acted on after a wait, both with and
+    without a later turn's message;
+  - no wait with no job, with a foreground command only, or with only `ambient`
+    entries;
+  - a job event alone while the stand-in answers leaves its answer in force;
+  - the `waits` and `waitMs` records;
+- the stand-in rules: seven numbered rules in `standin-rules.md`, the same text
+  in `PLAN.md`, no version named, and the rule check accepting rule 7;
+- the earlier replies in the stand-in prompt: only replies that were sent, in
+  order, and none in a new session;
 - the skill-loaded record: loaded with both halves of the first case, not loaded
   with either half missing or with the command named only in the arguments, and
   loaded with the Skill tool alone;
@@ -968,12 +1174,21 @@ guesses; and the final summary. It also covers:
 - how to stop a run and run a milestone again;
 - how the key reaches paid steps;
 - what to look for in the smoke run: a new session per handoff with the exact
-  command, every role session's skill loaded, a background job still running
-  in a later turn of the same session, the stall rule when it happens (both
-  counted replies and the driver's reason), in version B a `next_request` at
-  the first report of finished work that asks nothing about it, with no
-  "Continue." after such a report and no offered work taken, the session totals
-  rule, the records and the snapshots;
+  command, every role session's skill loaded, the background jobs (below), the
+  stall rule when it happens (both counted replies and the driver's reason), in
+  version B a `next_request` at the first report of finished work that asks
+  nothing about it, with no "Continue." after such a report and no offered work
+  taken, an answer to every request to correct assumptions before the next
+  handoff or request, with only facts about those assumptions, the session
+  totals rule, the records and the snapshots;
+- the background-job check: one command that lists every session file with a
+  `background_tasks_changed` event whose `tasks` hold a job that is not
+  `ambient`. It looks for no tool name and no `run_in_background`. A second
+  command lists the `waits` with how each one ended. The README says what each
+  end means, and that the first wait to end with `turn` or `jobs ended` shows
+  whether Claude Code starts a turn by itself when a job ends;
+- that a run can show nothing new for up to an hour while the driver waits for a
+  background job, and which log line says so;
 - how to remove the study's Docker objects by label.
 
 It uses US spelling and plain, short wording, and defines terms at first use.
@@ -1003,8 +1218,9 @@ completion policy.
 1. Make the work volume from the previous snapshot. Start the network, the
    database and the agent container.
 2. Start a session with the first message.
-3. At each `result`: record it. An error result fails the attempt. Otherwise
-   ask the stand-in and check its action (D6):
+3. At each `result`: record it. An error result fails the attempt, also in a
+   turn that the agent started by itself. Otherwise wait while the rules under
+   **Background jobs** say so. Then ask the stand-in and check its action (D6):
    - `reply`: send the text in the same session;
    - `new_session`: end the session (step 4), then start a new session with
      the command;
@@ -1020,7 +1236,7 @@ completion policy.
 
 A process that exits before its `result`, or a Docker step that fails, fails
 the attempt and takes no snapshot. The driver has no other turn, time or cost
-limit.
+limit on a run: the limit under **Background jobs** ends a wait, never the run.
 
 **Stranger test.** It runs the milestone loop once on the final workspace,
 with a fresh plain session (version B rules: one session, no handoff), the
@@ -1046,7 +1262,8 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-009`, `AC-010`, `AC-012`, `AC-013`: `lib/project.mjs` rejects a project
   file that breaks its format, its counts or its trigger quotes.
 - `AC-014`: the stand-in prompt is built only from `standin-rules.md`, the
-  answer sheet sections, the request, the last message and the count.
+  answer sheet sections, the request, the agent's message, the replies already
+  sent in this session and the count.
 - `AC-015`, `AC-027`: no stand-in action takes effect without passing the
   driver's checks.
 - `AC-015`, `AC-027`: in a version A or C milestone, `next_request` passes
@@ -1063,13 +1280,38 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-026`: every turn of a session goes to the same process.
 - `AC-060`: a session never gets a fourth counted reply in a row, in any mix of
   the two. No other count, time or cost ends a session.
-- `AC-062`, `AC-064`, `AC-065`: `standin-rules.md` and the plan's list are equal
-  after white space is made equal, hold six rules with rules 4 and 6 as written
-  under **Stand-in rules**, and name no version. Both stand-in prompts carry all
-  six.
+- `AC-062`, `AC-064`, `AC-065`, `AC-070`, `AC-071`, `AC-072`: `standin-rules.md`
+  and the plan's list are equal after white space is made equal, hold seven rules
+  with rules 1, 4, 6 and 7 as written under **Stand-in rules**, and name no
+  version. Both stand-in prompts carry all seven.
+- `AC-066`: while a job with waiting time left is running and no turn has
+  started, no message goes to the agent, no stand-in call is made, and the stall
+  count does not change.
+- `AC-067`: every wait ends within the longest waiting time left among its jobs
+  plus the 60 seconds after the last job ends. In one session, the waits for one
+  job never add up to more than its 60 minutes plus those 60 seconds.
+- `AC-068`: the stand-in's `last_message` holds the message of every turn that
+  ended since the driver last sent a message, and a `new_session` command from
+  any of them passes the driver's check.
+- `AC-069`: the running-job rule, applied to the 51 session files saved in
+  `results/runs` on 22 Dec 2026, finds a job running at turns 2 to 5 of
+  `a-1/m1/a1/session-04.jsonl` and at none of the other 106 turn ends. This is
+  done once during the build and is not part of the self-test, because
+  `results/` is not part of the build.
+- `AC-072`: the stand-in's prompt holds every reply the driver sent in the
+  session so far, and none from another session.
+- `AC-073`: the rule-check prompt names both faults and gives each `adds`
+  `false`.
+- `AC-074`: `lib/project.mjs` accepts `answers.md` and `checklist.md`, with the
+  new fact directly after the one the scope names and quoted by `S-04`.
+- `AC-075`: on the files saved on 22 Dec 2026, the README's command lists
+  `a-1/m1/a1/session-04.jsonl` and `smoke-a/m2/a1/session-04.jsonl` and no other
+  file.
+- `AC-076`: every file under `results/` has the same content before and after the
+  rework.
 - `AC-065`: in a version A or C milestone, a `next_request` before the cycle is
   signed off never ends the milestone, and its problem line points the stand-in
-  to rules 1 to 4.
+  to the other rules.
 - `AC-063`: the rule under **Skill-loaded record**, applied to the saved
   `smoke-a` session files, gives loaded for every role session.
 - `AC-029`, `AC-030`: every `done` or `stalled` milestone has a snapshot whose
@@ -1167,6 +1409,29 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     `README.md` where it defines a stall and says what to look for in the smoke
     run. The owner then runs a new version B smoke run to confirm rule 6.
 
+16. **Background jobs and assumption requests** (the rework after the first study
+    runs, after step 15). Record a checksum of every file in `results/` first,
+    and compare at the end (`AC-076`). The three parts do not depend on each
+    other, except that the first two both change `lib/driver.mjs` and the
+    stand-in's inputs:
+    - **Background jobs.** MODIFY `lib/config.mjs` (the two times),
+      `lib/claude.mjs` (turns, idle, running jobs, the messages since the last
+      sent message) and `lib/driver.mjs` (the wait, its records, the out-of-date
+      rule). MODIFY `test/fake-claude.mjs` first, so that the new cases fail
+      before the driver changes. MODIFY `test/cases/seam.mjs` and
+      `test/cases/loop.mjs`.
+    - **Stand-in.** MODIFY `prompts/standin-rules.md`, the rules list in
+      `PLAN.md`, `prompts/standin.md`, `prompts/standin-check.md`,
+      `lib/prompts.mjs` (seven rules, `earlier_replies`) and `lib/standin.mjs`
+      (the two inputs and the refusal line) together. MODIFY
+      `test/cases/standin.mjs`, `test/cases/prompts.mjs` and
+      `test/cases/checks.mjs`.
+    - **`S-04`.** MODIFY `project/answers.md` and `project/checklist.md`, and
+      `test/cases/project.mjs` where it needs it.
+
+    Then MODIFY `README.md` as its contract says. Afterwards the owner runs the
+    spec audit again, and milestone 1 of `a-1`, `b-1` and `c-1` with `--again`.
+
 ## Risks and Follow-up
 
 - **Rule 6 depends on the stand-in's reading.** Code cannot tell a finished
@@ -1183,14 +1448,35 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   versions A and C more, because their roles ask more questions. No smoke-run
   milestone came near the limit. A "Use your best judgment." reply with other
   words around it does not count.
+- **Whether Claude Code starts a turn when a job ends** is not known. If it does
+  not, the agent goes on only after a "Continue." that counts toward the stall
+  limit (`AC-060`). An agent that ends 4 turns in a row to wait for a job would
+  then still stall, although it is working. The `waits` records of the first new
+  runs show which case holds. If waits end with `jobs ended`, report it before
+  stage 1 goes on, because the count is a scope decision.
+- **A server left running** costs up to one hour in its session. That hour is
+  part of the wall time in the summary, in any version. `waitMs` shows how much.
+- **Plain commands longer than an hour.** After its waiting time, a job no longer
+  delays the stand-in, so a "Continue." can count while it still runs.
+- **Rule 7 depends on the stand-in's reading**, as rule 6 does. It has to tell
+  which facts bear on an assumption, and whether it answered one before in other
+  words. The rule check lists both faults. They do not leave a run out of the
+  summary, so the owner reads that list for `a-1`, `b-1` and `c-1` before any
+  judging.
+- **More turns before a handoff.** Each new assumption that the agent asks about
+  gets an answer, so an agent that always finds new ones adds turns. An answer
+  that names its assumption does not count toward the stall limit, so no code
+  stops such a session.
 - **Session totals.** Whether a long-lived process reports cost and tokens per
   turn or in total is not yet proven. Raw events are kept, so totals can be
   worked out again after the smoke run.
 - **Structured output.** The field that holds `--json-schema` output, and its
   behavior in a judge session with tools, are first proven by the spec audit.
   A missing or invalid output fails loudly.
-- **Turns the agent starts itself.** If a background job's end starts a new
-  turn on its own, D5 handles it by waiting for the next `result`.
+- **Turns the agent starts itself.** D5, D21 and D22 handle a turn that starts
+  during a wait or while the stand-in answers. If one starts in the moment
+  between the check and the driver's next message, Claude Code queues that
+  message, and the driver asks again after the turn it starts.
 - **A tool that waits for input.** If a tool asks the user something in a way
   the stream does not carry, the session hangs until the owner stops it. The
   smoke run shows whether this happens.
@@ -1204,8 +1490,8 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   attempt fails at session end and the owner runs the milestone again.
 - **A milestone with no new cycle.** In versions A and C, if the agent does the
   work of milestone 2 or 3 without starting and signing off a new cycle,
-  `next_request` stays refused. The refusal sends the stand-in back to rules 1
-  to 4, so it says "Continue." and the milestone can stall. Three refused
+  `next_request` stays refused. The refusal sends the stand-in back to the other
+  rules, so it says "Continue." and the milestone can stall. Three refused
   answers at one idle point still fail the attempt, and the owner runs the
   milestone again.
 - **Ended runs** (D9). A stall counts against its version through the final
@@ -1224,13 +1510,18 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   sheet there leaves the run out. Running that milestone with `--again`
   replaces it, which is the plan's remedy. `judge prepare` is not blocked by
   it once a later attempt of its milestone ends `done` or `stalled`.
-- **What stops working (22 Dec rework):** the `continues` placeholder and the
-  reason `driver: fourth Continue.` are gone. Rule checks saved for the smoke
-  runs were made under the old rules, and `rule-check` reuses them for unchanged
-  attempts. No study run exists yet.
+- **What stops working (rework after the first study runs):** the saved attempts
+  of `a-1`, `b-1` and `c-1` were made under the old rules and without waits, so
+  they cannot be compared with new runs. `--again` replaces them. Their records
+  have no `waits` or `waitMs`, and nothing fills them in. The saved spec audit is
+  out of date until the owner runs it again.
+- **What stops working (rework after the smoke runs):** the `continues`
+  placeholder and the reason `driver: fourth Continue.` are gone. Rule checks
+  saved for the smoke runs were made under the old rules, and `rule-check` reuses
+  them for unchanged attempts.
 - **What stops working (21 Dec rework):** `--again` no longer turns failed or stopped attempts
   into `superseded`, and a `run.json` attempt without `replaced` is not valid.
-  No study run exists yet, so no saved record changes meaning. The build reads none of the first study's runs, records or formats,
+  The build reads none of the first study's runs, records or formats,
   and its results use new formats. `eval/noref-0.15.0`, `evals/harness/` and
   `graveyard/long_horizon_evals_v1/` do not change.
 
@@ -1252,7 +1543,19 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
 - **One "Continue." before ending finished work**, so that the agent can confirm:
   rejected. In `smoke-b` it brought out an offer of more work all 9 times, and
   never unfinished work.
-- **Earlier messages in the stand-in prompt**, to help it tell a finished request
-  from a finished step: rejected. `AC-014` fixes what the prompt holds.
+- **The agent's messages from before the last reply in the stand-in prompt**, to
+  help it tell a finished request from a finished step: rejected. `AC-014` gives
+  it the agent's last message. The replies it already sent are its own words, and
+  `AC-072` needs them.
+- **Asking the stand-in at once when a job runs, and waiting only when it would
+  say "Continue."**: rejected. It would save the wait when the agent asks a
+  question, but `AC-066` waits first, and it needs a paid call that is then
+  thrown away.
+- **One time limit for each wait**, not for each job: rejected. A server left
+  running would cost the full limit at every turn end of the session.
+- **Setting the stall count to 0 after a wait:** rejected. `AC-060` lets only
+  another reply do that.
+- **Counting answered assumptions in code:** rejected. Code cannot tell whether
+  two wordings name the same assumption.
 - **Snapshots that include the database:** rejected. The plan defines a
   snapshot as the workspace, and the judge gets its own database.
