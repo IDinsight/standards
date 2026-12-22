@@ -13,7 +13,37 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 ## Assessed Inputs and Boundary
 
-- **Current pass (smoke-run rework, 22 Dec 2026).** A rerun under recovery
+- **Current pass (rework after the first study runs, 22 Dec 2026).** A rerun
+  under recovery frame 1 (`From: SYNCHRONIZING`, `Owner: SCOPING`,
+  `RerunThrough: REVIEWING_FINAL`, `ResumeAt: SYNCHRONIZING`), entered by
+  `FORWARD` from `REVIEWING_IMPLEMENTATION`. Documenter does not own the frame.
+  No outstanding obligations, `BlockedOn: NONE`. `HEAD` `560cf436`, clean
+  tracked tree at entry.
+  - Current acceptance set: `AC-001` to `AC-027`, `AC-029` to `AC-060` and
+    `AC-062` to `AC-076`. `AC-028` and `AC-061` are retired.
+  - Records: scope `2201dc8044ee`, design `77d99f936a5c`, development plan
+    `0b4b1066ad52` (`COMPLETE`), verification report `67348ff03741`
+    (`COMPLETE`, `FULL`), implementation review `456060d5026a` (`COMPLETE`, no
+    open finding, no later dependency), final review `803cf4605499` (made before
+    this rework), `.standards/CONTEXT.md` `dd2b24bdced2`, `PLAN.md`
+    `e6e83cb0d465`.
+  - Entry identities, both as the implementation review assessed them:
+    `README.md` `1d7f2015c349`, build `4862edd8be913a40`. After this pass:
+    `README.md` `decda82d3c4e`, build `e8bffed186700da8`. `README.md` is the
+    only build file this pass changed.
+  - `results/`: 83 files, digest `e43a60b22316a08f` before and after (`AC-076`),
+    by the command in the verification report.
+  - Read for this pass: the scope; the design diff `acb72b6e..HEAD` and its
+    **README** contract; the implementation review; DEV-023; the README parts of
+    the verification report; all of `README.md`, `lib/standin.mjs` and the three
+    stand-in prompts; `PLAN.md` "The Stand-in"; the session loop, wait and
+    attempt functions in `lib/driver.mjs`; the comments in `lib/claude.mjs`; the
+    two waiting times in `lib/config.mjs`; `attemptActions` and `runRuleCheck` in
+    `lib/checks.mjs`; `leftOutReason` and the wall time in `lib/summary.mjs`; the
+    commands and usage text in `lh2.mjs`.
+  - Styles and project references: unchanged from the first pass (same hashes;
+    no project reference folder).
+- **Earlier pass (smoke-run rework, 22 Dec 2026).** A rerun under recovery
   frame 1 (`Owner: DEVELOPING`, `RerunThrough: REVIEWING_FINAL`, `ResumeAt:
   SYNCHRONIZING`), entered by `FORWARD` from `REVIEWING_IMPLEMENTATION`.
   Documenter does not own the frame. No outstanding obligations, `BlockedOn:
@@ -41,8 +71,8 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
     in `lh2.mjs`. The owner's saved smoke runs in `results/` were read only.
   - Styles and project references: unchanged from the first pass (same
     hashes; no project reference folder).
-- The bullets below record the earlier passes. Their hashes are superseded
-  where this pass gives a newer one. The build-identity command, the editing
+- That bullet and the ones below record the earlier passes. Their hashes are
+  superseded where the current pass gives a newer one. The build-identity command, the editing
   boundary and the style entries still apply.
 - Cycle mode `STANDARD`, completion policy `FULL_DELIVERABLE`. Entered
   `DOCUMENTING` by `RESUME` from `REVIEWING_IMPLEMENTATION` after recovery
@@ -206,6 +236,28 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   - Saved outcome inspected: each changed passage reread in the saved file
     (`4db54fd05aba`).
 
+- Current pass changes (prose, and one copy-ready command block):
+  - Developer's edits at entry were checked against the code and kept: the wait
+    text and its log line in "6. Smoke run", item 4 (background jobs and the
+    `waits` list) and item 7 (assumptions). The log line matches `waitForJobs`
+    word for word, and the three ends of a wait match its records.
+  - Stage 1 order: the rule checks are now step 8 and judging is step 9. Step 8
+    says to read the list before judging, what the `adds to the answer sheet`
+    mark means, and that two unmarked faults can still make runs hard to compare.
+    Step 12 points back to it (DOC-007).
+  - "5. Spec audit" says when a saved audit is out of date. "7. Stage 1" says when
+    to run milestone 1 again with `--again`, with the commands for `a-1`, `b-1`
+    and `c-1` (DOC-008).
+  - "A run whose stand-in added to the answer sheet" also covers a run found by
+    the rule check before judging, and says that `judge prepare` is not paid
+    (DOC-007).
+  - Terms: **Background job** added, **turn** defined under Session, and Stall
+    says that a wait does not count. The smoke-run section says how to read
+    another attempt. The self-test takes about a minute. "15. Final summary" says
+    that wall time includes the waits (DOC-009).
+  - Saved outcome inspected: each changed passage reread in the saved file, and
+    the whole difference from the entry version read.
+
 ### Code comments and the image definition
 
 - Audience: whoever reads or changes the build. Scanned `lh2.mjs`, `lib/`,
@@ -248,6 +300,18 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   Stall), "5. Spec audit" and "9. Rule checks". For `AC-016`, step 9 now says
   which listed answers leave a run out (DOC-006).
 - `AC-060`: README Terms (Stall) and smoke-run item 5 (DOC-004).
+- `AC-066`, `AC-067`: README Terms (Background job, Stall), the wait text in "6.
+  Smoke run" and the three ends of a wait in smoke-run item 4.
+- `AC-068`, `AC-069`: no README impact. They are inside the driver and the
+  self-test. Item 4 lists the sessions with a job.
+- `AC-070`, `AC-071`, `AC-072`: smoke-run item 7. The rules themselves live in
+  `PLAN.md` and `prompts/standin-rules.md`, and the README does not repeat them.
+- `AC-073`: "8. Rule checks of the stage 1 runs" (DOC-007).
+- `AC-074`: a project file, not documentation. "5. Spec audit" says to run the
+  audit again after such a change (DOC-008).
+- `AC-075`: smoke-run item 4. No change to the command.
+- `AC-076`: a limit on this cycle's work, kept by this pass. No documentation
+  impact.
 - `AC-062`: no README impact. The shared rules live in `PLAN.md` and
   `prompts/standin-rules.md`, and the README does not repeat them.
 - `AC-063`: smoke-run item 3 (`skillLoaded`). No change needed.
@@ -403,6 +467,41 @@ Smoke-run rework pass checks, 22 Dec 2026, from the repository root with
 - A temporary folder, `lh2-results-8UxHgf`, was already in the temporary
   directory from 09:56, before this pass. It is not from this pass and was left.
 
+Current pass checks, 22 Dec 2026, from the repository root with
+`ANTHROPIC_API_KEY` unset. No Docker command and no paid call ran.
+
+- `node .standards/bin/check.mjs` at entry: 11 problems, all in this record (it
+  did not yet account for `AC-066` to `AC-076`).
+- Run as the README writes them: `selftest` ("162 passed, 0 failed", exit 0,
+  53 s), `framework build --check` (builds `030c5201a315`, the expected commit,
+  exit 0), `status` (exit 0) and no command (the usage). `selftest` ran before one
+  last wording change in the README, which no test reads.
+- `summary`, which writes to `results/`, ran in a scratch clone with a copy of the
+  build folder: exit 0. It leaves out `a-1` (no rule check) and the smoke runs. The
+  copies were removed.
+- Smoke-run commands on the saved runs, read only: item 4's first command lists
+  `a-1/m1/a1/session-04.jsonl` and `smoke-a/m2/a1/session-04.jsonl`. Its second
+  prints nothing, because no saved run holds a wait. Item 7's filter finds
+  messages in `smoke-a`, `a-1` and `c-1`, so the path change that the section
+  describes works.
+- The three new `run milestone ... --again` lines were not run. The client blocked
+  a batch that held them, because they remove the owner's snapshots when a key is
+  set, and nothing in that batch ran. By reading: `runMilestoneCommand` accepts a
+  run name, a milestone and `--again`, `planAttempt` allows `--again` on a `done`
+  or `stalled` milestone and refuses it without the flag, and `replaceAttempts`
+  removes the snapshot. `status` shows `a-1` stalled and `b-1` and `c-1` done at
+  milestone 1, so these are the lines that the owner needs.
+- `framework build` was not run again. Its command and code did not change, so its
+  earlier result still applies.
+- Static checks on the saved README: 91 `lh2.mjs` lines, all with
+  `EVAL_ENV_FILE=/dev/null`; every in-page link matches a heading; no acceptance,
+  plan or finding ID; no British spelling. Five prose lines are over 80 characters
+  (116, 296, 424, 467 and 575), each an unbreakable command, quoted reason or
+  link.
+- Comments in the build files that the rework changed: `lib/claude.mjs`,
+  `lib/driver.mjs`, `lib/standin.mjs`, `lib/checks.mjs` and the two waiting times
+  in `lib/config.mjs` describe the current behavior. No change.
+
 ## Discrepancies, Dependencies, and Remaining Work
 
 ### DOC-001 — the results layout named a judge copy where a pair has two
@@ -495,6 +594,48 @@ Smoke-run rework pass checks, 22 Dec 2026, from the repository root with
 - Correction: two sentences in step 9 and one in the later section. Verified in
   the saved file.
 
+### DOC-007 — the README judged stage 1 before its rule checks
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `1d7f2015c349`, steps 8, 9 and 12, and "A run whose stand-in
+  added to the answer sheet". Affects `AC-051` and `AC-073`.
+- Evidence: the design risk "Rule 7 depends on the stand-in's reading" has the
+  owner read the rule check's list before any judging, because a volunteered fact
+  or a skipped question does not leave a run out of the summary. The README put
+  the paid judging first and did not mention these two faults. A run marked
+  `adds to the answer sheet` would also have been judged and then run again.
+- Correction: the two steps changed places, and step 8 says how to read the list.
+  The order still fits the design's **README** contract, which does not place the
+  stage 1 rule checks, and it is now the same as in steps 12 and 13. Verified in
+  the saved file.
+
+### DOC-008 — the README did not say what a change to the rules or answers makes out of date
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `1d7f2015c349`, "5. Spec audit" and "7. Stage 1". Affects
+  `AC-051` and `AC-074`.
+- Evidence: the request and the design's Build Plan step 16 have the owner run the
+  spec audit again, and milestone 1 of `a-1`, `b-1` and `c-1` again with
+  `--again`. The README's stage 1 commands fail for these runs: `run new` refuses
+  the name, and `run milestone` refuses a finished milestone without `--again`.
+- Correction: one sentence in step 5, and a paragraph with the three commands in
+  step 7. Verified in the saved file.
+
+### DOC-009 — small gaps left by the wait for background jobs
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `1d7f2015c349`. Affects `AC-051` and `AC-053`.
+- Evidence: "background job" was used in Terms and step 6 and defined only in
+  smoke-run item 4, and "turn" was not defined. The smoke-run commands name
+  attempt `a1` only, while the owner's next attempts are `a2`. The self-test was
+  said to take less than a minute, and took 57 s for the implementation review and
+  53 s here. The summary's wall time includes the waits (`writeSessionLine`, and
+  the design risk "A server left running"), which the README did not say.
+- Correction: see Current pass changes. Verified in the saved file.
+
 ### Remaining work and limits
 
 - Remaining documentation work: `NONE`.
@@ -502,10 +643,12 @@ Smoke-run rework pass checks, 22 Dec 2026, from the repository root with
   until the owner runs them (implementation review L-01); this cycle forbids
   running them, and the README's smoke-run checks cover them. The self-test
   time is from this machine.
-- Two results need the owner's paid runs: whether the stand-in follows the
-  finished-work rule (a new version B smoke run), and whether M2-01 and M2-02
-  pass the spec audit (`results/spec-audit.json` is from before the change).
-  Both are implementation review L-05, and neither is a documentation gap.
+- Two results need the owner's paid runs: whether the stand-in follows its rules
+  on assumptions, unasked facts and finished work, and whether `S-04` passes the
+  spec audit with its new trigger. Both are implementation review L-05, and
+  neither is a documentation gap.
+- Not documented, by choice: Node's harmless `TimeoutOverflowWarning` in a rare
+  case (implementation review L-10). It changes nothing that the owner does.
 - Later dependencies: final review of the changed README and this rework, then
   synchronization. These are the preserved route after this gate, not
   prerequisites of it.
@@ -513,20 +656,19 @@ Smoke-run rework pass checks, 22 Dec 2026, from the repository root with
 ## Resume and Conclusion
 
 - Selected target (`ACTIVE_CHANGE`) and the full Documenter gate are both
-  complete for the current inputs: README `4db54fd05aba`, build identity
-  `78970ea2abf07bcd`, and the records and hashes under the current pass.
-  DOC-001 to DOC-006 are resolved.
+  complete for the current inputs: README `decda82d3c4e`, build identity
+  `e8bffed186700da8`, and the records and hashes under the current pass.
+  DOC-001 to DOC-009 are resolved.
 - `node .standards/bin/check.mjs` with this record saved and the state still
-  `DOCUMENTING`: "STANDARDS check passed.", exit 0. After the handoff to
-  `REVIEWING_FINAL` it reports five problems, all in the final review report,
-  which does not yet account for the new conditions. Reviewer owns that report
-  and reassesses it next.
+  `DOCUMENTING`: "STANDARDS check passed.", exit 0. After the handoff, any problem
+  it reports is in the final review report, which does not yet account for
+  `AC-066` to `AC-076`. Reviewer owns that report and reassesses it next.
 - Blocking question: `NONE`. Documenter-owned outstanding obligation: `NONE`.
-- Recovery: this is a rerun state of frame 1, which Developer owns. The frame
-  stays on the stack, because its `RerunThrough` is `REVIEWING_FINAL`. Next is a
+- Recovery: this is a rerun state of frame 1, which Scoper owns. The frame stays
+  on the stack, because its `RerunThrough` is `REVIEWING_FINAL`. Next is a
   `FORWARD` handoff to `REVIEWING_FINAL`, Reviewer kind `FINAL_DELIVERABLE`,
   under `FULL_DELIVERABLE`. After that review passes, the workflow resumes at
   `SYNCHRONIZING`.
 - On resumption, recompute the README hash and the build identity. Any change
-  after `4db54fd05aba` and `78970ea2abf07bcd` reopens this record. Full
+  after `decda82d3c4e` and `e8bffed186700da8` reopens this record. Full
   documentation completion is not cycle completion or sign-off.
