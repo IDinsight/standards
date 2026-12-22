@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`Scope corrected: AC-064 replaces AC-061 and ends a finished request with or without an offer of more work; AC-065 is new and limits that rule to the whole request; AC-062 now names both. The design must cover them (rules 4 and 6, rule check, risks); then frame 2 resumes at DEVELOPING.`
+`Kind`: `RESUME` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Design now covers AC-064 and AC-065 (D20, stand-in rules 4 and 6, the refusal line for next_request, the rule check). Frame 2 is closed. Resume Suspended Assignment 2: revise DEV-017 and DEV-018 to the new design and present the plan for approval.`
 
 ## Recovery
 
@@ -39,12 +39,6 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Owner rework: narrow checklist checks M2-01 and M2-02 to updates only (AC-010), fix the skill-loaded check for the role command that Claude Code 2.1.319 replays, add a stand-in rule that ends a request when the agent only offers work beyond it, and count "Use your best judgment." replies toward the stall limit.`
 `ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `NONE`
-
-### Frame 2
-
-`From`: `DEVELOPING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
-`AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
-`ResumeAt`: `DEVELOPING` `RerunThrough`: `ARCHITECTING`
 
 ## Outstanding Obligations
 

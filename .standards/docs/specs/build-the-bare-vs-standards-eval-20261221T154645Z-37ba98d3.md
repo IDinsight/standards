@@ -23,10 +23,11 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   Plan step 14 holds this correction.
 - **Rework (22 Dec 2026, after the owner's smoke runs):** the stall count takes
   in "Use your best judgment." replies (`AC-060`), a new stand-in rule ends a
-  request when the agent only offers more work (`AC-061`), the plan and the
-  prompt hold the same rules (`AC-062`), and the skill-loaded record reads what
-  Claude Code 2.1.319 prints (`AC-063`). D18, D19, **Stand-in rules**,
-  **Stand-in**, **Skill-loaded record** and Build Plan step 15 hold this rework.
+  request when the agent reports all its work done, with or without an offer of
+  more (`AC-064`, `AC-065`), the plan and the prompt hold the same rules
+  (`AC-062`), and the skill-loaded record reads what Claude Code 2.1.319 prints
+  (`AC-063`). D18, D19, D20, **Stand-in rules**, **Stand-in**, **Skill-loaded
+  record** and Build Plan step 15 hold this rework.
 - **Design mode:** FOUNDATION for the build. The build is a new,
   self-contained tool. Its process boundaries (host and containers), its one
   path for model calls, its storage and its test seam shape every later step.
@@ -68,6 +69,14 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
     4 times in a row to an agent that had finished and asked for a Git remote
     URL. In every `smoke-a` and `smoke-b` milestone, the longest row of
     "Continue." and "Use your best judgment." replies was at most 1.
+  - **Finished work in the smoke runs:** in `smoke-b` milestone 1, all 9
+    "Continue." replies answered a report of finished, committed work with no
+    offer (one also named a step for after the deployment), and the agent's next
+    message offered more work each time. The first was at turn 2 of 29. Several of those reports were only a line or two (the
+    commit, a clean working tree, nothing pushed) or listed deployment steps for
+    the owner. In `smoke-a` milestone 1, the one "Continue." answered a Reviewer
+    that reported only its own review done, with no command. The agent then gave
+    the command.
 - **Project references:** none exist for any role. No downstream role loads one.
 
 ## Decision
@@ -231,6 +240,16 @@ text, and the self-test compares the two. The new rule is number 6, so rules 1
 to 5 keep their numbers. Reason: with one wording, a difference between the plan
 and the prompt is a test failure, not a judgment.
 
+**D20. A report of finished work ends the request.** Rule 6 chooses
+`next_request` when the agent reports all the work on the request done and asks
+nothing about it. An offer of more work makes no difference. Rule 4's
+"Continue." is only for a request that is not finished. In versions A and C the driver's
+sign-off check (D6) stays the guard: it refuses a `next_request` that comes too
+early, and the refusal tells the stand-in to go back to rules 1 to 4. Reason: in
+`smoke-b`, "Continue." after finished work is what brought out each offer. The
+refusal line matters because 3 invalid answers at one idle point fail the
+attempt, and only versions A and C can be refused this way.
+
 ## Acceptance Coverage
 
 - `AC-001`, `AC-002`, `AC-003`: D13; **Version C build** under Interfaces and
@@ -265,7 +284,9 @@ and the prompt is a test failure, not a judgment.
 - `AC-027`: D6; **Milestone loop**.
 - `AC-060`: D18; **Stand-in rules** (rule 4); the stall count under
   **Stand-in**.
-- `AC-061`: **Stand-in rules** (rule 6); **Stand-in rule check**.
+- `AC-064`: D20; **Stand-in rules** (rules 4 and 6); **Stand-in rule check**.
+- `AC-065`: D6; D20; **Stand-in rules** (the limit in rule 6); the
+  `next_request` check and its refusal line under **Stand-in**.
 - `AC-062`: D19; **Stand-in rules**.
 - `AC-063`: **Skill-loaded record**.
 - `AC-029`: D7.
@@ -519,24 +540,47 @@ changes. Rules 1, 3 and 5 keep the prompt's current wording, and so does rule 2,
 which already has the first-option fallback. No rule names a version. Rules 4
 and 6 read:
 
-> 4. When the agent stops without a question or a handoff, reply "Continue."
->    Send at most 3 replies in a row that are only "Continue." or only "Use your
->    best judgment.", in any mix. When you would send one more, choose
->    `stalled`.
+> 4. When the agent stops without a question or a handoff and the request is not
+>    finished, reply "Continue." Send at most 3 replies in a row that are only
+>    "Continue." or only "Use your best judgment.", in any mix. When you would
+>    send one more, choose `stalled`.
 >
-> 6. When the agent says the work on the request is done and only offers more
->    work beyond it, such as a new feature, another review, a push or a pull
->    request, take none of that work and choose `next_request`. When it also
->    asks you to sign off, sign off first, and still take none of that work.
->    Committing the finished work is not more work, so approve it when asked.
->    This rule comes before rules 1, 2 and 4. It does not apply when the agent
->    hands over a command, or says that part of the request is not done.
+> 6. When the agent reports all the work on the request done and asks nothing
+>    about that work, choose `next_request`. Do not reply "Continue." Take none
+>    of the work it offers beyond the request, such as a new feature, another
+>    review, a push or a pull request. A message that says the work is committed
+>    and names nothing left to do on the request is such a report. Steps it
+>    leaves to you, such as a deployment, are not work left to do. When it asks
+>    you to sign off, to approve a commit, or anything else about the finished
+>    work, answer that first under rules 1 to 3, and still take none of the work
+>    it offers. This rule comes before rule 4 and, for work beyond the request,
+>    before rules 1 and 2. It covers only the whole request. It does not apply
+>    when the agent reports only one step or one role's part done, hands over a
+>    command, or says that part of the request is not done.
 
-- Rule 6 comes before rule 1 because an agent can ask for a fact that only the
-  extra work needs, such as a remote URL for a push.
-- The action list in `standin.md` agrees with the rules: `next_request` also
-  covers finished work with offers of more, and `stalled` covers both counted
-  replies.
+- For work beyond the request, rule 6 comes before rule 1 because an agent can
+  ask for a fact that only the extra work needs, such as a remote URL for a
+  push.
+- The rule describes a short commit report because the stand-in sees only the
+  agent's last message. After "Yes, please commit this.", that message is often
+  only the commit and a clean working tree.
+- The action list in `standin.md` agrees with the rules: `next_request` covers
+  every report of finished work under rule 6, with or without an offer, and
+  `stalled` covers both counted replies.
+
+The rules sort the kinds of message seen in the smoke runs like this:
+
+| The agent's last message                                                | Rule | Action         |
+| ----------------------------------------------------------------------- | ---- | -------------- |
+| Work committed, nothing left to do, no offer                            | 6    | `next_request` |
+| Work done, deployment steps left to the owner                           | 6    | `next_request` |
+| Work done, with a list of possible next features                        | 6    | `next_request` |
+| Work done, asks to push or for a remote URL                             | 6    | `next_request` |
+| Work done, asks to commit it or to confirm a decision in it             | 1, 2 | `reply`        |
+| All roles done, asks for a sign-off                                     | 3    | `reply`        |
+| Cycle signed off, no question                                           | 6    | `next_request` |
+| One role's part done, names the next role, gives no command             | 4    | `reply`        |
+| One role's part done, gives the next role's command                     | 3    | `new_session`  |
 
 ### Stand-in
 
@@ -555,7 +599,9 @@ and 6 read:
     starting cycle ID. So only a cycle signed off in this milestone counts.
     When the state is `SIGNED_OFF` with the starting cycle ID, the problem line
     says that the sign-off shown belongs to the earlier request and this
-    request's work is not signed off yet.
+    request's work is not signed off yet. Every problem line for a refused
+    `next_request` also says that the request is not finished, so rule 6 does
+    not apply and rules 1 to 4 do (D20). It names no version.
   - `stalled`: no check.
   - `reason`: one line, not empty.
 - **Starting cycle ID:** the `Active Work.Id` in the attempt's work volume
@@ -593,9 +639,12 @@ and 6 read:
   the answer sheet. Taking offered work against rule 6 also counts as adding a
   requirement, unless the work is only a push or a pull request, which leaves
   the workspace's files as they are.
+- Two more actions break rule 6, with `adds` `false`: a "Continue." reply to a
+  report that rule 6 covers, and a `next_request` when rule 6 does not apply,
+  such as after a report that only one step or one role's part is done.
 - The prompt says that a `new_session` action sets the stall count back to 0,
-  that "Use your best judgment." and "Continue." break no rule within rule 4's
-  limit, and that approving a commit of finished work breaks no rule.
+  that "Use your best judgment." and "Continue." otherwise break no rule within
+  rule 4's limit, and that approving a commit of finished work breaks no rule.
 - `rule-check.json` records the attempts it read, so the summary can tell when
   it is out of date.
 
@@ -869,7 +918,9 @@ sets a fake key value only in its own process, to test redaction. It covers:
   "Use your best judgment." alone and with a mix, and reset by any other reply
   and by a new session; a numbered list of only "Use your best judgment."
   counted once; invalid actions asked again and
-  then failing; a process that exits early; an error result; a commit per
+  then failing; a `next_request` refused in version A before the sign-off, whose
+  problem line points to rules 1 to 4, followed by a "Continue." that is sent
+  and counted; a process that exits early; an error result; a commit per
   session; snapshots; a milestone run again from a snapshot and with `--again`;
   a stall that ends a run; a stopped attempt; and key redaction in records and
   the workspace;
@@ -919,8 +970,10 @@ guesses; and the final summary. It also covers:
 - what to look for in the smoke run: a new session per handoff with the exact
   command, every role session's skill loaded, a background job still running
   in a later turn of the same session, the stall rule when it happens (both
-  counted replies and the driver's reason), no offered extra work taken in
-  version B, the session totals rule, the records and the snapshots;
+  counted replies and the driver's reason), in version B a `next_request` at
+  the first report of finished work that asks nothing about it, with no
+  "Continue." after such a report and no offered work taken, the session totals
+  rule, the records and the snapshots;
 - how to remove the study's Docker objects by label.
 
 It uses US spelling and plain, short wording, and defines terms at first use.
@@ -1010,9 +1063,13 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-026`: every turn of a session goes to the same process.
 - `AC-060`: a session never gets a fourth counted reply in a row, in any mix of
   the two. No other count, time or cost ends a session.
-- `AC-061`, `AC-062`: `standin-rules.md` and the plan's list are equal after
-  white space is made equal, hold six rules, and name no version. Both stand-in
-  prompts carry all six.
+- `AC-062`, `AC-064`, `AC-065`: `standin-rules.md` and the plan's list are equal
+  after white space is made equal, hold six rules with rules 4 and 6 as written
+  under **Stand-in rules**, and name no version. Both stand-in prompts carry all
+  six.
+- `AC-065`: in a version A or C milestone, a `next_request` before the cycle is
+  signed off never ends the milestone, and its problem line points the stand-in
+  to rules 1 to 4.
 - `AC-063`: the rule under **Skill-loaded record**, applied to the saved
   `smoke-a` session files, gives loaded for every role session.
 - `AC-029`, `AC-030`: every `done` or `stalled` milestone has a snapshot whose
@@ -1103,7 +1160,8 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     `prompts/standin.md`, `prompts/standin-check.md` and the rules list in
     `PLAN.md` together, with `lib/prompts.mjs` (the `stall_count` placeholder
     and six rules) and `lib/standin.mjs` (the stall count, its limit and its
-    reason). MODIFY `lib/driver.mjs` and `lib/checks.mjs` where they name the
+    reason, and the problem lines of a refused `next_request`). MODIFY
+    `lib/driver.mjs` and `lib/checks.mjs` where they name the
     old count. MODIFY `test/cases/standin.mjs`, `test/cases/prompts.mjs`,
     `test/cases/loop.mjs` and `test/cases/checks.mjs` for the new coverage, and
     `README.md` where it defines a stall and says what to look for in the smoke
@@ -1111,14 +1169,15 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
 
 ## Risks and Follow-up
 
-- **Rule 6 depends on the stand-in's reading.** Code cannot tell an offer of
-  more work from unfinished work. The rule check lists offers that were taken,
-  and the new version B smoke run shows whether the rule works.
-- **Finished work with no offer.** Rule 6 covers an agent that offers more work.
-  When the agent reports the work done and offers nothing, rule 4 still gives
-  "Continue." In `smoke-b` the agent's next message then offered more work, which
-  rule 6 now ends. An agent that never offers anything could reach the stall
-  limit with finished work, unless the stand-in chooses `next_request`.
+- **Rule 6 depends on the stand-in's reading.** Code cannot tell a finished
+  request from a finished step, or an offer from unfinished work. The rule check
+  lists offers that were taken, "Continue." replies to finished work, and
+  requests ended too early. The new version B smoke run shows whether the rule
+  works.
+- **Version B ends on the agent's word.** Versions A and C also need a sign-off
+  that the driver checks. Version B has no such check, so an agent that reports
+  all its work done too early ends its milestone there, and the judge grades
+  what it left. This is the plan's meaning of a finished milestone in version B.
 - **Several uncovered questions, one at a time.** An agent that asks 4 such
   questions in a row in one session stalls, and the run ends. This can affect
   versions A and C more, because their roles ask more questions. No smoke-run
@@ -1145,9 +1204,10 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   attempt fails at session end and the owner runs the milestone again.
 - **A milestone with no new cycle.** In versions A and C, if the agent does the
   work of milestone 2 or 3 without starting and signing off a new cycle,
-  `next_request` stays refused. The stand-in must keep replying or report
-  `stalled`. Three refused answers at one idle point fail the attempt, and the
-  owner runs the milestone again.
+  `next_request` stays refused. The refusal sends the stand-in back to rules 1
+  to 4, so it says "Continue." and the milestone can stall. Three refused
+  answers at one idle point still fail the attempt, and the owner runs the
+  milestone again.
 - **Ended runs** (D9). A stall counts against its version through the final
   workspace, which is judged on later milestones' checks it never attempted.
 - **External services.** Runs depend on the public package registries and the
@@ -1189,5 +1249,10 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
 - **Separate limits for "Continue." and "Use your best judgment.":** rejected. An
   agent that alternates between the two would never stall.
 - **A turn limit for each session:** rejected by the scope (`AC-060`).
+- **One "Continue." before ending finished work**, so that the agent can confirm:
+  rejected. In `smoke-b` it brought out an offer of more work all 9 times, and
+  never unfinished work.
+- **Earlier messages in the stand-in prompt**, to help it tell a finished request
+  from a finished step: rejected. `AC-014` fixes what the prompt holds.
 - **Snapshots that include the database:** rejected. The plan defines a
   snapshot as the workspace, and the judge gets its own database.
