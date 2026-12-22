@@ -6,49 +6,49 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 # Verification Report
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
-`REVERIFY` `Status`: `COMPLETE` `User Style`: `tony` `Assessment Purpose`:
+`REVERIFY` `Status`: `IN_PROGRESS` `User Style`: `tony` `Assessment Purpose`:
 `FULL` `Assessment Target`: `NONE`
 
 ## Assessed Inputs
 
-- Repository `HEAD` `496aaa0c`, branch `tz6/evals`, clean tracked tree apart
-  from this report. The build folder `graveyard/long_horizon_evals_v2/` is
-  ignored by Git, so its content identity is computed from the build folder
-  with
+- Repository `HEAD` `9342f8c6`, branch `tz6/evals`, clean tracked tree apart
+  from this report and `STATE.md`. The build folder
+  `graveyard/long_horizon_evals_v2/` is ignored by Git, so its content identity
+  is computed from the build folder with
   `find . -type f ! -path './results/*' ! -name PLAN.md -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`
-  (first 16 hex digits): `e76125b3a895968c`, the same at the start and the end
-  of this reconciliation. The last verified value was `d0bf797633a2bafb`.
-- Records (SHA-256 prefix): scope `c8da05dee363`, design `4566b0289f4d`,
-  development plan `f3935aa65382` (`COMPLETE`, `AFTER_IMPLEMENTATION`,
+  (first 16 hex digits): `6b646b385a69b7d2`, the same at the start and the end
+  of this reconciliation. The last verified value was `e76125b3a895968c`.
+- Records (SHA-256 prefix): scope `2201dc8044ee`, design `672ac5c7e107`,
+  development plan `9be3a9c5ec4a` (`COMPLETE`, `AFTER_IMPLEMENTATION`,
   `Current Increment: NONE`), `.standards/CONTEXT.md` `dd2b24bdced2`
-  (unchanged), study plan `PLAN.md` `fa42b6fab978` (was `508e09778ae2`; its
-  stand-in rules list changed). Current acceptance set: `AC-001` to `AC-027`,
-  `AC-029` to `AC-060` and `AC-062` to `AC-065`. `AC-028` and `AC-061` are
-  retired.
+  (unchanged), study plan `PLAN.md` `e6e83cb0d465` (was `fa42b6fab978`).
+  Current acceptance set: `AC-001` to `AC-027`, `AC-029` to `AC-060` and
+  `AC-062` to `AC-076`. `AC-028` and `AC-061` are retired.
 - Build files changed since the last verification, each matching the plan's
-  hash where the plan gives one: `lib/standin.mjs` `0183b5b24de2`,
-  `lib/prompts.mjs` `17abd59bff19`, `lib/driver.mjs` `601483f167c0`,
-  `lib/checks.mjs` `65629b6638b5`, `lib/claude.mjs` `c8294349e9db`,
-  `prompts/standin.md` `8412bfe7e101`, `prompts/standin-rules.md`
-  `b4dd0985d07e`, `prompts/standin-check.md` `c0e5147a87d4`,
-  `project/checklist.md` `3491ee70ac46`, `README.md` `ee9e83ada212`,
-  `test/helpers.mjs` `08b73fc2c3af`, `test/fake-claude.mjs` `f073242b47ef`,
-  `test/cases/standin.mjs` `64e349ffbd57`, `test/cases/prompts.mjs`
-  `0366ad1c18f8`, `test/cases/loop.mjs` `afe59aef0924`,
-  `test/cases/checks.mjs` `a3823fe228cc`, `test/cases/seam.mjs`
-  `0860853d288c`. A search for files newer than the last verification lists
-  these and `PLAN.md` only. `lib/judge.mjs` `09e61bd33bd5`, `lib/summary.mjs`
-  `12bf7a150d00` and their two case files keep their verified hashes.
-- The owner's saved smoke runs in `results/` (`smoke-a`, `smoke-b`, `smoke-c`),
-  read only. Their content identity, `139ec06276330d9b`, was the same before
-  and after.
+  hash: `lib/config.mjs` `ef2b147471d5`, `lib/claude.mjs` `b128afb732e0`,
+  `lib/driver.mjs` `7eb7236b9cec`, `lib/standin.mjs` `c4bda54243f6`,
+  `lib/prompts.mjs` `4fa9ba96a293`, `lib/checks.mjs` `ea1438641a51` (comment
+  only), `prompts/standin-rules.md` `db9f13c6ca4c`, `prompts/standin.md`
+  `546a688d0b41`, `prompts/standin-check.md` `4a2263299720`, `README.md`
+  `3a4cbe9f28aa`, `project/answers.md` `5e3b73d925ba`, `project/checklist.md`
+  `69ad12ca9f04`, `test/fake-claude.mjs` `3913b21ab390`, and in `test/cases/`
+  `seam.mjs` `fd9e9f440f6d`, `loop.mjs` `1cc82ebf8cf2`, `standin.mjs`
+  `2f188d0eb5c1`, `prompts.mjs` `f26bc22a1a03`, `checks.mjs` `faa6f645ac08`,
+  `project.mjs` `2ee8bc9c570c`. `lib/judge.mjs` `09e61bd33bd5` and
+  `lib/summary.mjs` `12bf7a150d00` keep their verified hashes.
+- The owner's saved runs in `results/`, read only: 83 files, content identity
+  `e43a60b22316a08f` before and after, equal to the plan's value from before
+  the rework. Command, from the build folder:
+  `find results -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`.
 - Tags: `v0.15.2` -> `392638249c1d…`; `eval/noref-0.15.2` -> `030c5201a315…`.
-- Environment: macOS, Node `v23.10.0`, sandboxed shell with filtered network.
-  Every Node command ran with `EVAL_ENV_FILE=/dev/null` and no API key; the root
-  `.env` and `~/.config/standards-eval/anthropic.env` were not read. No Docker
-  command and no paid model call ran.
-- Reason: REVERIFY for the current recovery frame 1 (owner rework after the
-  smoke runs, `IMPLEMENTATION` from `SYNCHRONIZING`, `ResumeAt: SYNCHRONIZING`,
+- Environment: macOS, Node `v23.10.0`, sandboxed shell with filtered network,
+  and the local Claude Code 2.1.319 program, run only against a mock API on
+  `127.0.0.1` with a made-up key and an empty temporary home folder. Every Node
+  command ran with `EVAL_ENV_FILE=/dev/null` and no API key; the root `.env` and
+  `~/.config/standards-eval/anthropic.env` were not read. No Docker command and
+  no paid model call ran.
+- Reason: REVERIFY for recovery frame 1 (owner rework after the first study
+  runs, `SCOPING` from `SYNCHRONIZING`, `ResumeAt: SYNCHRONIZING`,
   `RerunThrough: REVIEWING_FINAL`). Purpose `FULL`, target `NONE`, because the
   next state is a Reviewer state, which needs the full gate. Session metadata
   cannot certify freshness; this assessment is rebuilt from the persisted
@@ -74,13 +74,13 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-007 | Read `project/answers.md` against `PLAN.md`                                                                                         | Verified. Every listed fact and both deliberate conflicts are present; no instruction or solution.                                                                                                                                                          |
 | AC-008 | Read the project files; self-test "phones: …", "rejects phones: …"                                                                  | Verified. Every phone number is in an Ofcom drama range or too short to dial; names and villages are made up. A made-up village name that matches a real place is not personal data.                                                                         |
 | AC-009 | Count of `project/checklist.md`; self-test checklist rules                                                                          | Verified. 15 milestone 1 checks (13 `reference`), 11, 9 and 4; each a yes-or-no question.                                                                                                                                                                   |
-| AC-010 | self-test "rejects checklist: a trigger quote not in its section / from a later part / from another file"; reading M2-01 and M2-02 against `requests.md` and `answers.md` | Verified, rechecked. M2-01 and M2-02 now ask only whether an update by ID is refused. The request says what staff and supervisors see; neither file says anything about updating another person's or region's case. `requests.md` and `answers.md` did not change. The saved spec audit (`results/spec-audit.json`) is the old one that flagged both; the owner runs it again. |
+| AC-010 | self-test "rejects checklist: a trigger quote not in its section / from a later part / from another file"; reading M2-01 and M2-02 against `requests.md` and `answers.md` | Verified, rechecked for the new fact. A search of `requests.md` and `answers.md` for batch, stream, chunk and memory finds nothing, so `S-04`'s requirement is still not stated. M2-01 and M2-02 did not change. The spec audit saved in `results/` is older than the new fact; the owner runs it again. |
 | AC-011 | Reading each check's source line                                                                                                    | Verified. Each names an OWASP, FastAPI, SQLAlchemy, Alembic, PostgreSQL or GDPR passage precisely.                                                                                                                                                          |
 | AC-012 | self-test tag rules; the 17 cited lines printed at `v0.15.2`; `git grep -i` of the references for each general check's topic | Verified. Every cited line matches its check; no general topic has a covering reference. Rechecked for M2-01 and M2-02: `security-fastapi.md:173` at `v0.15.2` covers object-level access, updates included. See the observation on `S-01` below. |
 | AC-013 | Reading `project/rubric.md`; self-test rubric rules                                                                                 | Verified. Six dimensions, four concrete levels each; documentation that does not match the code scores lower.                                                                                                                                              |
-| AC-014 | self-test "prompts: the stand-in rules appear once…", "no stand-in prompt holds text from the checklist or the rubric", "stand-in: the prompt holds…" | Verified, rechecked: the prompt now holds six rules and the stall count that covers both counted replies. |
-| AC-015 | self-test stand-in schemas; "stand-in: each valid action…", "a new_session command must start with a role and be in the last message", "next_request in versions A and C needs a cycle signed off in this milestone", "STATE.md fields are read across wrapped lines…" | Verified, rechecked. The action shapes and the sign-off check did not change; each of the three refusal lines now also says that rule 6 does not apply and rules 1 to 4 do. |
-| AC-016 | self-test "rule check: …" (3 cases), "schemas: each prompt takes a good answer", "schemas: standin-check refuses …"; reading `prompts/standin-check.md` | Verified against the fake `claude`, rechecked. Rule numbers 1 to 6 are accepted and 7 is refused. The prompt says when taking offered work adds a requirement, names the two rule 6 breaks with `adds` `false`, and says a new session sets the count back, as the design does. A reply that reached the limit is sent as the stand-in chose it. |
+| AC-014 | self-test "prompts: the stand-in rules appear once…", "no stand-in prompt holds text from the checklist or the rubric", "stand-in: the prompt holds…" | Verified, rechecked. The prompt now holds seven rules, every message since the last reply, and the replies already sent in the session. |
+| AC-015 | self-test stand-in schemas; "stand-in: each valid action…", "a new_session command must start with a role and be in the last message", "next_request in versions A and C needs a cycle signed off in this milestone", "STATE.md fields are read across wrapped lines…" | Verified, rechecked. The action shapes and the sign-off check did not change; each of the three refusal lines now says that rule 6 does not apply and the other rules do. |
+| AC-016 | self-test "rule check: …" (3 cases), "schemas: each prompt takes a good answer", "schemas: standin-check refuses …"; reading `prompts/standin-check.md` | Verified against the fake `claude`, rechecked. Rule numbers 1 to 7 are accepted and 8 is refused. The prompt still marks only a reply that adds a requirement, advice, or a fact not on the answer sheet; see `AC-073` for the two new faults. |
 | AC-017 | self-test "spec audit: …" (2 cases)                                                                                                 | Verified against the fake `claude`.                                                                                                                                                                                                                        |
 | AC-018 | self-test "image: …" (5 cases); reading `image/Dockerfile`                                                                         | Verified by reading and static checks. The image was not built (owner step).                                                                                                                                                                               |
 | AC-019 | `image/Dockerfile` header                                                                                                           | Verified. It says 2.1.319 holds both model names in its model table and 2.1.283 logged `unrecognized_model`.                                                                                                                                                |
@@ -91,12 +91,12 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-024 | self-test key cases (docker, redaction, scan and commit, loop, judge copy); fake smoke records                                      | Verified. The key goes by name only, is redacted in every record, and is cleaned or fails the attempt; no fake key in the fake smoke records.                                                                                                              |
 | AC-025 | self-test loop cases for A, B and C (one added); setup "run new gives each version its start workspace"                             | Verified. A and C start with `/scoper` at milestone 1 and the STANDARD cycle start later; B gets the request alone; no completion policy is chosen.                                                                                                       |
 | AC-026 | self-test "session: one process takes every turn, a background job outlives its turn…"                                              | Verified with the fake `claude`. The real behavior is the owner's smoke-run check 4 in the README.                                                                                                                                                         |
-| AC-027 | self-test loop cases for A, B, C and the version A stranger test; the new refused `next_request` case | Verified, rechecked. Each action is carried out as before; milestones 2 and 3 still refuse `next_request` until a new cycle is signed off. |
-| AC-060 | self-test "stand-in: a fourth reply in a row…", "a reply counts once toward a stall…", loop "… alone reaches the stall limit", "a mix of the two replies…", "another reply, a new session, and a reply that was never sent…", the version B stall case; reading `addsNothing`, `nextStallCount`, `askStandin` and `runSession`; the count applied to the saved smoke runs | Verified. "Continue." and "Use your best judgment." share one count, in any mix; the fourth is not sent and is recorded as `stalled` with the driver's reason and the stand-in's own answer. Any other reply and a new session set it to 0; an unsent reply does not change it; a numbered list counts once; a reply that also states a fact does not count. No turn, time or cost limit exists; the 60-second grace only bounds a process close after its session ends. On the saved runs the longest row is 1, 0 and 0 in `smoke-a` milestones 1 to 3, 4 in its stranger test and 1 in `smoke-b`. Replaces the evidence for the retired `AC-028`. |
+| AC-027 | self-test loop cases for A, B, C and the version A stranger test, and the background-job cases; the driver reproducer below | Verified for actions after a turn and after a wait for a command or a Monitor job. Not met while a background subagent runs: the driver does not get to the stand-in. See the finding **background subagent starts a turn**. |
+| AC-060 | self-test "stand-in: a fourth reply in a row…", "a reply counts once toward a stall…", loop "… alone reaches the stall limit", "a mix of the two replies…", "another reply, a new session, and a reply that was never sent…", the version B stall case; reading `addsNothing`, `nextStallCount`, `askStandin` and `runSession`; the count applied to the saved smoke runs | Verified, rechecked. "Continue." and "Use your best judgment." share one count, in any mix; the fourth is not sent and is recorded as `stalled` with the driver's reason and the stand-in's own answer. A wait neither adds to the count nor resets it. An unsent reply does not change it. No turn, time or cost limit applies to a run. Planted defect caught: a wait resets the count. |
 | AC-029 | self-test loop version A case; "scan and commit: … every change is committed without hooks"                                         | Verified.                                                                                                                                                                                                                                                  |
 | AC-030 | self-test loop cases                                                                                                                | Verified, rechecked at build identity `d0bf797633a2bafb` (every attempt record now carries `replaced`; snapshots unchanged).                                                                                                                               |
 | AC-031 | self-test "loop: a milestone runs from its previous snapshot; --again…", "loop: --again supersedes only done attempts…", "loop: after --again, failed and stopped attempts keep their status and no longer count…", the stall case extended with `--again`; stranger `--again` case; scratch milestone 2 stall run | Verified, rechecked for D17. A milestone still reruns from the previous snapshot, with and without `--again`; `--again` replaces every attempt of its part and later parts, whatever the status; a stalled milestone run again no longer ends the run; a run that stalls at milestone 1 or 2 after `--again` is refused the later milestones. Planted defects (only the named part replaced; the stranger `--again` replacing every part) fail 4 cases and 1 case. |
-| AC-032 | self-test loop version A case; session case | Verified, rechecked: the version A case asserts each session's record, `skillLoaded` included, and each action's fields. |
+| AC-032 | self-test loop version A case, session case and background-job cases; the driver reproducer below | Verified for commands and Monitor jobs: `waits` is on the action that follows the wait and is not repeated, and `waitMs` is the sum of the waits. **Failed** for a background subagent: the record says the wait ended as `turn` after a fraction of a second while the job still runs. See the finding **background subagent starts a turn**. |
 | AC-033 | self-test loop version B case; added version A stranger case                                                                        | Verified. Request alone, no role command, a handoff refused, no sign-off needed, its own snapshot, on A and B final workspaces.                                                                                                                             |
 | AC-034 | self-test "judge copies: …" (2 cases), "judge copy script: …", judge Docker case                                                    | Verified.                                                                                                                                                                                                                                                  |
 | AC-035 | self-test "docker: judge copies and judge sessions use random labeled names…"                                                       | Verified by captured commands.                                                                                                                                                                                                                             |
@@ -114,18 +114,29 @@ commands; no real Docker command ran, by the cycle's constraint.
 | AC-047 | self-test "summary: effort per version and milestone, judge cost, every disagreement…"                                              | Verified.                                                                                                                                                                                                                                                  |
 | AC-048 | self-test "summary: leaves out and names smoke runs … runs whose stand-in added to the answers"; the D17 summary and loop cases     | Verified, rechecked for D17: the coverage test compares the rule check with the driver's current attempts, so a run whose replaced failed or stopped attempt was not read is not left out. Planted defect (comparing every attempt) fails 2 cases.          |
 | AC-041 to AC-048 / design **Summary rules**, after the rework | the seven pre-existing summary cases; "summary: bias-check figures count …; the rules do not change"; reading `lib/summary.mjs` | Verified again. `lib/summary.mjs` changed (`versionRates` now calls `runRates`; the bias figures were added). The pre-existing cases still assert the same values (23.1 points, 17.1 against 13.3 points, the pair counts, difficulty, blinding, left-out runs, effort) and pass at build identity `a4128d1f0dd5c6c9` and again at `d0bf797633a2bafb`, where only the coverage test changed (D17). |
-| AC-049 | `lh2.mjs selftest` | Verified. 146 passed, 0 failed, at build identity `e76125b3a895968c`. |
-| AC-050 | The same 146 cases with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key | Verified. 146 passed over six parallel parts; no stand-in was called; no network violation reported by the sandbox. |
-| AC-051 | Reading `README.md` | Verified, reread for this rework. The commands and their order did not change. The stall definition names both counted replies and the rule that a fourth ends the run. |
-| AC-052 | Reading `README.md`; the key prompt and `unset` lines run in bash and zsh with a placeholder value | Verified. The key is typed; no command reads, prints or copies either env file; all 86 lines that name `lh2.mjs` and run it start with `EVAL_ENV_FILE=/dev/null`. |
-| AC-053 | Reading "What to look for in the smoke run"; its `jq` and `grep` commands run as written on the owner's real `smoke-a` and `smoke-b` records | Verified. Seven checks cover records and snapshots, handoffs, each role's skill, background jobs, the stall rule with the driver's new reason, finished work ending the request, and session totals. The new finished-work command prints all 29 `smoke-b` actions with the message before each. See the observation on the saved `smoke-a` values below. |
-| AC-054 | Every no-Docker, no-paid README command run as written | Verified. `selftest`, `framework build --check`, `status`, the no-command usage (exit 2) and the smoke-run commands ran as written. `summary` ran with its results folder pointed, in memory, at a temporary copy, so nothing was written among the owner's results. The key lines ran again with a placeholder value in bash and zsh, and `framework build` reports the tag already built. |
-| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD`; files newer than the cycle start outside the build folder               | Verified, rechecked at `496aaa0c`. Only this cycle's records, `CONTEXT.md` and `STATE.md` changed; `.idea/workspace.xml` is the IDE's ignored state, not a built file.                                                                                     |
+| AC-049 | `lh2.mjs selftest` | Verified. 159 passed, 0 failed, at build identity `6b646b385a69b7d2`. |
+| AC-050 | The same 159 cases with failing, logging stand-ins for `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`, no key | Verified. 159 passed over eight parallel parts; no stand-in was called. |
+| AC-051 | Reading `README.md` | Verified, reread for this rework, to the end. The order of the commands did not change. |
+| AC-052 | Reading `README.md`; the key prompt and `unset` lines run in bash and zsh with a placeholder value | Verified, rechecked. Every line that names `lh2.mjs` and runs it starts with `EVAL_ENV_FILE=/dev/null`; no command reads, prints or copies either env file. The key lines did not change. |
+| AC-053 | Reading "What to look for in the smoke run"; its commands run as written on the owner's saved runs | Verified except one sentence. The new commands for waits, background jobs and answers to assumptions run as written. **Failed:** the README says `turn` means that the agent started its next turn by itself, which is false while a background subagent runs. See the finding **background subagent starts a turn**. |
+| AC-054 | Every no-Docker, no-paid README command run as written | Verified. `selftest`, `framework build --check`, `status`, the no-command usage (exit 2) and the smoke-run commands ran as written. `summary` ran with its results folder pointed, in memory, at a temporary copy. |
+| AC-055 | `git status --short`; `git diff --name-only 8745aab5 HEAD` | Verified, rechecked at `9342f8c6`. Only this cycle's records, `CONTEXT.md` and `STATE.md` changed. |
 | AC-015, AC-027 / design D6 and **Stand-in** (`next_request`, starting cycle ID, reading `STATE.md`) | Reading `lib/standin.mjs` and `lib/driver.mjs` against the design; the stand-in and loop cases above; planted defects | Verified. The driver reads the starting cycle ID once per attempt, after the work volume is copied from the previous snapshot and the agent container starts, before the first session, and only for version A or C milestones. `WorkflowState` is the first such field; the cycle ID is the first `Id` in `## Active Work`; any white space may come between label and value. v0.15.2 keeps `Active Work` after sign-off "for traceability until `NEW_CYCLE` replaces them" (`PROTOCOL.md` line 327) and gives each cycle a new, never reused ID, as the check assumes. |
-| AC-062 | self-test "PLAN.md holds the same stand-in rules as the prompt, and no rule names a version", "the stand-in rules appear once in each stand-in prompt…"; a separate comparison of both files with the design's rules 4 and 6; reading `PLAN.md` | Verified. The list under "Its rules:" in `PLAN.md` equals `prompts/standin-rules.md` once white space is made equal: six rules, with the first-option fallback in rule 2, the shared stall count in rule 4 and the finished-work rule with its limit in rule 6. Rules 4 and 6 equal the design's text. |
+| AC-062 | self-test "PLAN.md holds the same stand-in rules as the prompt, and no rule names a version", "the stand-in rules appear once in each stand-in prompt…"; a separate comparison of both files with the design's rules 4 and 6; reading `PLAN.md` | Verified, rechecked. The list in `PLAN.md` equals `prompts/standin-rules.md` once white space is made equal: seven rules. Rules 1, 4, 6 and 7 equal the design's text. Planted defects caught: one word changed in the `PLAN.md` list, and a version named in both lists. |
 | AC-063 | self-test "session: a role command shows its skill loaded", the version A loop case; the built rule and a separate raw reading applied to every saved `smoke-a` role session | Verified. All 34 saved role sessions (12, 11 and 11 in milestones 1 to 3) count as loaded, none for another role; in each, the `init` event lists the role and there is one replay in the tagged form. The fake `claude` replays the same form. A missing half, a command named only in the arguments and a message that is not a replay do not count; the Skill tool alone does. The request says 23 sessions, which is milestones 1 and 2; milestone 3 finished later. |
 | AC-064 | Reading rule 6, the `next_request` line in `prompts/standin.md` and the rule check prompt; the `AC-062` cases | Verified as text, which is what the condition asks for. Rule 6 ends a request on a report of finished work with or without an offer, forbids "Continue." there, takes none of the offered work, answers a sign-off request first and names no version. Whether the model follows it shows only in the owner's next version B smoke run. |
 | AC-065 | Reading rule 6; self-test "next_request in versions A and C needs a cycle signed off…", loop "in version A a next_request before the sign-off is refused…", the version A and C loop cases | Verified. Rule 6 covers only the whole request and names one step, one role's part, a handed-over command and unfinished parts as outside it. In versions A and C a `next_request` before the sign-off never ends the milestone, its problem line points to rules 1 to 4, and the "Continue." after it is sent and counted. |
+| AC-066 | self-test background-job loop cases; planted defects; the driver reproducer; the real program against a mock API | **Failed.** Met for a command and a Monitor job: the driver sends nothing, asks nothing and counts nothing while the job runs. The wait has no condition on the version or the part, and every session goes through it. Not met for a background subagent: the driver takes the subagent's first event as the agent's next turn, and from then on no time limit applies. See the finding **background subagent starts a turn**. |
+| AC-067 | the same | **Failed.** The three endings work for a command and a Monitor job, each job has its own time limit over all waits, and the settle time holds. With a background subagent that does not end, the driver never asks the stand-in, so the run hangs. See the same finding. |
+| AC-068 | self-test "a turn that starts while the stand-in answers makes it answer again, with every message since the last reply" and the background-job cases; reading `messagesSince` and `runSession`; planted defect | Verified. The stand-in's prompt holds the message of every turn that ended since the driver last sent one, numbered when there are two or more. Planted defect caught: only the newest message shown (4 cases). |
+| AC-069 | the running-job rule applied through the build's `ClaudeSession` to every saved session; self-test session case; recordings of the real program | Recognizing running jobs: verified. 51 files, 110 turn ends, a job running only at turns 2 to 5 of `a-1/m1/a1/session-04.jsonl`. The real program reports a command, a Monitor job and a subagent in the same `background_tasks_changed` form. **Failed** for the last sentence: the fake `claude` has no background subagent, whose events come between the main agent's turns, so no case shows the defect. |
+| AC-070 | Reading rule 7, `prompts/standin.md` and `PLAN.md`; self-test "an assumption is answered before its message's command is passed on…", the `AC-062` cases | Verified as text and in the driver. Rule 7 makes a request to correct or confirm assumptions a question, answered before a command or `next_request`, and names no version. Whether the model follows it shows only in the owner's runs. |
+| AC-071 | Reading rule 1 and `prompts/standin.md`; the `AC-062` cases | Verified as text. Rule 1 limits an answer to facts about what the agent asked and names no version. |
+| AC-072 | Reading rule 7; self-test "an assumption is answered before…" and the prompt case on earlier replies; planted defects | Verified. The prompt lists the replies sent in this session, oldest first, and rule 7 answers each assumption once. Planted defects caught: an unsent reply listed; replies carried into a new session. |
+| AC-073 | Reading `prompts/standin-check.md`; self-test rule check cases; "schemas: standin-check refuses …" | Verified as text and against the fake `claude`. The prompt lists a volunteered fact under rule 1 and a skipped request under rule 7, both with `adds` `false`, except when every assumption was already answered. |
+| AC-074 | Reading `answers.md` and `checklist.md`; self-test "the check on reading an export in batches rests on what a monthly file holds"; planted defects | Verified. The fact is directly after "Supervisors send the monthly file to the funder.", with the owner's exact words, and is `S-04`'s trigger. The question of `S-04` did not change. Planted defects caught: the line before it removed, and the old trigger put back. |
+| AC-075 | The README's job command run as written on the owner's saved runs, compared with the job events in every session file | Verified. It lists `a-1/m1/a1/session-04.jsonl` (Monitor) and `smoke-a/m2/a1/session-04.jsonl` (command), which are all the sessions with a background job. |
+| AC-076 | The content identity of `results/` before and after; the plan's value from before the rework | Verified. 83 files, `e43a60b22316a08f` each time. |
 | AC-056 | self-test static scan (2 cases); `grep` for `long_horizon_evals_v1`, `evals/`                                                       | Verified. Mentions are source comments and one error message; the version C build reads its own patch copy.                                                                                                                                                |
 | AC-057 | self-test "summary: bias-check figures count the failed, stopped and superseded attempts …"; `lh2 summary` with no results; reading `biasAttempts` and `renderBias` | Verified. On recorded results: A 1 failed, 1 stopped, 1 superseded; B 1 failed, from a run left out for a missing rule check; C 0, 0, 0; a smoke run's failed attempt and a `running` attempt are not counted. Each attempt is listed with run, part, number, status and the first line of its reason in `summary.md`; `summary.json` keeps the whole reason. With no results, every count is 0. Planted defects caught: smoke runs counted, left-out runs not counted. Rechecked after D17: the count still reads every attempt by status, so a replaced failed or stopped attempt counts (see the D17 row); `lh2 summary` with no results still gives 0, 0, 0. |
 | AC-057 / design D15 and **Run records** (`--again` supersedes only `done` and `stalled` attempts) | loop cases "--again supersedes only done attempts; failed and stopped attempts keep their status and reason" (Developer) and the stall case extended with `--again` (this report); reading `replaceAttempts` (was `supersede`) and `markUnfinished` | Verified, rechecked after D17. After `--again`: `m1 a1 superseded`, `m2 a1 failed`, `m2 a2 stopped`, `m1 a2 done`, with both reasons kept and `status` showing them; a stalled milestone 1 and the stranger attempt on it become `superseded`, the stranger snapshot is removed and the run no longer ends there. A `running` attempt is marked `failed` before the next attempt starts. Planted defects caught earlier: every attempt superseded; stalled attempts not superseded. |
@@ -153,7 +164,10 @@ is charged to `lib/driver.mjs` only (`supersede`, now `replaceAttempts`).
 Developer cases (two new loop cases, the extended `--again`, rule check and
 summary cases, and the `makeRun` and `redo` helpers in
 `test/cases/judge.mjs`) are reused coverage; this reconciliation added no
-scenario. The smoke-run rework's Developer cases (stall count, refused
+scenario. The Developer cases of the rework after the first study runs (background
+jobs, assumptions, `S-04`) are reused coverage as well, and that reconciliation
+added no scenario: its recordings of the real program, its driver reproducer and
+its planted defects are executions. The smoke-run rework's Developer cases (stall count, refused
 `next_request`, rule text, skill record) are reused coverage too, and this
 reconciliation added no scenario. The scratch milestone 2 stall run, the no-op hook run and the
 D17 planted-defect runs are executions, not added scenarios. The rework's
@@ -166,6 +180,82 @@ added scenarios. The reconciliation after the comment-only correction added
 no scenario.
 
 ## Execution Evidence
+
+### Reconciliation after the first study runs (D21 to D23)
+
+Run on 22 Dec 2026 at `HEAD` `9342f8c6`, every Node command with
+`EVAL_ENV_FILE=/dev/null` and no API key. Build identity `6b646b385a69b7d2`
+before and after. Result: one defect, in the design's turn rule. Everything
+else passes.
+
+- `node .standards/bin/check.mjs` at entry reported 11 problems, all of them
+  this report being `COMPLETE` without `AC-066` to `AC-076`.
+- Reading, against D21 to D23, **Background jobs**, **Stand-in rules**,
+  **Stand-in** and **Stand-in rule check**: the changed parts of
+  `lib/claude.mjs`, `lib/driver.mjs`, `lib/standin.mjs`, `lib/prompts.mjs` and
+  `lib/config.mjs`, the three stand-in prompts, the changed cases and project
+  files, `PLAN.md`'s rules and the README. The code matches the design.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`:
+  exit 0, "159 passed, 0 failed", about 50 s.
+- The same cases in eight parallel parts with failing, logging stand-ins for
+  `docker`, `claude`, `curl`, `wget`, `nc` and `ssh` first on `PATH`: 8, 8, 7,
+  7, 9, 10, 77 and 33 passed (159), 0 failed, 0 stand-in calls.
+- **The real Claude Code 2.1.319** with the build's session flags, against a
+  mock API on this computer (no paid call possible, no Docker, macOS and not the
+  study container):
+  - A job that ends while the agent is idle makes Claude Code start a turn by
+    itself: `background_tasks_changed` with an empty list, then `init` 9 to
+    16 ms later. Seen for a command, a Monitor job and a subagent. This answers
+    the open question in the scope's Assumptions and the design's Risks.
+  - An `Agent` call that does not set `run_in_background` runs in the
+    background. It shows as a job with `task_type` `local_agent`.
+  - A background subagent prints `assistant` and `user` events with a
+    `parent_tool_use_id` after the main agent's `result` and before the next
+    `init`.
+  - Every turn of the main agent opened with `init`.
+- The recording of the subagent, played through the build's `ClaudeSession`: at
+  the main `result` the session is idle with 1 turn started. The subagent's
+  first event makes it not idle with 2 turns started, and the real `init` makes
+  3.
+- The driver with a 500 ms time limit and a job that never ends. A command: the
+  wait ends as `time limit` after 503 ms, the stand-in is asked at about 0.6 s,
+  and the milestone ends as `done`. A subagent: the wait ends as `turn` after
+  about 200 ms, and the stand-in had not been asked when the run was stopped at
+  8 s.
+- Planted defects, each served in memory (no file edited) and run against the
+  cases that cover it. The unchanged files pass through the same runner. All 17
+  were caught, with the number of failed cases:
+  - waiting: a limit for each wait instead of each job (2), no settle time (3),
+    a wait that resets the stall count (1), housekeeping jobs waited for (1), no
+    wait at all (8), any system event making the stand-in's answer out of date
+    (4);
+  - records and messages: `waits` repeated on later lines (5), `waitMs` left out
+    (3), only the newest message shown (4), an unsent reply listed (1), replies
+    carried into a new session (1);
+  - rules and project files: six rule numbers (2), the refusal naming rules 1 to
+    4 (2), one word changed in `PLAN.md`'s list (1), a version named in both
+    lists (1), the line before the `S-04` fact removed (2), `S-04`'s old trigger
+    put back (1).
+- README commands: the job command, the `waits` command (no lines on the saved
+  runs, which hold no waits), the assumptions command, `status`, the no-command
+  usage (exit 2) and `framework build --check` (exit 0, `030c5201a315…`,
+  "Nothing was saved") ran as written. `lh2 summary` on a temporary copy of the
+  run records: exit 0, `a-1` left out for its missing rule check and the four
+  smoke runs left out. The copy was then removed.
+- Workflow-ID scan of the build's files, `PLAN.md` and `results/` aside: no
+  lines.
+- Limits: no saved run holds a background subagent; the two saved `Agent`
+  calls, in `smoke-b`, set `run_in_background` to `false`. So the defect is
+  shown with the real program and the real driver, not with a study run. No real
+  stand-in call ran, so whether the model follows rules 1 and 7 is not shown
+  here.
+- Reuse: the framework build, image, judge, summary, Docker commands,
+  redaction, scan, requests and rubric did not change, and nor did `CONTEXT.md`
+  or the tags. So the evidence below for `AC-001` to `AC-009`, `AC-011` to
+  `AC-013`, `AC-017` to `AC-026`, `AC-029` to `AC-031`, `AC-033` to `AC-048`,
+  `AC-056` to `AC-059` and `AC-063` to `AC-065` stays valid, and the self-test
+  part of it passes again above. `S-04` keeps its tag and its trigger stays in
+  `answers.md`, so the summary's groups and counts do not change.
 
 ### Reconciliation after the smoke-run rework
 
@@ -520,7 +610,39 @@ build identity `4313091c40908571` at `HEAD` `79eb473b`, on 21 Dec 2026.
 
 ## Open Findings and Dependencies
 
-No open finding, blocking question or later-role dependency.
+One open finding. No blocking question or later-role dependency.
+
+- **Open: background subagent starts a turn.** Owner: Architect,
+  `ARCHITECTURE`, recovery frame 2. Affects `AC-066`, `AC-067`, `AC-069`,
+  `AC-027`, `AC-032` and `AC-053`.
+  - Cause: the design's **Background jobs**, "Turns", says that a turn also
+    starts "at any `assistant` or `user` event that comes after a `result`".
+    `ClaudeSession` in `lib/claude.mjs` does this. A background subagent prints
+    such events, with a `parent_tool_use_id`, while the main agent is idle.
+  - Effect: the wait ends as `turn` at the subagent's first event. The driver
+    then waits for a `result` with no time limit, so a subagent that does not
+    end hangs the run. When the subagent ends, the run goes on, but `waits` and
+    `waitMs` are too short and the ending is wrong. By reading: a subagent event
+    that comes while the stand-in answers also throws away a paid answer.
+  - Why it matters: `Agent` runs in the background unless the agent says
+    otherwise, in every version. Versions whose agent uses subagents more would
+    be affected more.
+  - Reproducer: the real event order was `init`, `background_tasks_changed`
+    (`local_agent`), main `assistant`, `result`; then subagent `user` and
+    `assistant` events with a `parent_tool_use_id`, about every 1.5 s; then
+    `task_updated`, `task_notification`, `background_tasks_changed` (empty) and
+    `init`. A session process that prints this order and keeps printing subagent
+    events, run with a job limit of 500 ms, never gets a stand-in call. The same
+    process with a plain command does, after 503 ms.
+  - Required correction: an event of a subagent does not start a turn of the
+    main agent. In every recording and all 110 saved turns the main agent's turn
+    opens with `init`. The README's meaning of `turn` must hold (its
+    sentence on what the first wait shows can go, since the answer is now known),
+    and the fake
+    `claude` must be able to replay a background subagent in the real order,
+    with a case that ends at the time limit. The scope's Assumptions and the
+    design's Risks can also record that Claude Code does start a turn by itself
+    when a job ends.
 
 - Non-blocking observation, `AC-053` and `AC-063`: the saved `smoke-a`
   `sessions.jsonl` files keep `"skillLoaded":false`, as the design says, because
@@ -530,9 +652,9 @@ No open finding, blocking question or later-role dependency.
   A or C, the rule check sees only the agent's message and the "Continue." that
   followed, so it may list that reply under rule 6. The entry has `adds`
   `false`, which never leaves a run out of the summary.
-- For the owner, outside this cycle's work: run the spec audit again (M2-01,
-  M2-02), and a new version B smoke run under a new name, because `smoke-b`
-  already exists. Only that run shows whether the stand-in follows rule 6.
+- For the owner, after final review: run the spec audit again (`S-04`), then
+  milestone 1 of `a-1`, `b-1` and `c-1` again with `--again`. Not before the
+  open finding is fixed.
 
 - Resolved, verified at `HEAD` `2e37ece5`, build identity
   `d0bf797633a2bafb`: **after `--again`, a run that ends early could never
@@ -593,33 +715,26 @@ No open finding, blocking question or later-role dependency.
 
 ## Resume or Handoff
 
-Full verification is complete for recovery frame 1 (the owner's smoke-run
-rework). Every current acceptance condition has current evidence at `HEAD`
-`496aaa0c`, build identity `e76125b3a895968c`; none is pending a later role.
-The frame's `RerunThrough` is `REVIEWING_FINAL`, so it stays on the stack and
-the reruns continue with `REVIEWING_IMPLEMENTATION`, review kind
-`IMPLEMENTATION`, then `DOCUMENTING` and `REVIEWING_FINAL`, before the workflow
-resumes at `SYNCHRONIZING`.
+The full verification for recovery frame 1 is not finished. The open finding
+goes to Architect (`ARCHITECTURE`, recovery frame 2). When Tester resumes:
 
-For the review:
+1. Read the corrected turn rule and Developer's change, and check that the hash
+   of every other build file is still the one in Assessed Inputs.
+2. Repeat what the correction makes out of date: the self-test, the waiting and
+   record planted defects, the subagent reproducer with a job limit, the
+   recording's event order against the fake `claude`'s, the running-job rule on
+   the saved runs, and the README's text on waits.
+3. Update the `AC-027`, `AC-032`, `AC-053`, `AC-066`, `AC-067` and `AC-069`
+   rows. The other rows stay valid while their files do not change.
+4. Finish the full gate, then hand off to `REVIEWING_IMPLEMENTATION`, review
+   kind `IMPLEMENTATION`. Frame 1 stays on the stack through `REVIEWING_FINAL`.
 
-- Inputs: the records and hashes in Assessed Inputs, and the build folder
-  `graveyard/long_horizon_evals_v2/`, which Git ignores; recompute its identity
-  with the command there. `results/` holds the owner's paid smoke runs: read it
-  only.
-- The rework: the `AC-010`, `AC-016`, `AC-053`, `AC-060` and `AC-062` to
-  `AC-065` rows, and the smoke-run reconciliation under Execution Evidence.
-- Tester-owned test changes: none in this reconciliation. Earlier ones are in
-  Scenario Budget.
-- Limits: no real Docker command, image build, PostgreSQL service or paid model
-  call ran here, by the cycle's constraints. The owner's saved smoke runs show
-  handoffs, skill loading and session totals working with the real Claude Code,
-  under the earlier stand-in rules.
+Tester-owned test changes: none in this reconciliation. Earlier ones are in
+Scenario Budget.
 
-No Tester assignment was suspended for the current frame 1 (pushed from
-`SYNCHRONIZING` after this report was complete). Suspended Assignment 1 below
-belongs to an earlier frame 1 (workflow IDs in build comments), which closed
-when that assignment finished.
+Suspended Assignment 2 below is the current one. Suspended Assignment 1 belongs
+to an earlier frame 1 (workflow IDs in build comments), which closed when that
+assignment finished.
 
 ### Suspended Assignment 1
 
@@ -639,3 +754,12 @@ Fingerprints for the comment-only check. Build folder without `PLAN.md`,
 `lib/standin.mjs` `7b1e4e375f1f`, `test/local-env.mjs` `3fda997296be`. If
 these still match, every result above stays valid except the build identity
 and the self-test run, which are repeated.
+
+### Suspended Assignment 2
+
+`Recovery Frame`: `2` `Recovery Reason`:
+`The design's turn rule counts any assistant or user event after a result as a new turn. A background subagent prints such events while the main agent is idle, so the driver's wait ends at once, no time limit applies, and a subagent that never ends hangs the run (AC-066, AC-067).`
+`Purpose`: `FULL` `Target`: `NONE` `Assessed Inputs`:
+`HEAD 9342f8c6; build identity 6b646b385a69b7d2; scope 2201dc8044ee, design 672ac5c7e107, plan 9be3a9c5ec4a, CONTEXT dd2b24bdced2, PLAN.md e6e83cb0d465; results e43a60b22316a08f; tag 030c5201`
+`Next Action`:
+`Reconcile the corrected turn rule (REVERIFY): repeat the four steps under Resume or Handoff, then finish the full gate and hand off to Reviewer.`

@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`DEV-019 to DEV-023 implement AC-066 to AC-076: the driver waits for background jobs, the stand-in rules 1, 6 and 7, the S-04 fact and the README checks. Tester verifies the full build; the reruns continue through final review.`
+`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `ARCHITECTURE` `Reason`:
+`The design's turn rule counts any assistant or user event after a result as a new turn. A background subagent prints such events while the main agent is idle, so the driver's wait ends at once, no time limit applies, and a subagent that never ends hangs the run (AC-066, AC-067).`
 
 ## Recovery
 
@@ -38,6 +38,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `From`: `SYNCHRONIZING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
 `Owner rework after the first study runs: the driver waits while the agent's background jobs run instead of counting a stall, the stand-in answers a request to correct assumptions before a handoff and volunteers no other facts, and S-04 gets a trigger fact that supports it.`
 `ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `REVIEWING_FINAL`
+
+### Frame 2
+
+`From`: `TESTING` `Owner`: `ARCHITECTING` `FailureType`: `ARCHITECTURE` `Reason`:
+`The design's turn rule counts any assistant or user event after a result as a new turn. A background subagent prints such events while the main agent is idle, so the driver's wait ends at once, no time limit applies, and a subagent that never ends hangs the run (AC-066, AC-067).`
+`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
