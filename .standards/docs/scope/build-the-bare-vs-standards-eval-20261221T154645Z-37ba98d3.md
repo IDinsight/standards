@@ -167,13 +167,19 @@ treated the same.
 - `AC-015`: Each stand-in action is one of `reply`, `new_session`,
   `next_request` or `stalled`, with a one-line reason. A `new_session` action
   carries the next role's command exactly as the agent wrote it.
-- `AC-061`: The stand-in's rules say that when the agent reports the work on the
-  request done and only offers more work beyond it, the stand-in takes none of
-  that work and chooses `next_request`. When the agent also asks for a sign-off,
-  the stand-in signs off first. The rule names no version.
+- `AC-064`: The stand-in's rules say that when the agent reports all the work on
+  the request done and asks nothing about that work, the stand-in chooses
+  `next_request`, and does not reply "Continue." This holds whether or not the
+  agent offers more work beyond the request, and the stand-in takes none of the
+  work offered. When the agent also asks for a sign-off, the stand-in signs off
+  first. The rule names no version.
+- `AC-065`: The rule in `AC-064` covers only the whole request. A report that one
+  step or one role's part is done does not count as finished work on the request.
+  In versions A and C, a milestone still ends only after its cycle is signed off.
 - `AC-062`: The plan and the stand-in prompt state the same stand-in rules. Both
-  hold the rule in `AC-061`, the stall count in `AC-060`, and the rule that the
-  stand-in picks the agent's first option when the agent recommends none.
+  hold the rule in `AC-064` with its limit in `AC-065`, the stall count in
+  `AC-060`, and the rule that the stand-in picks the agent's first option when
+  the agent recommends none.
 - `AC-016`: The stand-in rule check reads every stand-in reply of a run and
   lists each reply that breaks the stand-in rules. It marks each listed reply
   that adds a requirement, advice, or a fact not on the answer sheet.
@@ -396,6 +402,8 @@ study's files are deleted.
 
 - `AC-028`: Replaced by `AC-060`. The stall rule counted "Continue." replies
   alone; it now also counts "Use your best judgment." replies.
+- `AC-061`: Replaced by `AC-064`. The rule ended a finished request only when the
+  agent also offered more work; it now ends one with or without an offer.
 
 ## Assumptions
 

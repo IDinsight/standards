@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `DEVELOPING` `FailureType`: `SCOPING` `Reason`:
-`AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
+`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`Scope corrected: AC-064 replaces AC-061 and ends a finished request with or without an offer of more work; AC-065 is new and limits that rule to the whole request; AC-062 now names both. The design must cover them (rules 4 and 6, rule check, risks); then frame 2 resumes at DEVELOPING.`
 
 ## Recovery
 
@@ -44,7 +44,7 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 `From`: `DEVELOPING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
 `AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
-`ResumeAt`: `DEVELOPING` `RerunThrough`: `NONE`
+`ResumeAt`: `DEVELOPING` `RerunThrough`: `ARCHITECTING`
 
 ## Outstanding Obligations
 
