@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`Frame 1 correction is done: M2-01/M2-02 on updates only, the skill-loaded check, six stand-in rules, and one stall count. Reverify the affected acceptance conditions; reruns go through REVIEWING_FINAL.`
+`Kind`: `FORWARD` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
+`Frame 1 rework verified: all current acceptance conditions have current evidence and the self-test passes 146 of 146. Review kind IMPLEMENTATION; reruns continue through REVIEWING_FINAL.`
 
 ## Recovery
 
