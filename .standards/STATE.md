@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`Scope corrected: AC-060 replaces AC-028 and counts "Use your best judgment." with "Continue." replies; AC-061 to AC-063 are new (offers of more work, plan and prompt match, skill-loaded record). The design must cover all four; then frame 2 resumes at DEVELOPING.`
+`Kind`: `RESUME` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Design corrected for AC-060 to AC-063 (D18, D19, Stand-in rules, Stand-in, Skill-loaded record, Build Plan step 15). Frame 2 is closed; Developer resumes the owner rework in frame 1.`
 
 ## Recovery
 
@@ -39,12 +39,6 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Owner rework: narrow checklist checks M2-01 and M2-02 to updates only (AC-010), fix the skill-loaded check for the role command that Claude Code 2.1.319 replays, add a stand-in rule that ends a request when the agent only offers work beyond it, and count "Use your best judgment." replies toward the stall limit.`
 `ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `NONE`
-
-### Frame 2
-
-`From`: `DEVELOPING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
-`AC-028 bases the stall rule on "Continue." replies alone and allows no other turn limit, but the owner now wants "Use your best judgment." replies to count toward the same limit of 3 in a row; the design repeats the old rule.`
-`ResumeAt`: `DEVELOPING` `RerunThrough`: `ARCHITECTING`
 
 ## Outstanding Obligations
 

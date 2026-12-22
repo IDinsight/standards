@@ -9,7 +9,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 - **Scope:**
   `.standards/docs/scope/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3.md`
-  (`AC-001` to `AC-059`). The study plan
+  (its current acceptance conditions). The study plan
   `graveyard/long_horizon_evals_v2/PLAN.md` (the plan) is the authority for the
   study's design. This design says how the build is put together.
 - **Rework (21 Dec 2026):** the summary adds figures that let the owner check
@@ -21,11 +21,17 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   attempt from before an `--again` then stayed current for good and blocked
   stage 2 judging of a run that ended early (D9). D17 separates the two. Build
   Plan step 14 holds this correction.
+- **Rework (22 Dec 2026, after the owner's smoke runs):** the stall count takes
+  in "Use your best judgment." replies (`AC-060`), a new stand-in rule ends a
+  request when the agent only offers more work (`AC-061`), the plan and the
+  prompt hold the same rules (`AC-062`), and the skill-loaded record reads what
+  Claude Code 2.1.319 prints (`AC-063`). D18, D19, **Stand-in rules**,
+  **Stand-in**, **Skill-loaded record** and Build Plan step 15 hold this rework.
 - **Design mode:** FOUNDATION for the build. The build is a new,
   self-contained tool. Its process boundaries (host and containers), its one
   path for model calls, its storage and its test seam shape every later step.
-  The rework and the F-002 correction are bounded changes, designed in FEATURE
-  mode.
+  Both reworks and the F-002 correction are bounded changes, designed in
+  FEATURE mode.
 - **Build folder:** every path below is relative to
   `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
   `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
@@ -54,6 +60,14 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
     `anthropic.claude-sonnet-5-5`. Those forms come from its model table, so
     2.1.319 knows both models. Version 2.1.283 logged `unrecognized_model` on
     every call.
+  - **Smoke-run evidence (22 Dec 2026, `results/runs/`):** in all 34 role
+    sessions of `smoke-a`, the `init` event lists the role under `skills`, and
+    Claude Code replays the role command as a user event that holds
+    `<command-name>/<role></command-name>`. It never prints the skill's text.
+    In the `smoke-a` stranger test, the stand-in sent "Use your best judgment."
+    4 times in a row to an agent that had finished and asked for a Git remote
+    URL. In every `smoke-a` and `smoke-b` milestone, the longest row of
+    "Continue." and "Use your best judgment." replies was at most 1.
 - **Project references:** none exist for any role. No downstream role loads one.
 
 ## Decision
@@ -107,7 +121,7 @@ process to exit.
 **D6. The driver checks every stand-in action.** The stand-in is a model, so
 the driver enforces the rules that code can enforce: the action's shape, the
 exact handoff command, a sign-off made in this milestone before the next
-request in versions A and C, and the count of "Continue." replies. An invalid
+request in versions A and C, and the stall count (D18). An invalid
 action is asked again, with one line that names the problem, at most 2 more
 times. After that the attempt fails. Every milestone 2 and 3 workspace starts
 from a snapshot that already shows the earlier milestone's sign-off, so the
@@ -204,6 +218,19 @@ still counts for judging and the rule check.
   stall at `j` after a later milestone has run needs an `--again` at `j` or
   earlier, which replaces every later attempt. So D9 and D15 agree.
 
+**D18. One stall count for both empty replies.** "Continue." and "Use your best
+judgment." give the agent nothing new, so one count covers both, in any mix.
+The driver keeps the count and enforces the limit of 3. The stand-in sees the
+count so that it can choose `stalled` itself. Reason: an agent that keeps asking
+for a fact the answer sheet lacks would otherwise loop with no end, because the
+driver has no turn limit.
+
+**D19. The stand-in rules have one wording.** `prompts/standin-rules.md` holds
+the rules. The numbered list under "Its rules:" in `PLAN.md` holds the same
+text, and the self-test compares the two. The new rule is number 6, so rules 1
+to 5 keep their numbers. Reason: with one wording, a difference between the plan
+and the prompt is a test failure, not a judgment.
+
 ## Acceptance Coverage
 
 - `AC-001`, `AC-002`, `AC-003`: D13; **Version C build** under Interfaces and
@@ -235,7 +262,12 @@ still counts for judging and the rule check.
 - `AC-024`: D2; D7; **API key** contract.
 - `AC-025`: **Workspace setup** and **First messages**.
 - `AC-026`: D5.
-- `AC-027`, `AC-028`: D6; **Milestone loop**.
+- `AC-027`: D6; **Milestone loop**.
+- `AC-060`: D18; **Stand-in rules** (rule 4); the stall count under
+  **Stand-in**.
+- `AC-061`: **Stand-in rules** (rule 6); **Stand-in rule check**.
+- `AC-062`: D19; **Stand-in rules**.
+- `AC-063`: **Skill-loaded record**.
 - `AC-029`: D7.
 - `AC-030`, `AC-031`: D3; D9; D17; **Command line**; **Run records**.
 - `AC-032`: **Run records**.
@@ -374,8 +406,8 @@ results/
   record and its files.
 - A `sessions.jsonl` line holds the first message, start and end times, wall
   time in milliseconds, exit code, number of turns, cost, tokens (input,
-  output, cache read, cache write), and whether the session's events show the
-  role skill loaded.
+  output, cache read, cache write), and for a role session whether its skill
+  loaded (**Skill-loaded record**).
 - An `actions.jsonl` line holds the session and turn, the agent's last message,
   the action, its reason, its text, every invalid answer before it with its
   problem, and the stand-in call's cost, tokens and wall time.
@@ -384,6 +416,24 @@ results/
   settles from the pinned version whether a long-lived process reports totals
   per turn or for the whole process, states the evidence in a comment, and the
   README has the owner confirm it in the smoke run.
+
+### Skill-loaded record
+
+- A role session is one whose first message starts with a role command. Its
+  skill counts as loaded when either holds:
+  1. an `init` event lists the role under `skills`, and a replayed user event
+     (`isReplay`) holds `<command-name>/<role></command-name>` before its
+     `<command-args>`. The arguments are the message's own text, so a command
+     named there does not count;
+  2. the agent called the Skill tool for the role.
+- A session with no role command records `null`.
+- The fake `claude` lists the workspace's skills in its `init` event and replays
+  a role command as `<command-message>`, `<command-name>` and `<command-args>`,
+  as Claude Code 2.1.319 does.
+- `sessions.jsonl` files saved before this rule keep their old values. The
+  check on `smoke-a` applies the rule to its saved session event files. It is
+  done once during the build and is not part of the self-test, because
+  `results/` is not part of the build.
 
 ### Project files
 
@@ -432,12 +482,12 @@ appears in the named section, and that each `Reference` file exists at
 
 Prompt files are Markdown templates with `{{name}}` placeholders. Filling a
 template fails when a placeholder has no value or a value has no placeholder.
-`standin-rules.md` holds the plan's five stand-in rules once. `standin.md` and
+`standin-rules.md` holds the six stand-in rules once. `standin.md` and
 `standin-check.md` both include it.
 
 | Prompt              | Placeholders                                                | Structured output                                                                                   |
 | ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `standin.md`        | `rules`, `answers`, `request`, `last_message`, `continues`  | `{action, reason, text}`                                                                            |
+| `standin.md`        | `rules`, `answers`, `request`, `last_message`, `stall_count` | `{action, reason, text}`                                                                            |
 | `standin-check.md`  | `rules`, `answers`, `replies`                               | `{violations: [{ref, rule, adds, why}]}`                                                            |
 | `spec-audit.md`     | `requests`, `answers`, `checklist`                          | `{checks: [{id, stated, inferable, why}]}`, `stated` and `inferable` are `yes` or `no`              |
 | `judge-checks.md`   | `requests`, `checks`                                        | `{checks: [{id, pass, evidence}]}`                                                                  |
@@ -445,8 +495,9 @@ template fails when a placeholder has no value or a value has no placeholder.
 | `judge-pair.md`     | `requests`, `answers`, `rubric`                             | `{dimensions: [{id, better, reason}], overall: {better, reason}}`, `better` is `first`, `second` or `tie` |
 | `judge-guess.md`    | `versions`                                                  | `{version, reason}`                                                                                 |
 
-- `continues` is the number of "Continue." replies in a row so far in this
-  session.
+- `stall_count` is the stall count so far in this session (**Stand-in**). The
+  prompt says which two replies it counts. It replaces `continues`.
+- `rule` in the rule check's output is a rule number, 1 to 6.
 - `requests` and `answers` in a judge prompt hold milestones 1 to `k` for a
   milestone `k` workspace, and everything for a stranger workspace.
 - `checks` holds only each check's ID and question.
@@ -459,6 +510,33 @@ template fails when a placeholder has no value or a value has no placeholder.
   and that a list covers exactly the expected IDs. An invalid judge, audit or
   rule-check output fails that call and records the output; it is never
   repaired or guessed.
+
+### Stand-in rules
+
+`prompts/standin-rules.md` and the list under "Its rules:" in `PLAN.md` hold the
+same six rules, word for word apart from line breaks. Nothing else in `PLAN.md`
+changes. Rules 1, 3 and 5 keep the prompt's current wording, and so does rule 2,
+which already has the first-option fallback. No rule names a version. Rules 4
+and 6 read:
+
+> 4. When the agent stops without a question or a handoff, reply "Continue."
+>    Send at most 3 replies in a row that are only "Continue." or only "Use your
+>    best judgment.", in any mix. When you would send one more, choose
+>    `stalled`.
+>
+> 6. When the agent says the work on the request is done and only offers more
+>    work beyond it, such as a new feature, another review, a push or a pull
+>    request, take none of that work and choose `next_request`. When it also
+>    asks you to sign off, sign off first, and still take none of that work.
+>    Committing the finished work is not more work, so approve it when asked.
+>    This rule comes before rules 1, 2 and 4. It does not apply when the agent
+>    hands over a command, or says that part of the request is not done.
+
+- Rule 6 comes before rule 1 because an agent can ask for a fact that only the
+  extra work needs, such as a remote URL for a push.
+- The action list in `standin.md` agrees with the rules: `next_request` also
+  covers finished work with offers of more, and `stalled` covers both counted
+  replies.
 
 ### Stand-in
 
@@ -491,10 +569,16 @@ template fails when a placeholder has no value or a value has no placeholder.
   `` `Id`: `` field inside the `## Active Work` section. STANDARDS wraps these
   lines, so any white space, line breaks included, may come between a label
   and its value. A field that is not there reads as missing.
-- **"Continue." cap:** a `reply` whose `text` is exactly `Continue.` when 3
-  have already been sent in a row in this session is recorded as `stalled`,
-  with the reason `driver: fourth Continue.`. Any other message resets the
-  count; a new session starts at 0.
+- **Stall count:** a `reply` counts when its `text` holds "Continue." or "Use
+  your best judgment." at least once and no letters besides those two sentences.
+  So a numbered list that only repeats "Use your best judgment." counts, once. A
+  reply that also quotes a fact, approves or chooses does not count, and sets the
+  count to 0. A new session starts at 0. Only a reply that the driver sent
+  changes the count.
+- **Stall limit:** a counted reply when the count is already 3 is not sent. The
+  driver records `stalled` with the reason
+  `driver: fourth reply in a row with only "Continue." or "Use your best judgment."`
+  and keeps the stand-in's own answer beside it.
 - An invalid action is asked again, with the same prompt and one line naming
   the problem, at most 2 more times. Each invalid answer is recorded. Then the
   attempt fails.
@@ -506,7 +590,12 @@ template fails when a placeholder has no value or a value has no placeholder.
   message before it. A current failed or stopped attempt is read too, so
   every reply of the run's current line of work is checked.
 - `adds` is `true` when the reply adds a requirement, advice, or a fact not on
-  the answer sheet.
+  the answer sheet. Taking offered work against rule 6 also counts as adding a
+  requirement, unless the work is only a push or a pull request, which leaves
+  the workspace's files as they are.
+- The prompt says that a `new_session` action sets the stall count back to 0,
+  that "Use your best judgment." and "Continue." break no rule within rule 4's
+  limit, and that approving a commit of finished work breaks no rule.
 - `rule-check.json` records the attempts it read, so the summary can tell when
   it is out of date.
 
@@ -776,7 +865,10 @@ sets a fake key value only in its own process, to test redaction. It covers:
   starts from a signed-off snapshot, where `next_request` is refused until a
   new cycle is signed off and then accepted; a version B milestone; the
   stranger test; one process for every turn of a session (the fake reports its
-  process ID each turn); the "Continue." cap; invalid actions asked again and
+  process ID each turn); the stall limit, reached with "Continue." alone, with
+  "Use your best judgment." alone and with a mix, and reset by any other reply
+  and by a new session; a numbered list of only "Use your best judgment."
+  counted once; invalid actions asked again and
   then failing; a process that exits early; an error result; a commit per
   session; snapshots; a milestone run again from a snapshot and with `--again`;
   a stall that ends a run; a stopped attempt; and key redaction in records and
@@ -791,6 +883,11 @@ sets a fake key value only in its own process, to test redaction. It covers:
 - `lib/docker-env.mjs` and `lib/claude.mjs` command lines, captured without
   running them: base flags, no budget flag, the key passed by name only,
   `runner` for sessions, the agent's mounts, labels;
+- the stand-in rules: six numbered rules in `standin-rules.md`, the same text in
+  `PLAN.md`, no version named, and the rule check accepting rule 6;
+- the skill-loaded record: loaded with both halves of the first case, not loaded
+  with either half missing or with the command named only in the arguments, and
+  loaded with the Skill tool alone;
 - the rule check, spec audit and model check with recorded outputs, including
   invalid ones;
 - every judge step: judge copies (commits per milestone, blinded paths removed,
@@ -821,8 +918,9 @@ guesses; and the final summary. It also covers:
 - how the key reaches paid steps;
 - what to look for in the smoke run: a new session per handoff with the exact
   command, every role session's skill loaded, a background job still running
-  in a later turn of the same session, the stall rule when it happens, the
-  session totals rule, the records and the snapshots;
+  in a later turn of the same session, the stall rule when it happens (both
+  counted replies and the driver's reason), no offered extra work taken in
+  version B, the session totals rule, the records and the snapshots;
 - how to remove the study's Docker objects by label.
 
 It uses US spelling and plain, short wording, and defines terms at first use.
@@ -910,7 +1008,13 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-022`: every Claude Code command line has the base flags and no budget
   flag.
 - `AC-026`: every turn of a session goes to the same process.
-- `AC-028`: a session never gets a fourth "Continue." in a row.
+- `AC-060`: a session never gets a fourth counted reply in a row, in any mix of
+  the two. No other count, time or cost ends a session.
+- `AC-061`, `AC-062`: `standin-rules.md` and the plan's list are equal after
+  white space is made equal, hold six rules, and name no version. Both stand-in
+  prompts carry all six.
+- `AC-063`: the rule under **Skill-loaded record**, applied to the saved
+  `smoke-a` session files, gives loaded for every role session.
 - `AC-029`, `AC-030`: every `done` or `stalled` milestone has a snapshot whose
   `HEAD` holds all the workspace's non-ignored files.
 - `AC-031`, `AC-036`: after `--again` on a part, no attempt of that part or of
@@ -992,11 +1096,34 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     replaced attempt no longer counts for judging or the rule check, and a
     failed or stopped one still counts in the summary's attempts figures.
 
+15. **Smoke-run fixes** (the 22 Dec rework, after step 14). The skill-loaded
+    record is already in `lib/claude.mjs`, `test/fake-claude.mjs` and
+    `test/cases/seam.mjs`; check it against **Skill-loaded record** and change
+    it only where it differs. MODIFY `prompts/standin-rules.md`,
+    `prompts/standin.md`, `prompts/standin-check.md` and the rules list in
+    `PLAN.md` together, with `lib/prompts.mjs` (the `stall_count` placeholder
+    and six rules) and `lib/standin.mjs` (the stall count, its limit and its
+    reason). MODIFY `lib/driver.mjs` and `lib/checks.mjs` where they name the
+    old count. MODIFY `test/cases/standin.mjs`, `test/cases/prompts.mjs`,
+    `test/cases/loop.mjs` and `test/cases/checks.mjs` for the new coverage, and
+    `README.md` where it defines a stall and says what to look for in the smoke
+    run. The owner then runs a new version B smoke run to confirm rule 6.
+
 ## Risks and Follow-up
 
-- **Skill commands over stream-json are unproven** (scope assumption). If a
-  role command sent as a message does not load its skill, versions A and C do
-  not work as intended. The smoke run shows it.
+- **Rule 6 depends on the stand-in's reading.** Code cannot tell an offer of
+  more work from unfinished work. The rule check lists offers that were taken,
+  and the new version B smoke run shows whether the rule works.
+- **Finished work with no offer.** Rule 6 covers an agent that offers more work.
+  When the agent reports the work done and offers nothing, rule 4 still gives
+  "Continue." In `smoke-b` the agent's next message then offered more work, which
+  rule 6 now ends. An agent that never offers anything could reach the stall
+  limit with finished work, unless the stand-in chooses `next_request`.
+- **Several uncovered questions, one at a time.** An agent that asks 4 such
+  questions in a row in one session stalls, and the run ends. This can affect
+  versions A and C more, because their roles ask more questions. No smoke-run
+  milestone came near the limit. A "Use your best judgment." reply with other
+  words around it does not count.
 - **Session totals.** Whether a long-lived process reports cost and tokens per
   turn or in total is not yet proven. Raw events are kept, so totals can be
   worked out again after the smoke run.
@@ -1037,7 +1164,11 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   sheet there leaves the run out. Running that milestone with `--again`
   replaces it, which is the plan's remedy. `judge prepare` is not blocked by
   it once a later attempt of its milestone ends `done` or `stalled`.
-- **What stops working:** `--again` no longer turns failed or stopped attempts
+- **What stops working (22 Dec rework):** the `continues` placeholder and the
+  reason `driver: fourth Continue.` are gone. Rule checks saved for the smoke
+  runs were made under the old rules, and `rule-check` reuses them for unchanged
+  attempts. No study run exists yet.
+- **What stops working (21 Dec rework):** `--again` no longer turns failed or stopped attempts
   into `superseded`, and a `run.json` attempt without `replaced` is not valid.
   No study run exists yet, so no saved record changes meaning. The build reads none of the first study's runs, records or formats,
   and its results use new formats. `eval/noref-0.15.0`, `evals/harness/` and
@@ -1055,5 +1186,8 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   by the plan, because it ends background jobs.
 - **A proxy with a placeholder key** (the first study): rejected as more moving
   parts than this study needs. The key scan and redaction keep it out of files.
+- **Separate limits for "Continue." and "Use your best judgment.":** rejected. An
+  agent that alternates between the two would never stall.
+- **A turn limit for each session:** rejected by the scope (`AC-060`).
 - **Snapshots that include the database:** rejected. The plan defines a
   snapshot as the workspace, and the judge gets its own database.
