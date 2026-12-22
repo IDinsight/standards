@@ -13,51 +13,48 @@ ReviewKind: IMPLEMENTATION
 
 - Cycle mode `STANDARD`, completion policy `FULL_DELIVERABLE`. Current
   acceptance set: `AC-001` to `AC-027`, `AC-029` to `AC-060` and `AC-062` to
-  `AC-065`. `AC-060`, `AC-062`, `AC-063`, `AC-064` and `AC-065` are new in the
-  smoke-run rework. Two IDs are retired (28, replaced by `AC-060`, and 61,
-  replaced by `AC-064`).
-- Records (SHA-256, first 12 hex digits), current: scope `c8da05dee363` (commit
-  `ccfc27e3`), design `4566b0289f4d` (commit `5a8d1ceb`), development plan
-  `f3935aa65382` (`COMPLETE`, commit `496aaa0c`), verification report
-  `6fad8d60506a` (`COMPLETE`, `FULL`, `REVERIFY`, commit `ad7cf1ff`),
-  `.standards/CONTEXT.md` `dd2b24bdced2` (unchanged), study plan
-  `graveyard/long_horizon_evals_v2/PLAN.md` `fa42b6fab978`. This report before
-  this pass: `550ecc58f04d`.
-- Superseded: scope `d2ed3b30fb2b`, design `17b211bdd066`, plan
-  `d68ee10d65ca`, verification `d74ccc328bcb` and `PLAN.md` `508e09778ae2`
-  (the F-002 re-review), and the inputs of the passes before it.
-- Repository: branch `tz6/evals`, `HEAD` `ad7cf1ff`, clean tracked tree apart
+  `AC-076`. `AC-066` to `AC-076` are new in the rework of 22 Dec 2026 that
+  follows the first study runs. Two IDs are retired (28, replaced by `AC-060`,
+  and 61, replaced by `AC-064`).
+- Records (SHA-256, first 12 hex digits), current: scope `2201dc8044ee`, design
+  `77d99f936a5c`, development plan `0b4b1066ad52` (`COMPLETE`), verification
+  report `67348ff03741` (`COMPLETE`, `FULL`, `REVERIFY`), `.standards/CONTEXT.md`
+  `dd2b24bdced2` (unchanged), study plan
+  `graveyard/long_horizon_evals_v2/PLAN.md` `e6e83cb0d465`. This report before
+  this pass: `7099fb900f77`.
+- Superseded: scope `c8da05dee363`, design `4566b0289f4d`, plan `f3935aa65382`,
+  verification `6fad8d60506a`, `PLAN.md` `fa42b6fab978`, build
+  `e76125b3a895968c` (the smoke-run rework, `HEAD` `ad7cf1ff`), and the inputs
+  of the passes before it.
+- Repository: branch `tz6/evals`, `HEAD` `e52b95a3`, clean tracked tree apart
   from this report and `STATE.md`. Comparison range: cycle start `8745aab5` to
   `HEAD` for tracked files (only this cycle's records, `CONTEXT.md` and
   `STATE.md`), plus the build folder `graveyard/long_horizon_evals_v2/`, which
-  Git ignores. Build identity by Tester's command: `e76125b3a895968c` (was
-  `d0bf797633a2bafb`), the same at the start and end of this pass.
-- Build files changed since the last pass, by modification time, each matching
-  the hash in Tester's report: `lib/standin.mjs` `0183b5b24de2`,
-  `lib/prompts.mjs` `17abd59bff19`, `lib/driver.mjs` `601483f167c0`,
-  `lib/checks.mjs` `65629b6638b5`, `lib/claude.mjs` `c8294349e9db`,
-  `prompts/standin.md` `8412bfe7e101`, `prompts/standin-rules.md`
-  `b4dd0985d07e`, `prompts/standin-check.md` `c0e5147a87d4`,
-  `project/checklist.md` `3491ee70ac46`, `README.md` `ee9e83ada212`,
-  `test/fake-claude.mjs` `f073242b47ef`, `test/helpers.mjs` `08b73fc2c3af`,
-  and in `test/cases/`: `standin.mjs` `64e349ffbd57`, `prompts.mjs`
-  `0366ad1c18f8`, `loop.mjs` `afe59aef0924`, `checks.mjs` `a3823fe228cc`,
-  `seam.mjs` `0860853d288c`; and `PLAN.md`. No build file is newer than the
-  verification report. `lib/judge.mjs` `09e61bd33bd5`, `lib/summary.mjs`
-  `12bf7a150d00` and their case files are unchanged.
-- The owner's saved smoke runs `smoke-a`, `smoke-b` and `smoke-c` in
-  `results/`, read only.
+  Git ignores.
+- Build identity by Tester's command: `4862edd8be913a40`, equal to the value in
+  the plan and in Tester's report, and the same at the start and end of this
+  pass. `results/`: 83 files, digest `e43a60b22316a08f`, also the same at both
+  times and equal to the recorded value.
+- Main build files read: `lib/claude.mjs` `6cba9faf94a6`, `lib/driver.mjs`
+  `7eb7236b9cec`, `lib/standin.mjs` `c4bda54243f6`, `lib/prompts.mjs`
+  `4fa9ba96a293`, `lib/config.mjs` `ef2b147471d5`, `lib/checks.mjs`
+  `ea1438641a51`, `prompts/standin.md` `546a688d0b41`,
+  `prompts/standin-rules.md` `db9f13c6ca4c`, `prompts/standin-check.md`
+  `4a2263299720`, `project/answers.md` `5e3b73d925ba`, `project/checklist.md`
+  `69ad12ca9f04`, `README.md` `1d7f2015c349`, `test/fake-claude.mjs`
+  `cd4a93a3cf20`, `test/cases/seam.mjs` `bf5eadff5ad9`, `test/cases/loop.mjs`
+  `451058263c1e`. Unchanged since the last pass: `lib/judge.mjs`
+  `09e61bd33bd5`, `lib/summary.mjs` `12bf7a150d00`.
+- The owner's saved runs in `results/`, read only.
 - Tags: `v0.15.2` -> `392638249c1d`; `eval/noref-0.15.2` -> `030c5201a315`.
 - Project references loaded: `NONE` (`.standards/project-references/reviewer/`
   does not exist).
-- Inspected for this pass: the scope and design diffs `25034c92..HEAD`, the
-  plan's DEV-017, DEV-018 and rework notes, and Tester's report; all of
-  `lib/standin.mjs`, `lib/driver.mjs`, `lib/claude.mjs`, `lib/checks.mjs`,
-  `lib/prompts.mjs`, the three stand-in prompts, `test/fake-claude.mjs`,
-  `project/requests.md` and `README.md`; `PLAN.md` apart from its versions
-  table and part of its isolation section; the stand-in, prompt, rule check and
-  skill cases and the new loop cases; checks M2-01 and M2-02. Excluded: the
-  owner-run steps (Docker, paid calls), which the cycle forbids.
+- Inspected for this pass: the scope; the design diff `acb72b6e..HEAD`; the
+  plan's DEV-019 to DEV-023 and Plan Notes; Tester's report; all of the `lib`
+  and prompt files named above; `PLAN.md`; `README.md`; `requests.md`;
+  `answers.md`; the stranger checks in `checklist.md`; `test/fake-claude.mjs`;
+  and the new seam and loop cases. Excluded: the owner-run steps (Docker, paid
+  calls), which the cycle forbids.
 - Session: this review runs in a session that holds no authoring history for
   the artifacts under review. Model identity of the authoring sessions is not
   known.
@@ -69,87 +66,93 @@ ReviewKind: IMPLEMENTATION
 | AC-001, AC-002 / D13 | `framework/build-noref.mjs`; `framework build --check` run here | Supported |
 | AC-003 | `git rev-parse` of the tag; Tester's remote check; no push in code | Supported |
 | AC-004 / D13 | Self-test installs from both archives (25 and 0 references) | Supported |
-| AC-005, AC-006, AC-007, AC-008 | `project/requests.md`, `answers.md`, `survey-export.csv` | Supported (files unchanged) |
-| AC-009, AC-011 | `project/checklist.md` (15/11/9/4 checks, 13 `reference` at milestone 1) | Supported; only two questions changed |
-| AC-010 | M2-01 and M2-02 read against `requests.md` and `answers.md` | Supported. Both now ask only about updates. The request says what staff and supervisors see, and neither file says who may update a case. The owner's new spec audit confirms it (L-05) |
-| AC-012 | 17 cited lines at `v0.15.2`; `security-fastapi.md:173` reread for M2-01 and M2-02 | Supported: object-level access covers updates |
-| AC-013 | `project/rubric.md` | Supported (unchanged) |
-| AC-014 | `standinPrompt`, `prompts/standin.md`; prompt cases | Supported, rechecked: rules, answers up to the part, request, last message, count, and nothing from the checklist or rubric |
+| AC-005, AC-006, AC-007, AC-008 | `project/requests.md`, `answers.md`, `survey-export.csv` | Supported, rechecked for the one added stranger fact |
+| AC-009, AC-011 | `project/checklist.md` | Supported; only the trigger of `S-04` changed |
+| AC-010 | `S-04` read against `requests.md` and `answers.md` | Supported. The new fact makes the file grow every month, so the need to read the cases in batches or as a stream follows from it. The owner's next spec audit confirms it (L-05) |
+| AC-012, AC-013 | The cited lines at `v0.15.2`; `project/rubric.md` | Supported (unchanged) |
+| AC-014 / D22, D23 | `standinPrompt`, `prompts/standin.md`; prompt cases | Supported, rechecked. The prompt now also holds the replies sent earlier in the session, and still nothing from the checklist or rubric |
 | AC-015 / D6 | `actionProblems`; stand-in cases | Supported, rechecked |
-| D6, design **Stand-in** (`next_request`, starting cycle ID, refusal lines) | `refuseNext` and its three callers; stand-in and loop cases; planted defect here | Supported; F-001 stays resolved |
+| D6, design **Stand-in** | `refuseNext` and its callers; stand-in and loop cases | Supported; F-001 stays resolved |
 | AC-016 / **Stand-in rule check** | `prompts/standin-check.md`, `describeAction`, `runRuleCheck`; rule check cases | Supported, rechecked. See L-06 |
 | AC-017 | `prompts/spec-audit.md`; spec audit cases | Supported (unchanged) |
-| AC-060 / D18, **Stall count**, **Stall limit** | `addsNothing`, `nextStallCount`, `askStandin`, `runSession`; stall cases; planted defects here; the count on the saved runs | Supported |
-| AC-062 / D19 | `PLAN.md` list, `standin-rules.md` and the design's rules 4 and 6 compared here | Supported: the texts are equal once white space is made equal |
-| AC-063 / **Skill-loaded record** | `skillLoaded`, `replaysCommand`, the fake's replay; skill case; the 34 saved `smoke-a` role sessions | Supported |
-| AC-064 / D20 | Rule 6; the `next_request` line in `standin.md`; the rule check prompt | Supported as text, which is what the condition asks for. See L-05 |
-| AC-065 / D6, D20 | Rule 6's limit; the sign-off check and refusal lines; the version A refusal case | Supported |
-| AC-018, AC-019 | `image/Dockerfile` pins and evidence comment; `lib/config.mjs` | Supported (unchanged) |
-| AC-020, AC-021, AC-022, AC-023, AC-024 / D3, D4, D8 | `lib/docker-env.mjs`, `lib/redact.mjs`; self-test command checks | Supported (unchanged) |
+| AC-018, AC-019 | `image/Dockerfile` pins; `lib/config.mjs` | Supported |
+| AC-020, AC-021, AC-022, AC-023, AC-024 / D3, D4, D8 | `lib/docker-env.mjs`, `lib/redact.mjs`; self-test command checks | Supported |
 | AC-025 | `firstMessage` in `lib/driver.mjs`; self-test | Supported |
-| AC-026 / D5 | `lib/claude.mjs` session command and idle rule | Supported; see limitation L-02 |
+| AC-026 / D5, D24 | `ClaudeSession`; replay of the 51 saved session files | Supported, rechecked |
 | AC-027 | `runSession`, `runSessions`; loop cases for A, B and C | Supported, rechecked |
-| AC-029, AC-030, AC-032 / D7 | `endSession`, `writeSessionLine`, action records; loop cases | Supported, rechecked |
-| AC-031 / D9, D15, D17 | `planAttempt`, `replaceAttempts`, `endedAt`, `currentAttempts` reread; `--again` loop cases | Supported; F-002 stays resolved |
+| AC-029, AC-030, AC-032 / D7 | `endSession`, `writeSessionLine`, action records with `waits` and `waitMs`; loop cases | Supported, rechecked |
+| AC-031 / D9, D15, D17 | `planAttempt`, `replaceAttempts`, `endedAt`, `currentAttempts`; `--again` loop cases | Supported; F-002 stays resolved |
 | AC-033 | Stranger part with handoffs off; self-test | Supported |
 | AC-034, AC-035, AC-036, AC-037, AC-038, AC-039, AC-040 / D10, D11, D17 | `lib/judge.mjs`, judge prompts, judge cases | Supported (unchanged) |
-| AC-041, AC-042, AC-043, AC-044, AC-045, AC-046, AC-047 / **Summary rules** | `lib/summary.mjs`; summary cases | Supported (unchanged) |
-| AC-048 / **Summary rules** | `leftOutReason` reads only violations with `adds` `true` | Supported, rechecked for the two rule 6 breaks that carry `adds` `false` |
-| AC-057, AC-058, AC-059 / D15, D16, D17 | `biasAttempts`, `subsetRates`, `triggerGroup`; summary cases | Supported. M2-01 and M2-02 keep their tags and triggers, so no group changes |
-| AC-049, AC-050 / D14 | Self-test run here: 146 passed, no key, no Docker | Supported |
-| AC-051, AC-052, AC-054 | `README.md` read; every `lh2.mjs` command line sets `EVAL_ENV_FILE=/dev/null` | Supported, rechecked |
-| AC-053 | "What to look for in the smoke run", items 1 to 7; the new item 6 command run here on `smoke-b` (29 actions) | Supported, rechecked |
+| AC-041, AC-042, AC-043, AC-044, AC-045, AC-046, AC-047, AC-048 / **Summary rules** | `lib/summary.mjs`; summary cases | Supported (unchanged) |
+| AC-057, AC-058, AC-059 / D15, D16, D17 | `biasAttempts`, `subsetRates`, `triggerGroup`; summary cases | Supported. `S-04` is a stranger check and its trigger is still only in `answers.md`, so no group changes |
+| AC-049, AC-050 / D14 | Self-test run here: 162 passed, no key, no Docker | Supported |
+| AC-051, AC-052, AC-054 | `README.md`; the changed commands run here as written | Supported, rechecked |
+| AC-053 | "What to look for in the smoke run", with the changed items 4 and 7 | Supported, rechecked |
 | AC-055, AC-056 | Tracked diff; static scan in the self-test | Supported |
+| AC-060 / D18 | `nextStallCount`, `runSession`: the count changes only for replies that were sent; stall and wait cases | Supported, rechecked |
+| AC-062 / D19, D23 | All 7 rules in `standin-rules.md` compared with `PLAN.md`; rules 1, 4, 6 and 7 with the design | Supported: equal once white space is made equal |
+| AC-063 / **Skill-loaded record** | `skillLoaded`; skill case | Supported (unchanged behavior) |
+| AC-064, AC-065 / D20 | Rule 6, now with rule 7 among the rules that come first; sign-off refusal cases | Supported, rechecked |
+| AC-066 / D21, D24 | `runningJobs`, `waitForJobs`; seam and loop cases; planted defects here | Supported in every session: all versions and the stranger test share this loop |
+| AC-067 / D21 | The three endings of `waitForJobs`; time counted per job over all waits; loop cases; Tester's recordings of the real program | Supported: a job that never ends delays a session by at most its 60 minutes |
+| AC-068 / D22 | `messages`, `messagesSince`; loop cases with and without a later turn | Supported: the stand-in gets every message since its last reply |
+| AC-069 | Replay here through the built `ClaudeSession`, compared with a separate reading of the raw events | Supported: 110 turn ends, a job running at exactly 4, turns 2 to 5 of `a-1/m1/a1/session-04.jsonl` |
+| AC-070, AC-071, AC-072 / D23 | Rules 1 and 7; the earlier replies in the prompt; the assumption loop case; planted defect here | Supported as text and as input to the stand-in. See L-05 and L-08 |
+| AC-073 | `prompts/standin-check.md` | Supported: it lists a volunteered fact, and a handoff that skips an assumption question unless it was answered earlier in the session |
+| AC-074 | `answers.md` and `checklist.md` | Supported: the fact stands directly after "Supervisors send the monthly file to the funder.", is `S-04`'s trigger, and the question is unchanged |
+| AC-075 | The README command, run here as written | Supported: it lists the Monitor session in `a-1` and the session in `smoke-a` milestone 2 where Claude Code moved a command to the background |
+| AC-076 | `results/` digest at the start and end of this pass | Supported |
 
 Tester's evidence was checked against the code, and the new cases were read for
 what they assert. Reviewer runs below are diagnostics, not acceptance evidence.
-Rows marked unchanged rest on files that did not change since the last pass,
-and none of them reads the stall count, the stand-in rules or the skill record.
+Rows marked unchanged rest on files, or on behavior in a changed file, that this
+rework did not touch.
 
 ## Checks and Results
 
-All commands ran on 22 Dec 2026, without the API key and with
-`EVAL_ENV_FILE=/dev/null`. No Docker command and no paid call ran.
-
-Smoke-run rework, at `HEAD` `ad7cf1ff`, build identity `e76125b3a895968c`:
+All commands ran on 22 Dec 2026 from the repository root, without the API key
+and with `EVAL_ENV_FILE=/dev/null`. No Docker command and no paid call ran.
+Scratch scripts lived outside the repository.
 
 - `node .standards/bin/check.mjs` at entry reported only this report, which was
   still `COMPLETE` without the new conditions.
-- Repository root: `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node
-  graveyard/long_horizon_evals_v2/lh2.mjs selftest`: 146 passed, 0 failed,
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node
+  graveyard/long_horizon_evals_v2/lh2.mjs selftest`: 162 passed, 0 failed,
+  exit 0, 57 s.
+- `lh2.mjs framework build --check`: builds `030c5201a315`, the expected commit,
   exit 0.
-- `lh2.mjs framework build --check`: builds `030c5201a315`, the expected
-  commit, exit 0.
-- A scratch script compared the six rules in `prompts/standin-rules.md` with
-  the list in `PLAN.md`, and rules 4 and 6 with the design's text. All are equal
-  once white space is made equal.
-- A scratch script applied the built skill rule, and a separate string search,
-  to every saved `smoke-a` role session: 34 of 34 loaded both ways (12, 11 and
-  11), and none for another role. The request says 23, which is milestones 1 and
-  2; milestone 3 was saved later.
-- The same script applied the built stall count to the saved actions. The
-  longest rows are 1, 0 and 0 in `smoke-a` milestones 1 to 3, 4 in its stranger
-  test, and 1 in `smoke-b`. So the new limit would have stopped only the loop
-  that the owner reported.
-- Read against rule 6, the saved messages sort as the design's table says. All 9
-  "Continue." replies in `smoke-b` followed a report of committed work, the first
-  at turn 2 of 29. The one in `smoke-a` followed a Reviewer that reported only
-  its own part, where rule 4 still applies.
-- Six planted defects, served in memory by a Node load hook (`lib/` hashes
-  unchanged after), run against the case files that cover them. Each was caught:
-  the driver not passing the count (5 cases failed), the prompt always showing 0
-  (1), a driver stall without the driver's reason (5), the earlier sign-off's
-  refusal without the pointer to rules 1 to 4 (1), any reply that holds a counted
-  sentence counted (1), and a command that is not a replay counted as a loaded
-  skill (1). A no-op change through the same hook: 32 passed, 0 failed.
-- No old name (`continues`, `fourth Continue.`, "Base directory for this skill")
-  is left in the build, and no compatibility code was added for one.
-- `git diff --name-only 8745aab5 HEAD`: only this cycle's records,
-  `CONTEXT.md` and `STATE.md`.
+- Replay of all 51 saved session files through the built `ClaudeSession`: 110
+  turn ends, 110 turns started, idle after every one, and a job running at
+  exactly the 4 turn ends named in `AC-069`. A separate reading of the raw
+  events gave the same 4. No event but `init` followed a `result`.
+- The README's background-job, `waits` and assumption commands ran as written.
+  No saved run holds a wait yet, so the `waits` command was also run on a scratch
+  record with two waits, and printed both correctly.
+- Eleven runs of the 47 seam and loop cases through a Node load hook that changes
+  one line in memory: a no-op and ten planted defects. The no-op passed all 47.
+  Nine defects were caught:
+  - a new job in the settle time not waited for (1 case failed);
+  - the stand-in asked right after a turn ends a wait (4);
+  - waiting time not recorded (5);
+  - housekeeping jobs counted as the agent's (2);
+  - a subagent's or agent's message opening a turn, the defect behind D24 (5);
+  - only the newest message sent to the stand-in (8);
+  - a dropped answer remembered as a reply (1);
+  - old waits repeated on later action lines (6);
+  - a job's used time forgotten between waits: the cases never end. With a limit
+    of 20 s for each case, two of them timed out.
+- The tenth defect was not caught: checking only the newest result for an error,
+  not every result since the last idle point. See L-09.
+- A run through the real loop with an error in a turn that a job's end started:
+  the attempt failed with the right reason. The same scenario without the error
+  ended `done`.
+- `git diff --name-only 8745aab5 HEAD`: only this cycle's records, `CONTEXT.md`
+  and `STATE.md`.
 
-Earlier passes (F-002 at `b4df8998`, the summary rework at `d1186ce9`, F-001 at
-`50397045` and the first pass) are superseded where this rework changed their
-inputs. Their results for unchanged files still apply, as the table says.
+Results of earlier passes for unchanged files still apply, as the table says.
+Their results for the driver, the session code, the stand-in rules and the README
+are superseded by this pass.
 
 ## Findings
 
@@ -177,7 +180,8 @@ No new material findings in this pass. Both earlier findings stay resolved.
   `Active Work.Id` other than the attempt's starting one, and removing the
   comparison fails 2 cases. Rechecked at `ad7cf1ff`: the smoke-run rework
   changed `lib/standin.mjs`, but the comparison is the same. Only the refusal
-  lines grew, to send the stand-in back to rules 1 to 4.
+  lines grew, to send the stand-in back to rules 1 to 4. Rechecked at
+  `e52b95a3`: the comparison is still the same, and the loop cases pass.
 
 ### F-002 — after `--again`, a run that ends early can never be judged in stage 2
 
@@ -228,59 +232,76 @@ No new material findings in this pass. Both earlier findings stay resolved.
   blocks `judge prepare`, so the earlier protection stays. The README's
   judging, rule check and `--again` text match D17. Rechecked at `ad7cf1ff`:
   `lib/judge.mjs` is unchanged, the attempt functions in `lib/driver.mjs` still
-  read as described, and the loop case passes.
+  read as described, and the loop case passes. Rechecked at `e52b95a3`, with the
+  same result.
 
 ## Questions, Limitations, and Later Dependencies
 
+None of these blocks this gate.
+
 - **L-01 — owner-run steps.** No Docker or paid step ran here, by the cycle's
-  constraint. The owner's saved smoke runs now show the image, the pins,
-  handoffs and skill loading working with the real Claude Code, under the
-  earlier stand-in rules. Judging has not run. This does not block this gate.
-- **L-02 — idle detection and late events.** In Claude Code 2.1.319, print
-  mode can write background-task events after a `result`; the driver may then
-  wait with no time limit. The design accepts that a hung session runs until
-  the owner stops it. Not a finding.
-- **L-03 — bias figures on recorded results only.** They are checked on
-  synthetic results; the first real check is the owner's summary. Not a finding.
+  constraint. The owner's saved runs show the image, the handoffs and skill
+  loading working with the real Claude Code. Judging has not run.
+- **L-02 — closed.** The old limitation (late events could leave the driver
+  waiting with no limit) no longer holds: only an `init` event starts a turn, and
+  every wait for a job has a time limit. One accepted risk stays, as the design
+  says: a turn can start just as the driver sends a message. Claude Code then
+  queues the message, and the driver asks again.
+- **L-03 — bias figures on recorded results only.** The first real check is the
+  owner's summary.
 - **L-04 — `--again` and stage 2 readiness checked through the local env
-  only.** Not a finding: no Docker step reads `replaced`.
-- **L-05 — two results only the owner's paid runs can show.** Whether the
-  stand-in follows rule 6 shows in a new version B smoke run, under a new run
-  name. Whether M2-01 and M2-02 pass the spec audit shows when it runs again;
-  `results/spec-audit.json` is the old one. `AC-064` asks for the rule and
-  `AC-010` for the content of the checks, and both were checked by reading, so
-  neither blocks this gate.
+  only.** No Docker step reads `replaced`.
+- **L-05 — what only the owner's paid runs can show.** Whether the stand-in
+  follows rules 1, 6 and 7, and whether `S-04` passes the spec audit with its new
+  trigger. The saved audit is older than that fact. The conditions ask for the
+  rules and the fact, and both were checked by reading.
 - **L-06 — the rule check may list a right "Continue.".** After a refused
-  `next_request` in version A or C, it sees only the agent's message and the
-  "Continue." after it. Such an entry has `adds` `false`, and only `adds` `true`
-  leaves a run out of the summary. Not a finding.
+  `next_request` in version A or C it sees only the agent's message and the
+  reply. Such an entry has `adds` `false`, which never leaves a run out of the
+  summary.
 - **L-07 — no earlier copy of `PLAN.md`.** Git ignores it, so "only the rules
   list changed" rests on Developer's recorded comparison. The rest of the plan,
   as read here, agrees with the scope and the build.
+- **L-08 — another kind of question beside a command.** Rule 7 covers
+  assumptions, as the scope asks. The rules do not say what comes first when a
+  message holds a different question and a command. In the saved handoffs this
+  shows once: `smoke-a` milestone 2, session 9, where the agent named an open
+  decision, called it not blocking, and the stand-in passed on the command. The
+  owner can watch for it in the next runs.
+- **L-09 — one path without its own test case.** If an error result and the start
+  of the next turn arrive together, the driver must still fail the attempt. The
+  code does so, by reading and by a probe of the session code, but no self-test
+  case would notice if that stopped. The neighboring paths have cases or were
+  probed here.
+- **L-10 — a harmless warning.** If a job starts and ends in one piece of output
+  during the 60 s settle time, Node prints `TimeoutOverflowWarning` and the driver
+  starts the settle time again. The wait still ends correctly. That job is missing
+  from the wait's record.
 - Later dependencies: `NONE`.
 
 ## Progress and Conclusion
 
-- This pass is a rerun under recovery frame 1 (owner rework after the smoke
-  runs, `Owner: DEVELOPING`, `RerunThrough: REVIEWING_FINAL`, `ResumeAt:
-  SYNCHRONIZING`). Changed inputs: scope, design, plan, verification report,
-  `PLAN.md` and 17 build files. The rows for `AC-010`, `AC-012`, `AC-014` to
-  `AC-016`, `AC-027`, `AC-029` to `AC-032`, `AC-048` to `AC-054`, `AC-060` and
-  `AC-062` to `AC-065` were rechecked against current content. Every other row
-  rests on unchanged files or unchanged behavior and keeps its evidence.
+- This pass is a rerun under recovery frame 1 (owner rework after the first study
+  runs, `Owner: SCOPING`, `RerunThrough: REVIEWING_FINAL`, `ResumeAt:
+  SYNCHRONIZING`).
 - Gate: passes. No material finding is open, every current AC and technical
   criterion has current evidence, and no later dependency remains.
 - Next: frame 1 stays on the stack, because its `RerunThrough` is
   `REVIEWING_FINAL`. The reruns continue at `DOCUMENTING`, then
-  `REVIEWING_FINAL`, and the workflow resumes at `SYNCHRONIZING`. For
-  Documenter: the README's stall definition and smoke-run items 5 to 7 changed.
+  `REVIEWING_FINAL`, and the workflow resumes at `SYNCHRONIZING`. For Documenter:
+  the README's background-job and assumption checks (items 4 and 7) and its note
+  on waiting changed, and the README says the self-test takes less than a minute,
+  while it took 57 s here.
+- For the owner, after final review: run the spec audit again, run milestone 1 of
+  `a-1`, `b-1` and `c-1` again with `--again`, and run their rule checks before
+  any judging.
 - Plain-language summary: the work can move forward to documentation. I found no
-  problems that need fixing. All four fixes from the smoke runs are in place: the
-  two checks ask only about updates, the study now sees that each role's skill
-  loaded, the stand-in is told to end a request once its work is done, and a
-  fourth empty reply in a row stops the run. I ran the self-test (146 passed) and
-  broke the new code on purpose in six ways, and the tests caught each one. Two
-  things still need the owner's paid runs: a new version B smoke run, to see
-  whether the stand-in follows the new rule, and the spec audit. Passing this
-  gate does not finish the cycle: documentation, final review and
-  synchronization are still to come.
+  problems that need fixing. The study now waits for an agent's background jobs
+  and no longer counts the pause as a stall. The model that plays the owner is
+  told to answer questions about assumptions before the work moves on, and to add
+  no facts that nobody asked for. Check `S-04` has a fact that supports it. I ran
+  the self-test (162 passed), replayed all the saved sessions, and broke the code
+  on purpose in ten ways. The tests caught nine; the tenth is a rare case that the
+  code handles correctly today. Only new paid runs can show whether the model
+  follows the new rules. Passing this gate does not finish the cycle:
+  documentation, final review and synchronization are still to come.
