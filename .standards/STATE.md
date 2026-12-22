@@ -1,6 +1,7 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
+`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD`
+`PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -25,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`D17 built (DEV-015, DEV-010, DEV-012 reopened): --again marks attempts replaced, and judging, the rule check and the summary read only current attempts; Tester reverifies, then pops frame 2.`
+`Kind`: `RESUME` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
+`D17 reverified (full gate, 140 passed, build d0bf797633a2bafb); frame 2 popped at its RerunThrough, resuming implementation review of F-002 and the rework.`
 
 ## Recovery
 
@@ -37,13 +38,6 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `From`: `DOCUMENTING` `Owner`: `SCOPING` `FailureType`: `SCOPING`
 `Reason`: `User rework: the summary adds per-version attempt counts and pass-rate splits by reference tag and by trigger source.`
 `ResumeAt`: `DOCUMENTING` `RerunThrough`: `REVIEWING_IMPLEMENTATION`
-
-### Frame 2
-
-`From`: `REVIEWING_IMPLEMENTATION` `Owner`: `ARCHITECTING` `FailureType`:
-`ARCHITECTURE`
-`Reason`: `F-002: after --again, a kept failed or stopped attempt at a milestone after one that stalls blocks stage 2 judge prepare for good; D15 contradicts D9.`
-`ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `TESTING`
 
 ## Outstanding Obligations
 
