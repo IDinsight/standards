@@ -1983,7 +1983,7 @@ Evidence (22 Dec 2026, same conditions as DEV-017):
 
 Read from a session's events when a turn starts and ends, which background jobs
 are running, and everything the agent said since the driver last sent a message
-(design **Background jobs**, **Stand-in**, D5, D22).
+(design **Background jobs**, **Stand-in**, D5, D22, D24).
 
 **Affected Area**
 
@@ -1999,11 +1999,14 @@ are running, and everything the agent said since the driver last sent a message
   ends, with the fields of the saved `a-1` events. A job can end inside a turn or
   while the agent is idle, with or without a turn that the fake then starts by
   itself, or never end. It can be marked `ambient`, or run in the foreground
-  (`task_started` and `task_notification` only).
-- In `ClaudeSession`, a turn starts at an `init` event, or at an `assistant` or
-  `user` event after a `result`, and ends at its `result`. A job event or a hook
-  event never starts a turn. The session is idle when no turn is open and no sent
-  message waits for its `result`. This replaces "the latest event is a result".
+  (`task_started` and `task_notification` only). It can be a background subagent
+  (`task_type` `local_agent`), which prints `assistant`, `user` and
+  `task_progress` events of its own before and after the main agent's `result`.
+- In `ClaudeSession`, a turn is always the main agent's. It starts at an `init`
+  event and ends at its `result`. No other event starts one: not a job event, a
+  hook event, or an event of a background subagent. The session is idle when no
+  turn is open and no sent message waits for its `result`. This replaces "the
+  latest event is a result".
 - `ClaudeSession` gives the running jobs: the newest `background_tasks_changed`
   list without `ambient` entries, empty before the first such event.
 - `messagesSince` replaces `lastMessage`. It gives the message of every turn that
@@ -2015,8 +2018,9 @@ are running, and everything the agent said since the driver last sent a message
 
 - `lh2 selftest`, session cases: a job that ends while idle leaves the session
   idle and able to send; an unasked turn makes it busy; the running jobs after
-  each kind of event, with `ambient` and foreground entries left out; and one,
-  several and empty turn messages.
+  each kind of event, with `ambient` and foreground entries left out; one,
+  several and empty turn messages; and a background subagent whose events start
+  no turn, whose end does, and beside which a sent message gets its own turn.
 - Once, read-only, on the 51 saved session files: the built rule finds a job
   running at turns 2 to 5 of `a-1/m1/a1/session-04.jsonl` and at none of the other
   106 turn ends.
@@ -2038,6 +2042,19 @@ Docker command and no paid call, as for every step below):
   unasked turn with an `init` event.
 - The message for a process that exits early now ends "while the driver waited for
   it", because the wait can be for a job, not only for a result.
+
+Evidence of the rerun (22 Dec 2026, D24; same conditions):
+
+- `lib/claude.mjs`: the turn condition is now the `init` event alone, and the
+  comment on turns says so. Nothing else in it changed.
+- The new session case fails on the old rule (the session is busy with 2 turns
+  started at the subagent's first event) and passes now. All 15 cases of
+  `test/cases/seam.mjs` pass.
+- The 51 saved session files, fed read-only to `ClaudeSession`: 110 turn ends and
+  110 turns started, idle at every turn end, and a job running only at turns 2 to
+  5 of `a-1/m1/a1/session-04.jsonl`. The same as under the old rule.
+- The shape of the fake's subagent events follows the design's recordings and the
+  events of the two foreground subagents saved in `smoke-b`.
 
 ---
 
@@ -2119,6 +2136,23 @@ Evidence:
 - One guard has no case of its own: output that holds a result and the start of
   the next turn in one read. The test process cannot choose how its output is
   split. The driver then waits for that turn's result.
+
+Evidence of the rerun (22 Dec 2026, D24):
+
+- `lib/driver.mjs` did not change. The wait, its records and the out-of-date rule
+  read the turns from the session, so the fix in `lib/claude.mjs` corrects them.
+- Two new loop cases. A subagent that never ends: the wait ends as `time limit`
+  after its 400 ms, the stand-in is asked once, its answer stands although the
+  subagent keeps printing events, and the reply gets its own turn while the
+  subagent still works. A subagent that ends: one wait, ended as `turn`, with the
+  whole time in its record and in `waitMs`.
+- Both fail on the old rule. The first never got a stand-in answer and was stopped
+  by the case after 8 s. In the second, the wait ended after 21 ms.
+- Planted defects, served in memory with no file edited, on the 17 cases about
+  jobs, subagents and the stand-in's answers: the old rule (3 fail), a
+  `task_progress` event that opens a turn (3), only `local_bash` jobs waited for
+  (3), any event making an answer out of date (5). The unchanged files pass.
+- The timed cases passed in three runs at the same time as the full self-test.
 
 ---
 
@@ -2269,10 +2303,10 @@ change.
   ```
 
 - A second command lists the `waits` with how each one ended. The README says what
-  `turn`, `jobs ended` and `time limit` mean. It says that the first wait to end
-  with `turn` or `jobs ended` shows whether Claude Code starts a turn by itself
-  when a job ends, and that `jobs ended` should be reported before stage 1 goes
-  on.
+  `turn`, `jobs ended` and `time limit` mean. It says that `turn` is the usual
+  end, because Claude Code starts a turn when a job ends, and that `jobs ended` is
+  not expected and should be reported before stage 1 goes on. It says that a
+  subagent working in the background is a job too.
 - It says that a run can show nothing new for up to an hour while the driver waits
   for a job, and gives the log line that says so.
 - What to look for also covers assumption requests: each one answered before the
@@ -2304,6 +2338,17 @@ Evidence:
 - `results/` still has 83 files and the digest in Plan Notes.
 - No acceptance, step or design ID in the build's `.mjs`, `.md` and `.json` files,
   with `PLAN.md` and `results/` left out.
+
+Evidence of the rerun (22 Dec 2026, D24):
+
+- The text on waits says what the outcome above lists, and the sentence on what
+  the first wait shows is gone. The job command and the `waits` command did not
+  change. Run as written, they give the same output as before. `status` works.
+- `env -u ANTHROPIC_API_KEY EVAL_ENV_FILE=/dev/null node graveyard/long_horizon_evals_v2/lh2.mjs selftest`
+  after the last edit: exit 0, "162 passed, 0 failed", 54 s with three other test
+  runs beside it.
+- `results/` still has 83 files and the digest in Plan Notes. The ID scan finds
+  nothing.
 
 ---
 
@@ -2653,6 +2698,35 @@ Evidence:
     continue through final review.
   - For the owner afterwards: the spec audit again, then milestone 1 of `a-1`,
     `b-1` and `c-1` with `--again`, and their rule checks before any judging.
+
+- Rerun, 22 Dec 2026 (recovery frame 2, `ARCHITECTURE` from `TESTING`,
+  `RerunThrough: DEVELOPING`, resume at `TESTING`). Tester found that a background
+  subagent's `assistant` and `user` events opened a turn while the main agent was
+  idle. So a wait ended at once, and a subagent that never ended hung the run.
+  Architect added D24 and Build Plan step 17 (commit `af7eb644`): only an `init`
+  event starts a turn. The approved intent does not change (wait while a job runs,
+  with a limit so that no job can hang a run), so the affected steps were reopened
+  without a new approval, as in the earlier design reruns: DEV-019 for the turn
+  rule and the fake `claude`, DEV-020 for the waits and their cases, and DEV-023
+  for the README text. No other step is affected. Before any edit, the build files
+  had the hashes listed above and `results/` its recorded digest and 83 files.
+
+- Rerun result, for Tester (frame 2 closes here; frame 1 stays on the stack and its
+  reruns continue through `REVIEWING_FINAL`). DEV-019, DEV-020 and DEV-023 are
+  `DONE` again, with evidence in each step, and the plan is `COMPLETE`.
+  - Changed files (SHA-256, first 12 hex digits): `lib/claude.mjs` `6cba9faf94a6`,
+    `README.md` `1d7f2015c349`, `test/fake-claude.mjs` `cd4a93a3cf20`,
+    `test/cases/seam.mjs` `bf5eadff5ad9`, `test/cases/loop.mjs` `451058263c1e`.
+    No other build file changed: a copy with the five old files put back gives
+    Tester's last build identity, `6b646b385a69b7d2`. The new one, by the same
+    command, is `4862edd8be913a40`.
+  - Repository `HEAD` `af7eb644`, with this plan and `STATE.md` uncommitted.
+  - Affected criteria: `AC-027`, `AC-032`, `AC-049`, `AC-050`, `AC-053`, `AC-066`,
+    `AC-067`, `AC-069` and `AC-076`.
+  - Limits: no paid call and no Docker command ran, and the real program was not
+    run again. That a background subagent prints these events, and that Claude Code
+    starts a turn when a job ends, rests on the recordings in the design. The
+    owner's next runs show it in the study container.
 
 ### Suspended Assignment 1
 
