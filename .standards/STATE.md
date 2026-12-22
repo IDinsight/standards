@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD`
+`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,18 +26,13 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
-`D17 reverified (full gate, 140 passed, build d0bf797633a2bafb); frame 2 popped at its RerunThrough, resuming implementation review of F-002 and the rework.`
+`Kind`: `RESUME` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE`
+`Reason`:
+`Implementation review passed (F-002 resolved by D17, no new findings); frame 1 popped at its RerunThrough, resuming documentation.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `DOCUMENTING` `Owner`: `SCOPING` `FailureType`: `SCOPING`
-`Reason`: `User rework: the summary adds per-version attempt counts and pass-rate splits by reference tag and by trigger source.`
-`ResumeAt`: `DOCUMENTING` `RerunThrough`: `REVIEWING_IMPLEMENTATION`
+`Active`: `false`
 
 ## Outstanding Obligations
 
