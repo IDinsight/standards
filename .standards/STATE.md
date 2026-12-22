@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,9 +26,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE`
+`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
 `Reason`:
-`Implementation review passed (F-002 resolved by D17, no new findings); frame 1 popped at its RerunThrough, resuming documentation.`
+`Documentation complete: study README checked against the code and corrected (two Documenter-owned discrepancies resolved); final deliverable review next.`
 
 ## Recovery
 
