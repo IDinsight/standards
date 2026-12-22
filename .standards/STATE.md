@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,9 +26,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE`
+`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
 `Reason`:
-`Frame 1 rework passes implementation review with no material findings. Documenter rechecks the README's stall definition and smoke-run items 5 to 7; reruns continue through REVIEWING_FINAL.`
+`The study README matches the frame 1 rework, and DOC-004 to DOC-006 are resolved. Reviewer runs the FINAL_DELIVERABLE review, the last rerun of frame 1; a pass resumes SYNCHRONIZING.`
 
 ## Recovery
 

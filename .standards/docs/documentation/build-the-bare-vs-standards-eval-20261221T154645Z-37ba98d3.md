@@ -13,6 +13,37 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 ## Assessed Inputs and Boundary
 
+- **Current pass (smoke-run rework, 22 Dec 2026).** A rerun under recovery
+  frame 1 (`Owner: DEVELOPING`, `RerunThrough: REVIEWING_FINAL`, `ResumeAt:
+  SYNCHRONIZING`), entered by `FORWARD` from `REVIEWING_IMPLEMENTATION`.
+  Documenter does not own the frame. No outstanding obligations, `BlockedOn:
+  NONE`. `HEAD` `5ada51f8`, clean tracked tree at entry.
+  - Current acceptance set: `AC-001` to `AC-027`, `AC-029` to `AC-060` and
+    `AC-062` to `AC-065`. `AC-028` and `AC-061` are retired.
+  - Records: scope `c8da05dee363`, design `4566b0289f4d`, development plan
+    `f3935aa65382` (`COMPLETE`), verification report `6fad8d60506a`
+    (`COMPLETE`, `FULL`), implementation review `7099fb900f77` (`COMPLETE`, no
+    open finding, no later dependency), final review `bcf4bc261ad9` (made
+    before this rework), `.standards/CONTEXT.md` `dd2b24bdced2`, `PLAN.md`
+    `fa42b6fab978`.
+  - Entry identities, both as the implementation review assessed them:
+    `README.md` `ee9e83ada212`, build `e76125b3a895968c`. After this pass:
+    `README.md` `4db54fd05aba`, build `78970ea2abf07bcd`. `README.md` is the
+    only build file this pass changed.
+  - Read for this pass: the scope's changed conditions; the design diff
+    `25034c92..HEAD`; the implementation review; the start of the verification
+    report; all of `README.md`, `lib/standin.mjs`, `prompts/standin.md`,
+    `prompts/standin-rules.md` and `prompts/standin-check.md`; `PLAN.md` "The
+    Stand-in"; in `lib/driver.mjs`, `createRun`, `endedAt`, `runAttempt`,
+    `runSession`, `writeSessionLine` and `statusText`; in `lib/checks.mjs`,
+    `describeAction` and `runRuleCheck`; in `lib/judge.mjs`, `copySources` and
+    `notReady`; in `lib/summary.mjs`, `leftOutReason`; the `rule-check` output
+    in `lh2.mjs`. The owner's saved smoke runs in `results/` were read only.
+  - Styles and project references: unchanged from the first pass (same
+    hashes; no project reference folder).
+- The bullets below record the earlier passes. Their hashes are superseded
+  where this pass gives a newer one. The build-identity command, the editing
+  boundary and the style entries still apply.
 - Cycle mode `STANDARD`, completion policy `FULL_DELIVERABLE`. Entered
   `DOCUMENTING` by `RESUME` from `REVIEWING_IMPLEMENTATION` after recovery
   frame 1 closed; recovery inactive, no outstanding obligations. This is the
@@ -159,6 +190,22 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   - Saved outcome inspected: the three places reread in the saved file
     (`a846bffe1410`).
 
+- Smoke-run rework pass changes (prose, and one copy-ready command block):
+  - Developer's edits at entry were checked against the code and kept: the
+    Stall term, and items 5 (stall rule) and 6 (finished work) under "What to
+    look for in the smoke run". The stall reason text matches `STALL_REASON`
+    character for character. Items 1 to 4 and 7 are still accurate.
+  - Terms, **Stall**: says "attempt" where it said "milestone", and says what a
+    stall in the stranger test does (DOC-004).
+  - "6. Smoke run": how to repeat a smoke run under a new name, with its two
+    commands (DOC-005).
+  - "9. Rule checks" and "A run whose stand-in added to the answer sheet": which
+    listed answers leave a run out, and that taking offered work counts
+    (DOC-006).
+  - Items 5 and 6: one line each rewrapped to 80 columns, no wording change.
+  - Saved outcome inspected: each changed passage reread in the saved file
+    (`4db54fd05aba`).
+
 ### Code comments and the image definition
 
 - Audience: whoever reads or changes the build. Scanned `lh2.mjs`, `lib/`,
@@ -198,12 +245,19 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   and `project/requests.md` in Terms and "5. Spec audit". No other
   documentation needed.
 - `AC-014`, `AC-015`, `AC-016`, `AC-017`: README Terms (Stand-in, Handoff,
-  Stall), "5. Spec audit" and "9. Rule checks". No change needed beyond the
-  Handoff term (DOC-002).
+  Stall), "5. Spec audit" and "9. Rule checks". For `AC-016`, step 9 now says
+  which listed answers leave a run out (DOC-006).
+- `AC-060`: README Terms (Stall) and smoke-run item 5 (DOC-004).
+- `AC-062`: no README impact. The shared rules live in `PLAN.md` and
+  `prompts/standin-rules.md`, and the README does not repeat them.
+- `AC-063`: smoke-run item 3 (`skillLoaded`). No change needed.
+- `AC-064`, `AC-065`: smoke-run item 6, and the note on offered work in "A run
+  whose stand-in added to the answer sheet" (DOC-006). The sign-off limit for
+  versions A and C needs no owner step.
 - `AC-018`, `AC-019`, `AC-020`, `AC-021`, `AC-022`, `AC-023`, `AC-024`: README
   "3. Study image", "The API key", "Before you start", Terms (Workspace);
   Dockerfile header for `AC-019`. No change needed beyond the Workspace term.
-- `AC-025`, `AC-026`, `AC-027`, `AC-028`, `AC-029`, `AC-030`, `AC-031`,
+- `AC-025`, `AC-026`, `AC-027`, `AC-029`, `AC-030`, `AC-031`,
   `AC-032`, `AC-033`: README Terms (Session, Handoff, Snapshot, Stall,
   Stranger test), "6. Smoke run", "7. Stage 1", "11. Stage 2", "Stop a run,
   and run a milestone again", "Where the results are". Terms added (DOC-002);
@@ -312,6 +366,43 @@ command and no paid call ran.
   file changed (identity check above), so its 140-pass result from the first
   pass and the final review still applies.
 
+Smoke-run rework pass checks, 22 Dec 2026, from the repository root with
+`ANTHROPIC_API_KEY` unset. No Docker command and no paid call ran.
+
+- `node .standards/bin/check.mjs` at entry: five problems, all in this record
+  (it did not yet account for `AC-060` and `AC-062` to `AC-065`).
+- Every no-Docker, unpaid `lh2.mjs` line in the saved README's `bash` blocks,
+  run as written with `zsh -c`: `selftest` ("146 passed, 0 failed"),
+  `framework build --check` (builds `030c5201a315`, the expected commit),
+  `framework build` (already built), `status` (the owner's three smoke runs)
+  and `summary` (leaves the three smoke runs out). All exit 0. `summary` wrote
+  `summary.md` and `summary.json`, which did not exist before. Only those two
+  files were removed, and the owner's results are otherwise untouched.
+- The self-test ran before the last rewrap of README lines. No test reads the
+  study README (searched `lib/`, `test/` and `lh2.mjs`), so its result applies.
+- Smoke-run item commands on the owner's saved records: items 3 to 7 all run.
+  Item 3 shows `"skillLoaded":false` for all 12 `smoke-a` milestone 1 sessions,
+  because that `sessions.jsonl` was saved before the skill check was fixed. The
+  design accepts this, and a new run records the right value. Items 4 and 5
+  print nothing (no background job, no milestone 1 stall). Item 6 lists the
+  `smoke-b` actions. Item 7 shows `costNeverFalls` true, with `output` equal to
+  `turnOutput` on every line.
+- `run new smoke-b --version B --smoke`: exit 1, "lh2: run smoke-b already
+  exists", before any Docker step. This is the behavior DOC-005 describes.
+- `run milestone smoke-b2 1` with no key: exit 1 with the key message, after
+  its arguments parsed. The `run new smoke-b2` line was not run, because it
+  needs Docker; its name is valid under `RUN_NAME`.
+- Static checks on the saved README: 88 Node command lines, all with
+  `EVAL_ENV_FILE=/dev/null`; no acceptance, plan or finding ID; no British
+  spelling from the pattern list; every in-page link matches a heading. Four
+  prose lines are over 80 characters (112, 258, 390 and 495), each an
+  unbreakable command, quoted reason or link.
+- Comments in the build files that the rework changed: scanned, no workflow ID
+  or record reference. Role names appear only as STANDARDS commands or cited
+  file paths. No change.
+- A temporary folder, `lh2-results-8UxHgf`, was already in the temporary
+  directory from 09:56, before this pass. It is not from this pass and was left.
+
 ## Discrepancies, Dependencies, and Remaining Work
 
 ### DOC-001 — the results layout named a judge copy where a pair has two
@@ -364,6 +455,46 @@ command and no paid call ran.
   against `PLAN.md`, the design risk and the code under Recovery pass checks.
   The finding itself stays open for final review to reassess.
 
+### DOC-004 — the Stall term did not cover the stranger test
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `ee9e83ada212`, Terms. Affects `AC-060` and `AC-051`.
+- Evidence: the term said that the study marks "the milestone" stalled and that
+  the run ends there. The stall limit also applies in the stranger test
+  (`runSession`), which is where the owner saw the loop. `endedAt` reads
+  milestones only, so a stranger stall does not end the run, and `copySources`
+  accepts a stalled stranger attempt, so its workspace is judged.
+- Correction: the term says "attempt" and gives both cases. Verified in the
+  saved file.
+
+### DOC-005 — the README did not say how to repeat a smoke run
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `ee9e83ada212`, "6. Smoke run". Affects `AC-051`.
+- Evidence: the request and the design's Build Plan step 15 have the owner run a
+  new version B smoke run. The README's commands use `smoke-b`, which exists,
+  so `run new` refuses them.
+- Correction: a short paragraph and the two commands for a new name,
+  `smoke-b2`. Verified in the saved file and by the checks above.
+
+### DOC-006 — the README did not say which rule breaks leave a run out
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Path: `README.md` `ee9e83ada212`, "9. Rule checks of the stage 1 runs" and "A
+  run whose stand-in added to the answer sheet". Affects `AC-016`, `AC-048`,
+  `AC-051` and `AC-064`.
+- Evidence: the rule check now also lists breaks of the finished-work rule that
+  add nothing (`adds` `false`), and it counts taking offered work as adding a
+  requirement, apart from a push or a pull request
+  (`prompts/standin-check.md`). `leftOutReason` leaves a run out for `adds`
+  `true` only, and `rule-check` prints `adds to the answer sheet` for those.
+  The README said neither, so the owner could run a sound run again.
+- Correction: two sentences in step 9 and one in the later section. Verified in
+  the saved file.
+
 ### Remaining work and limits
 
 - Remaining documentation work: `NONE`.
@@ -371,25 +502,31 @@ command and no paid call ran.
   until the owner runs them (implementation review L-01); this cycle forbids
   running them, and the README's smoke-run checks cover them. The self-test
   time is from this machine.
-- Later dependencies: final review reassessment of
-  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/final-deliverable.md#F-001`
-  and of the changed README, then synchronization. These are the preserved
-  route after this gate, not prerequisites of it.
+- Two results need the owner's paid runs: whether the stand-in follows the
+  finished-work rule (a new version B smoke run), and whether M2-01 and M2-02
+  pass the spec audit (`results/spec-audit.json` is from before the change).
+  Both are implementation review L-05, and neither is a documentation gap.
+- Later dependencies: final review of the changed README and this rework, then
+  synchronization. These are the preserved route after this gate, not
+  prerequisites of it.
 
 ## Resume and Conclusion
 
 - Selected target (`ACTIVE_CHANGE`) and the full Documenter gate are both
-  complete for the current inputs: README `a846bffe1410`, build identity
-  `58d0e5cfafb326d4`, and the records and hashes under Assessed Inputs.
-  DOC-001, DOC-002 and DOC-003 are resolved.
-- `node .standards/bin/check.mjs` after this record and the `STATE.md`
-  resume: "STANDARDS check passed.", exit 0.
+  complete for the current inputs: README `4db54fd05aba`, build identity
+  `78970ea2abf07bcd`, and the records and hashes under the current pass.
+  DOC-001 to DOC-006 are resolved.
+- `node .standards/bin/check.mjs` with this record saved and the state still
+  `DOCUMENTING`: "STANDARDS check passed.", exit 0. After the handoff to
+  `REVIEWING_FINAL` it reports five problems, all in the final review report,
+  which does not yet account for the new conditions. Reviewer owns that report
+  and reassesses it next.
 - Blocking question: `NONE`. Documenter-owned outstanding obligation: `NONE`.
-- Recovery: frame 1 (owner `DOCUMENTING`, `ResumeAt: REVIEWING_FINAL`) is
-  owned here. No downstream work after `REVIEWING_FINAL` has been produced
-  (no synchronization record exists), so no rerun is needed. Pop the frame
-  and resume `REVIEWING_FINAL` with `Handoff.Kind: RESUME`, Reviewer kind
-  `FINAL_DELIVERABLE`, under `FULL_DELIVERABLE`.
+- Recovery: this is a rerun state of frame 1, which Developer owns. The frame
+  stays on the stack, because its `RerunThrough` is `REVIEWING_FINAL`. Next is a
+  `FORWARD` handoff to `REVIEWING_FINAL`, Reviewer kind `FINAL_DELIVERABLE`,
+  under `FULL_DELIVERABLE`. After that review passes, the workflow resumes at
+  `SYNCHRONIZING`.
 - On resumption, recompute the README hash and the build identity. Any change
-  after `a846bffe1410` and `58d0e5cfafb326d4` reopens this record. Full
+  after `4db54fd05aba` and `78970ea2abf07bcd` reopens this record. Full
   documentation completion is not cycle completion or sign-off.
