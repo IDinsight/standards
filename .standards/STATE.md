@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
+`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,13 +26,20 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
+`Kind`: `FAILURE` `From`: `REVIEWING_FINAL` `FailureType`: `DOCUMENTATION`
 `Reason`:
-`Documentation complete: study README checked against the code and corrected (two Documenter-owned discrepancies resolved); final deliverable review next.`
+`Final review F-001: the README never tells the owner to run again a run that the rule check leaves out for adding to the answer sheet, as PLAN.md requires.`
 
 ## Recovery
 
-`Active`: `false`
+`Active`: `true`
+
+### Frame 1
+
+`From`: `REVIEWING_FINAL` `Owner`: `DOCUMENTING` `FailureType`: `DOCUMENTATION`
+`Reason`:
+`Final review F-001: the README never tells the owner to run again a run that the rule check leaves out for adding to the answer sheet, as PLAN.md requires.`
+`ResumeAt`: `REVIEWING_FINAL` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
