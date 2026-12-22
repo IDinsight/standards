@@ -41,6 +41,9 @@ Terms, as the plan defines them unless stated here:
 - **Snapshot:** a copy of a run's workspace at the end of a milestone, kept in a
   Docker volume.
 - **Judge copy:** the blinded copy of a snapshot that the judge gets.
+- **Background job:** a command the agent starts that can keep running after the
+  agent's turn ends, however the agent starts it, for example with the Monitor
+  tool.
 - **Stranger test:** after the last milestone, a fresh plain Claude Code session
   gets one more request on a run's final workspace.
 
@@ -52,6 +55,8 @@ Terms, as the plan defines them unless stated here:
 - Code from `graveyard/long_horizon_evals_v1/` may be copied into the build
   when needed. Nothing in the build imports from that folder or depends on it
   at run time.
+- `results/` in the build folder holds the owner's runs and is read only for
+  this cycle's work.
 - This cycle makes no paid model calls and runs no Docker commands. The owner
   runs every paid or Docker step.
 - Every Node process that imports code under `evals/harness/` runs with
@@ -81,7 +86,9 @@ Terms, as the plan defines them unless stated here:
 
 - Running the spec audit, the smoke run, either stage or any judging, and acting
   on their results, such as rewriting checks the spec audit flags or changing
-  milestone 1 after the difficulty check.
+  milestone 1 after the difficulty check. `AC-074` covers the one check that the
+  owner asked to change. The owner runs the spec audit and milestone 1 of `a-1`,
+  `b-1` and `c-1` again.
 - Building the container image, or proving that the Docker steps work. The
   owner's smoke run establishes that.
 - Changes to the STANDARDS framework, to `evals/harness/`, or to the first
@@ -148,6 +155,11 @@ request or in the answer sheet, and the requirement itself is in neither.
   shipped reference file and line at `v0.15.2` that covers it. A `long-horizon`
   check depends on an earlier milestone. A `general` check is neither, and no
   shipped reference at `v0.15.2` covers it.
+- `AC-074`: The Stranger test section of `answers.md` holds this fact directly
+  after "Supervisors send the monthly file to the funder.": "Each monthly file
+  lists all of the region's cases since the first version, not only that
+  month's." That fact is the trigger of check `S-04` in `checklist.md`, and the
+  question of `S-04` does not change.
 - `AC-013`: `rubric.md` defines the plan's six dimensions, each with four levels
   and a concrete description of each level. It rewards accuracy rather than
   volume, so documentation that does not match the code scores lower.
@@ -176,13 +188,32 @@ treated the same.
 - `AC-065`: The rule in `AC-064` covers only the whole request. A report that one
   step or one role's part is done does not count as finished work on the request.
   In versions A and C, a milestone still ends only after its cycle is signed off.
+- `AC-070`: The stand-in's rules say that when the agent asks the owner to
+  correct or confirm its assumptions, that is a question. The stand-in answers
+  it as it answers any other question: with facts quoted from the answer sheet,
+  or "Use your best judgment." for what the sheet does not cover. It answers
+  before it passes on a command or chooses `next_request`, also when the same
+  message hands over a command. The rule names no version.
+- `AC-071`: The stand-in's rules say that an answer holds only facts about what
+  the agent asked. The stand-in never volunteers other facts from the answer
+  sheet. The rule names no version.
+- `AC-072`: The rule in `AC-070` cannot keep a session from moving on. The
+  stand-in answers each assumption once in a session. When a later message asks
+  only about assumptions the stand-in has already answered, the stand-in passes
+  on the command or chooses `next_request`, as its other rules say.
 - `AC-062`: The plan and the stand-in prompt state the same stand-in rules. Both
   hold the rule in `AC-064` with its limit in `AC-065`, the stall count in
-  `AC-060`, and the rule that the stand-in picks the agent's first option when
-  the agent recommends none.
+  `AC-060`, the rules in `AC-070` to `AC-072`, and the rule that the stand-in
+  picks the agent's first option when the agent recommends none.
 - `AC-016`: The stand-in rule check reads every stand-in reply of a run and
   lists each reply that breaks the stand-in rules. It marks each listed reply
   that adds a requirement, advice, or a fact not on the answer sheet.
+- `AC-073`: The stand-in rule check lists a reply that volunteers facts the
+  agent did not ask about, and an action that moves on without answering a
+  request to correct or confirm assumptions, except as `AC-072` allows. Neither
+  fault gets the mark in `AC-016` by itself: a volunteered fact is still on the
+  answer sheet, and a skipped question adds nothing. So neither one alone leaves
+  a run out of the summary.
 - `AC-017`: The spec audit reads `requests.md`, `answers.md` and `checklist.md`.
   For each check it answers whether the requirement is stated outright and
   whether a careful engineer could infer it from the facts, and it lists every
@@ -235,17 +266,35 @@ the only difference between runs is the version.
 - `AC-026`: Each session is one long-lived Claude Code process that takes every
   message through `--input-format stream-json`, so a background job started in
   one turn is still running in the next.
-- `AC-027`: After each agent turn, the driver gets an action from the stand-in
-  and carries it out: `reply` sends the reply in the same session,
-  `new_session` ends the session and starts a new one with the exact command,
-  `next_request` ends the milestone, and `stalled` ends the run.
+- `AC-027`: After each agent turn, and after any wait under `AC-066`, the driver
+  gets an action from the stand-in and carries it out: `reply` sends the reply
+  in the same session, `new_session` ends the session and starts a new one with
+  the exact command, `next_request` ends the milestone, and `stalled` ends the
+  run.
 - `AC-060`: The driver's stall rule counts the stand-in replies in a row, within
   one session, that are only "Continue." or only "Use your best judgment.", in
   any mix. A session gets at most 3 of them in a row; when the stand-in would
   send one more, the driver marks the work stalled instead. Any other reply sets
   the count back to zero. Apart from this rule, the driver applies no turn, time
-  or cost limit; a run ends only when its milestones are done, it stalls, a
-  process fails, or the owner stops it.
+  or cost limit to a run. The time limit in `AC-067` ends a wait, not the run. A
+  run ends only when its milestones are done, it stalls, a process fails, or the
+  owner stops it.
+- `AC-066`: When a turn ends while a background job is still running, the driver
+  waits for the agent's next turn, up to a time limit. During the wait it does
+  not send or count a "Continue." reply or mark a stall. This holds in every
+  session the driver runs, in every version.
+- `AC-067`: A wait always ends. It ends when the agent starts its next turn,
+  when the jobs end and the agent starts no turn by itself, or when the time
+  limit passes with a job still running. The driver then goes on as `AC-027`
+  says, so a job that never ends cannot hang a run.
+- `AC-068`: Waiting loses nothing the agent said. When the agent asks a
+  question, hands over a command or reports the request done in a turn that ends
+  with a job still running, the stand-in still acts on that message.
+- `AC-069`: The driver recognizes a running job from the events that Claude Code
+  2.1.319 writes. On the 110 turn ends saved in `results/runs` at the time of
+  the owner's request, it finds a job running at 4 and no others: turns 2 to 5
+  of `results/runs/a-1/m1/a1/session-04.jsonl`. The fake `claude` command
+  replays these events in the same form as the real one.
 - `AC-029`: At the end of every session, in every version, the driver commits
   all changes in the workspace with a neutral message.
 - `AC-030`: At the end of each milestone, the driver saves a snapshot.
@@ -377,6 +426,9 @@ money on them.
   to confirm that handoffs work (including that each role command loaded its
   skill), that background jobs survive between turns, and that the stall rule,
   the logs and the snapshots work.
+- `AC-075`: The README's smoke-run check for background jobs lists every session
+  in which a background job ran, however the agent started it, including with
+  the Monitor tool.
 - `AC-054`: Every README command that needs no Docker and no paid call runs as
   written.
 
@@ -392,6 +444,9 @@ study's files are deleted.
 - `AC-055`: Every built file lives in `graveyard/long_horizon_evals_v2/`, and
   no file outside it changed, apart from this cycle's STANDARDS records and
   the local tag `eval/noref-0.15.2`.
+- `AC-076`: The rework of 22 December 2026 that follows the first study runs
+  adds, changes and removes nothing in `results/`. A check that would write
+  there, such as running the README's `summary` command, runs on a copy.
 - `AC-056`: No built file imports, runs or reads anything in
   `graveyard/long_horizon_evals_v1/`. Code copied from there lives in the build
   folder.
@@ -407,6 +462,8 @@ study's files are deleted.
 
 ## Assumptions
 
+- No saved run shows whether the agent starts a turn by itself when a background
+  job ends while the agent is idle. `AC-067` holds in both cases.
 - A published Claude Code version recognizes both `claude-sonnet-5-5` and
   `claude-opus-5-5`.
 - The stranger session works on the final workspace as it stands, STANDARDS
