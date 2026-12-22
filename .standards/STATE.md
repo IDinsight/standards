@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `ARCHITECTURE` `Reason`:
-`The design's turn rule counts any assistant or user event after a result as a new turn. A background subagent prints such events while the main agent is idle, so the driver's wait ends at once, no time limit applies, and a subagent that never ends hangs the run (AC-066, AC-067).`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Design corrected for recovery frame 2: only an init event starts a turn (D24), so a background subagent's events no longer end a wait. Developer applies Build Plan step 17, then resumes Tester.`
 
 ## Recovery
 
@@ -43,7 +43,7 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 `From`: `TESTING` `Owner`: `ARCHITECTING` `FailureType`: `ARCHITECTURE` `Reason`:
 `The design's turn rule counts any assistant or user event after a result as a new turn. A background subagent prints such events while the main agent is idle, so the driver's wait ends at once, no time limit applies, and a subagent that never ends hangs the run (AC-066, AC-067).`
-`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
+`ResumeAt`: `TESTING` `RerunThrough`: `DEVELOPING`
 
 ## Outstanding Obligations
 

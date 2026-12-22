@@ -36,11 +36,16 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   background job (`AC-075`). Nothing in `results/` changes (`AC-076`). D21, D22,
   D23, **Background jobs**, **Stand-in rules**, **Stand-in** and Build Plan step
   16 hold this rework.
+- **Correction (22 Dec 2026, found in verification):** the turn rule counted any
+  `assistant` or `user` event after a `result` as a new turn. A background
+  subagent prints such events while the main agent is idle. So a wait ended at
+  once, and a subagent that never ended would have hung the run (`AC-066`,
+  `AC-067`). D24, **Background jobs**, **Self-test**, **README** and Build Plan
+  step 17 hold this correction.
 - **Design mode:** FOUNDATION for the build. The build is a new,
   self-contained tool. Its process boundaries (host and containers), its one
   path for model calls, its storage and its test seam shape every later step.
-  The reworks and the F-002 correction are bounded changes, designed in FEATURE
-  mode.
+  The reworks and the corrections are bounded changes, designed in FEATURE mode.
 - **Build folder:** every path below is relative to
   `graveyard/long_horizon_evals_v2/` (the build folder) unless it starts with
   `.standards/`, `evals/` or `graveyard/long_horizon_evals_v1/`. Git ignores the
@@ -95,7 +100,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
       `result` except the next turn's `init`.
     - When a job ends inside a turn, `task_updated`, `task_notification` and
       `background_tasks_changed` come in that order. No saved job ended while
-      the agent was idle, so no file shows what happens then.
+      the agent was idle. The recordings below show what happens then.
     - No saved session set `run_in_background` to true. The one job outside `a-1`
       (`smoke-a/m2/a1/session-04.jsonl`) was a normal command that Claude Code
       moved to the background by itself.
@@ -103,6 +108,22 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
       sent only when it changes and empty when a process starts. It marks
       housekeeping entries with `ambient: true`. By default, a Monitor job
       expires after at most 30 minutes.
+  - **Recordings of the real program (22 Dec 2026):** Claude Code 2.1.319 with
+    the study's session flags, against a mock API on the owner's computer. They
+    made no paid call and did not run in the study container.
+    - When a job ends while the agent is idle, Claude Code starts a turn by
+      itself: `task_updated`, `task_notification`, `background_tasks_changed`,
+      then `init` within 30 ms. This holds for a command, a Monitor job and a
+      background subagent.
+    - An `Agent` call runs its subagent in the background unless it sets
+      `run_in_background` to false. The subagent is in the `tasks` list, with
+      `task_type` `local_agent`.
+    - While it runs, also after the main agent's `result`, a background subagent
+      prints `assistant` and `user` events that carry its `parent_tool_use_id`,
+      and `task_progress` events. It prints no `init` and no `result`.
+    - Every turn of the main agent opened with `init`: a turn that a message
+      starts, a turn that the end of a job starts, and the turn of a message sent
+      while a subagent was still running.
   - **Assumption requests:** in the first session of `a-1` and of `c-1`, the
     Scoper listed its assumptions, asked for corrections and handed over
     `/architect` in one message. In `a-1` the stand-in answered with all 12
@@ -291,9 +312,9 @@ the jobs have used up their waiting time. **Each job gets 60 minutes of waiting
 in its session, added over all waits.** Reasons:
 
 - 60 minutes is twice the longest Monitor job, so the limit cuts off only plain
-  commands, such as a server that never ends. A limit that is too short brings
-  back the false stall of `a-1` and loses a run. A limit that is too long costs
-  only time.
+  commands, such as a server that never ends, and subagents that work for more
+  than an hour. A limit that is too short brings back the false stall of `a-1`
+  and loses a run. A limit that is too long costs only time.
 - The limit is for each job, not for each wait. An agent that leaves a server
   running for a whole session then costs one hour, not one hour at every turn
   end.
@@ -314,6 +335,14 @@ has already sent in this session to the prompt, as it adds the stall count, and
 rule 7 has each answer name its assumption. Reason: the Scoper lists its
 assumptions again after every revision, so without this the session might never
 move on (`AC-072`).
+
+**D24. Only an `init` event starts a turn.** Every turn of the main agent opens
+with one, in all 110 saved turns and in every recording, and a background
+subagent never prints one. An `assistant` or `user` event starts no turn,
+whichever agent it comes from. Reason: the wait, its time limit and the check for
+an out-of-date answer all ask whether the main agent has started a turn. When a
+subagent's event counts as one, the wait ends at once and the driver waits for a
+`result` with no time limit. This replaces the earlier rule outright.
 
 ## Acceptance Coverage
 
@@ -353,10 +382,10 @@ move on (`AC-072`).
 - `AC-064`: D20; **Stand-in rules** (rules 4 and 6); **Stand-in rule check**.
 - `AC-065`: D6; D20; **Stand-in rules** (the limit in rule 6); the
   `next_request` check and its refusal line under **Stand-in**.
-- `AC-066`, `AC-067`: D21; **Background jobs**; **Milestone loop**.
+- `AC-066`, `AC-067`: D21; D24; **Background jobs**; **Milestone loop**.
 - `AC-068`: D22; the agent's message under **Stand-in**.
-- `AC-069`: background-job evidence under Context; running jobs under
-  **Background jobs**; the fake `claude` under **Self-test**.
+- `AC-069`: background-job evidence and recordings under Context; running jobs
+  under **Background jobs**; the fake `claude` under **Self-test**.
 - `AC-070`, `AC-072`: D23; **Stand-in rules** (rule 7); the earlier replies under
   **Stand-in**.
 - `AC-071`: D23; **Stand-in rules** (rule 1).
@@ -705,12 +734,13 @@ The rules sort the kinds of message seen so far like this:
   container (never the agent's), with the current milestone's request.
 - **The agent's message** (`last_message`): the message of every turn that ended
   since the driver last sent a message in this session, oldest first (D22). A
-  turn's message is its `result` event's `result` text, or the turn's last
-  assistant text when that is empty. A turn with neither is left out. One message
-  goes in as it is. Several go in one after another, each under its own line
-  `Message <i> of <n>`. The prompt says that the agent wrote them in this order
-  with no reply in between, and that a question, a command or a report in an
-  earlier one still counts unless a later one answers, replaces or withdraws it.
+  turn's message is its `result` event's `result` text, or the main agent's last
+  assistant text in the turn when that is empty. A subagent's text is never part
+  of it. A turn with neither is left out. One message goes in as it is. Several
+  go in one after another, each under its own line `Message <i> of <n>`. The
+  prompt says that the agent wrote them in this order with no reply in between,
+  and that a question, a command or a report in an earlier one still counts
+  unless a later one answers, replaces or withdraws it.
 - **Earlier replies** (`earlier_replies`): the text of every `reply` the driver
   sent in this session, numbered, oldest first, or `None.` when there is none.
   They are the stand-in's own words. No earlier message of the agent goes in with
@@ -759,19 +789,20 @@ The rules sort the kinds of message seen so far like this:
 
 ### Background jobs
 
-- **Turns.** A turn starts at an `init` system event, or at any `assistant` or
-  `user` event that comes after a `result`. It ends at its `result`. No other
-  event starts a turn: `background_tasks_changed`, the `task_*` events and hook
-  events can come while the agent is idle. The session is idle when no sent
-  message still waits for its `result` and no turn is open. This replaces "the
-  latest event is a `result`", under which a job that ends between turns would
-  leave the driver waiting for good.
+- **Turns.** A turn is always the main agent's. It starts at an `init` system
+  event and ends at its `result`. No other event starts a turn (D24). While the
+  main agent is idle, `background_tasks_changed`, the `task_*` events, hook
+  events and every event of a background subagent can still come. The session is
+  idle when no sent message still waits for its `result` and no turn is open.
+  This replaces "the latest event is a `result`", under which a job that ends
+  between turns would leave the driver waiting for good.
 - **Running jobs.** The `tasks` of the process's newest
   `background_tasks_changed` event, without entries marked `ambient: true`. The
   list is empty before the first such event. Nothing else decides whether a job
-  runs: not the tool's name, not `run_in_background`, and not `task_started`,
-  which also comes for commands in the foreground. A job is known by its
-  `task_id`.
+  runs: not the tool's name, not its `task_type`, not `run_in_background`, and
+  not `task_started`, which also comes for commands in the foreground. So a
+  background subagent is a job like any other, as the request's own description
+  of the list has it. A job is known by its `task_id`.
 - **Waiting time.** Each job has 60 minutes (`JOB_WAIT_MS`) in its session. Every
   wait during which it runs uses some of it.
 - **When the driver waits.** At every idle point, before it asks the stand-in,
@@ -779,8 +810,8 @@ The rules sort the kinds of message seen so far like this:
   only, so a server that has used up its time plays no part in a later wait. This
   holds in every session, whatever the agent's message says.
 - **How a wait ends**, at the first of these:
-  - `turn`: a turn starts. The driver waits for its `result` and then applies
-    these rules again, so another wait can follow;
+  - `turn`: the main agent starts a turn. The driver waits for its `result` and
+    then applies these rules again, so another wait can follow;
   - `jobs ended`: the last job it waited for has ended, and 60 seconds
     (`JOB_SETTLE_MS`) have passed since then with no turn started;
   - `time limit`: the last job it waited for has used up its waiting time.
@@ -790,7 +821,7 @@ The rules sort the kinds of message seen so far like this:
 - **During a wait** the driver sends nothing, makes no stand-in call and changes
   no count.
 - **While the stand-in answers**, only a turn that starts makes its answer out of
-  date. A job event alone does not: the answer stands.
+  date. An event of a job or of a subagent alone does not: the answer stands.
 - **Records.** Each entry of `waits` holds the turn it followed, the jobs it
   waited for (`task_id`, `task_type`, `description`), its length in milliseconds
   and how it ended (`turn`, `jobs ended` or `time limit`). `waitMs` on the
@@ -1124,7 +1155,12 @@ sets a fake key value only in its own process, to test redaction. It covers:
   `background_tasks_changed` then `task_started` at its start, and
   `task_updated`, `task_notification` then `background_tasks_changed` at its end.
   A scenario can end a job while the agent is idle, with or without a turn that
-  the fake starts by itself, or never end it. The cases:
+  the fake starts by itself, or never end it. A job can also be a background
+  subagent, in the order of the recordings: its `tasks` entry has `task_type`
+  `local_agent`; it prints `assistant` and `user` events with a
+  `parent_tool_use_id`, and `task_progress` events, before and after the main
+  agent's `result`; and it ends like any other job, before the next `init`. The
+  cases:
   - each of the three ends of a wait, and a process exit and a stop during one;
   - the `a-1` sequence (turns that end while a Monitor job runs): no "Continue."
     is sent or counted during a wait, and the attempt does not stall;
@@ -1136,7 +1172,13 @@ sets a fake key value only in its own process, to test redaction. It covers:
     without a later turn's message;
   - no wait with no job, with a foreground command only, or with only `ambient`
     entries;
-  - a job event alone while the stand-in answers leaves its answer in force;
+  - a background subagent that keeps printing events and never ends: the wait
+    ends as `time limit`, the stand-in is asked, and its reply gets a turn of its
+    own while the subagent still runs;
+  - a background subagent that ends: the wait lasts until the turn that its end
+    starts, ends as `turn`, and its record holds the whole time;
+  - a job event or a subagent's event alone while the stand-in answers leaves its
+    answer in force;
   - the `waits` and `waitMs` records;
 - the stand-in rules: seven numbered rules in `standin-rules.md`, the same text
   in `PLAN.md`, no version named, and the rule check accepting rule 7;
@@ -1183,10 +1225,12 @@ guesses; and the final summary. It also covers:
   totals rule, the records and the snapshots;
 - the background-job check: one command that lists every session file with a
   `background_tasks_changed` event whose `tasks` hold a job that is not
-  `ambient`. It looks for no tool name and no `run_in_background`. A second
+  `ambient`. It looks for no tool name and no `run_in_background`. The README
+  says that a subagent working in the background is such a job too. A second
   command lists the `waits` with how each one ended. The README says what each
-  end means, and that the first wait to end with `turn` or `jobs ended` shows
-  whether Claude Code starts a turn by itself when a job ends;
+  end means: `turn` is the usual one, because Claude Code starts a turn by itself
+  when a job ends. `jobs ended` is not expected, so the owner reports it before
+  stage 1 goes on;
 - that a run can show nothing new for up to an hour while the driver waits for a
   background job, and which log line says so;
 - how to remove the study's Docker objects by label.
@@ -1290,6 +1334,9 @@ same stand-in. Its snapshot is `lh2-T-s`.
 - `AC-067`: every wait ends within the longest waiting time left among its jobs
   plus the 60 seconds after the last job ends. In one session, the waits for one
   job never add up to more than its 60 minutes plus those 60 seconds.
+- `AC-066`, `AC-067`: no event of a background subagent starts a turn, ends a
+  wait or makes a stand-in answer out of date. While a subagent keeps printing
+  events and never ends, the stand-in is asked at the time limit.
 - `AC-068`: the stand-in's `last_message` holds the message of every turn that
   ended since the driver last sent a message, and a `new_session` command from
   any of them passes the driver's check.
@@ -1432,6 +1479,15 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
     Then MODIFY `README.md` as its contract says. Afterwards the owner runs the
     spec audit again, and milestone 1 of `a-1`, `b-1` and `c-1` with `--again`.
 
+17. **Turns of the main agent only** (the correction found in verification, after
+    step 16 and before the owner's runs above). MODIFY `test/fake-claude.mjs`
+    first (a background subagent as a job), and `test/cases/seam.mjs` and
+    `test/cases/loop.mjs` for its cases, so that they fail before the fix. Then
+    MODIFY `lib/claude.mjs` (D24) and its comment on turns. `lib/driver.mjs`
+    changes only where a comment or a wait's record needs it. MODIFY `README.md`
+    as its contract says: a background subagent is a job, and the text on what
+    the first wait shows goes. `results/` stays read only (`AC-076`).
+
 ## Risks and Follow-up
 
 - **Rule 6 depends on the stand-in's reading.** Code cannot tell a finished
@@ -1448,16 +1504,18 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   versions A and C more, because their roles ask more questions. No smoke-run
   milestone came near the limit. A "Use your best judgment." reply with other
   words around it does not count.
-- **Whether Claude Code starts a turn when a job ends** is not known. If it does
-  not, the agent goes on only after a "Continue." that counts toward the stall
-  limit (`AC-060`). An agent that ends 4 turns in a row to wait for a job would
-  then still stall, although it is working. The `waits` records of the first new
-  runs show which case holds. If waits end with `jobs ended`, report it before
-  stage 1 goes on, because the count is a scope decision.
+- **Waits that end with `jobs ended`.** In the recordings, Claude Code started a
+  turn each time a job ended, but they did not run in the study container. If it
+  does not do so there, the agent goes on only after a "Continue." that counts
+  toward the stall limit (`AC-060`), and an agent that ends 4 turns in a row to
+  wait for a job would stall although it is working. If a wait ends this way,
+  report it before stage 1 goes on, because the count is a scope decision.
 - **A server left running** costs up to one hour in its session. That hour is
   part of the wall time in the summary, in any version. `waitMs` shows how much.
-- **Plain commands longer than an hour.** After its waiting time, a job no longer
-  delays the stand-in, so a "Continue." can count while it still runs.
+- **Commands and subagents that run for more than an hour.** After its waiting
+  time, a job no longer delays the stand-in, so a "Continue." can count while it
+  still runs. If the session then ends, the job is stopped, and what a subagent
+  spent after the last `result` is not in the session's cost and tokens.
 - **Rule 7 depends on the stand-in's reading**, as rule 6 does. It has to tell
   which facts bear on an assumption, and whether it answered one before in other
   words. The rule check lists both faults. They do not leave a run out of the
@@ -1551,6 +1609,11 @@ Critical path: 2, 5, 6, 8, 9, 10, 11.
   say "Continue."**: rejected. It would save the wait when the agent asks a
   question, but `AC-066` waits first, and it needs a paid call that is then
   thrown away.
+- **Also starting a turn at an `assistant` or `user` event with no
+  `parent_tool_use_id`**: rejected. It would only matter for a turn without
+  `init`, which no saved file or recording holds. It also depends on every
+  subagent event carrying that field, and one that did not would hang the run
+  again.
 - **One time limit for each wait**, not for each job: rejected. A server left
   running would cost the full limit at every turn end of the session.
 - **Setting the stall count to 0 after a wait:** rejected. `AC-060` lets only
