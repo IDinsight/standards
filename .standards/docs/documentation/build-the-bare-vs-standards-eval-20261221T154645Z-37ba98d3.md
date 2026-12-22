@@ -55,6 +55,23 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   pass it is `6b7f8d4779f4fe31`. The only file that changed is `README.md`.
 - Deliverable identity: `README.md` `81ada9e4c5d7` at entry (the reviewed
   version), `3c0925085076` after this pass. No other build file changed.
+- Recovery pass (21 Dec 2026): reopened by recovery frame 1 from
+  `REVIEWING_FINAL` (`FailureType: DOCUMENTATION`, `ResumeAt:
+  REVIEWING_FINAL`, `RerunThrough: NONE`) for
+  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/final-deliverable.md#F-001`.
+  `HEAD` `93333c52`, clean tracked tree at entry. Every record hash above,
+  `PLAN.md` `508e09778ae2`, `README.md` `3c0925085076` and the build
+  identity `6b7f8d4779f4fe31` matched at entry, so the first pass's evidence
+  still applies to everything this pass did not change. Also read: the final
+  review report `e6bd31c473ea`; `PLAN.md` "The Stand-in"; the design risk
+  "Failed attempts after a plain rerun"; in `lib/summary.mjs`,
+  `leftOutReason`; in `lib/checks.mjs`, `attemptActions` (reply references)
+  and `runRuleCheck` (results of replaced attempts are dropped); in
+  `lib/driver.mjs`, `planAttempt`, `replaceAttempts`, `endedAt` and `PARTS`;
+  in `lh2.mjs`, the `run milestone` and `run stranger` argument parsing.
+  After this pass: `README.md` `a846bffe1410`, build identity
+  `58d0e5cfafb326d4`. `README.md` is still the only build file newer than
+  the implementation review.
 - Behavior sources read for this pass: `lh2.mjs` `5fc7eef439ac` (usage text,
   key check, Ctrl-C handling, command output); in `lib/driver.mjs`,
   `statusText`, `snapshotOf`, `PARTS`, the run refusals, `endSession` and
@@ -124,6 +141,23 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
     one link line wrapped under 80 characters.
 - Saved outcome inspected: the edited sections reread in the saved file
   (Terms lines 16-54, the stop and `--again` section, the results layout).
+- Recovery pass changes (DOC-003, prose and copy-ready commands only):
+  - New section "A run whose stand-in added to the answer sheet", after the
+    stop and `--again` section. It states the plan's rule, explains the
+    reason text and the reply references (`<part>/a<attempt>/<line>` in
+    `actions.jsonl`), and gives the remedy: `--again` on the earliest part
+    in the reason (`run milestone` for `m1` to `m3`, `run stranger` for
+    `s`), then what `--again` replaced, as "Run a finished milestone again"
+    lists, skipping what the study has not run yet. It gives the commands
+    for the first-summary case (rule check, the four stage 1 judging steps
+    and `summary`) and says to repeat if the new attempt is left out for the
+    same reason.
+  - "10. First summary", **Left-out runs**: one sentence and a link to the
+    new section.
+  - "15. Final summary": one paragraph that links to the new section and
+    says to run the summary again.
+  - Saved outcome inspected: the three places reread in the saved file
+    (`a846bffe1410`).
 
 ### Code comments and the image definition
 
@@ -180,7 +214,8 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   (DOC-001).
 - `AC-041`, `AC-042`, `AC-043`, `AC-044`, `AC-045`, `AC-046`, `AC-047`,
   `AC-048`, `AC-057`, `AC-058`, `AC-059`: README "10. First summary" and
-  "15. Final summary". No change needed.
+  "15. Final summary". For `AC-048`, the recovery pass added what to do with
+  a run left out because its stand-in added to the answer sheet (DOC-003).
 - `AC-049`, `AC-050`: README "1. Self-test". Run time corrected.
 - `AC-055`, `AC-056`: no documentation impact. They are build boundaries, which
   the self-test's static scan checks; the README states the
@@ -241,6 +276,42 @@ All commands ran on 21 Dec 2026 from the repository root with
 - `node .standards/bin/check.mjs` before handoff: recorded under Resume and
   Conclusion.
 
+Recovery pass checks, 21 Dec 2026, with `ANTHROPIC_API_KEY` unset. No Docker
+command and no paid call ran.
+
+- `node .standards/bin/check.mjs` at entry: "STANDARDS check passed.", exit 0.
+- Every `lh2.mjs` line of the new section's `bash` blocks, extracted from the
+  saved README and run as written with `zsh -c`:
+  - `run milestone a-2 1 --again`, `rule-check a-2`, `judge prepare --stage
+    1` and `judge checks|rubric|pairs --stage 1 --jobs 3`: each exit 1, "lh2:
+    ANTHROPIC_API_KEY is empty. ..." before any Docker step. For `run
+    milestone` the arguments are parsed before the key check (`lh2.mjs`
+    `runMilestoneCommand`), so this also shows that the line is valid usage.
+    The other lines repeat the syntax of steps 8 and 9.
+  - `run stranger a-2 --again` (the inline form): exit 1, the same key
+    message, after its argument check.
+  - `summary`: exit 0. `results/` did not exist before and was removed after.
+- Code reading for the remedy: `leftOutReason` names `<part>/a<n>/<line>`
+  references. `--again` replaces every current attempt of its part and of
+  each later part (`replaceAttempts`, `PARTS` order `m1`, `m2`, `m3`, `s`),
+  and `planAttempt` allows it on a stalled milestone and on a part whose
+  latest attempt failed. `runRuleCheck` drops the results of replaced
+  attempts. So `--again` on the earliest part, then the rule check, removes
+  every flagged reply from the run's rule check.
+- Static checks on the saved README: 86 lines mention `lh2.mjs`. 85 start
+  with `EVAL_ENV_FILE=/dev/null`, and line 109 holds it inside backticks. No
+  semicolon in the new section. No acceptance, plan, finding or decision ID,
+  no workflow role name and no British spelling from the earlier list.
+  Prose lines over 80 characters outside code blocks and tables: 109, 360
+  and 465, each with no space past column 80 (unbreakable command or link),
+  which MD013's non-strict mode allows. Every in-page link
+  (`#a-run-whose-stand-in-added-to-the-answer-sheet`,
+  `#stop-a-run-and-run-a-milestone-again`,
+  `#remove-the-studys-docker-objects`) matches a heading's slug.
+- Not rerun: the self-test. It does not read the README, and no other build
+  file changed (identity check above), so its 140-pass result from the first
+  pass and the final review still applies.
+
 ## Discrepancies, Dependencies, and Remaining Work
 
 ### DOC-001 — the results layout named a judge copy where a pair has two
@@ -271,6 +342,28 @@ All commands ran on 21 Dec 2026 from the repository root with
   `PLAN.md` and the code (D5 sessions, D9 final workspace, the judging
   stages). Verified in the saved file.
 
+### DOC-003 — the README did not say to run again a run whose stand-in added to the answer sheet
+
+`Status`: `RESOLVED` `Owner`: `Documenter`
+
+- Source: final review
+  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/final-deliverable.md#F-001`,
+  routed by recovery frame 1 (`FailureType: DOCUMENTATION`, `ResumeAt:
+  REVIEWING_FINAL`).
+- Path: `README.md` `3c0925085076`, "10. First summary" (the **Left-out runs**
+  bullet) and "15. Final summary". Affects `AC-051`, `AC-048` and the
+  design's **README** contract.
+- Evidence: `PLAN.md` "The Stand-in" says a run with a reply that adds a
+  requirement, advice or a fact not on the answer sheet is run again. The
+  design risk "Failed attempts after a plain rerun" names `--again` on that
+  milestone as the remedy. The README gave the fixing command for the other
+  two left-out reasons only.
+- Correction: the README section "A run whose stand-in added to the answer
+  sheet", with links from "10. First summary" and "15. Final summary" (see
+  Recovery pass changes). Verified in the saved file (`a846bffe1410`)
+  against `PLAN.md`, the design risk and the code under Recovery pass checks.
+  The finding itself stays open for final review to reassess.
+
 ### Remaining work and limits
 
 - Remaining documentation work: `NONE`.
@@ -278,20 +371,25 @@ All commands ran on 21 Dec 2026 from the repository root with
   until the owner runs them (implementation review L-01); this cycle forbids
   running them, and the README's smoke-run checks cover them. The self-test
   time is from this machine.
-- Later dependencies: final review and synchronization of this deliverable,
-  which are the next phases, not prerequisites of this gate.
+- Later dependencies: final review reassessment of
+  `.standards/docs/reviews/build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3/final-deliverable.md#F-001`
+  and of the changed README, then synchronization. These are the preserved
+  route after this gate, not prerequisites of it.
 
 ## Resume and Conclusion
 
 - Selected target (`ACTIVE_CHANGE`) and the full Documenter gate are both
-  complete for the current inputs: README `3c0925085076`, build identity
-  `6b7f8d4779f4fe31`, and the records and hashes under Assessed Inputs.
-- `node .standards/bin/check.mjs` after this record: "STANDARDS check
-  passed.", exit 0.
-- Blocking question: `NONE`. Verified owned correction outside the normal
-  phase: `NONE`.
-- Handoff: normal forward to `REVIEWING_FINAL`, Reviewer kind
-  `FINAL_DELIVERABLE`, under `FULL_DELIVERABLE`. On resumption, recompute the
-  README hash and the build identity; any change after `3c0925085076` and
-  `6b7f8d4779f4fe31` reopens this record. Full documentation completion is not
-  cycle completion or sign-off.
+  complete for the current inputs: README `a846bffe1410`, build identity
+  `58d0e5cfafb326d4`, and the records and hashes under Assessed Inputs.
+  DOC-001, DOC-002 and DOC-003 are resolved.
+- `node .standards/bin/check.mjs` after this record and the `STATE.md`
+  resume: "STANDARDS check passed.", exit 0.
+- Blocking question: `NONE`. Documenter-owned outstanding obligation: `NONE`.
+- Recovery: frame 1 (owner `DOCUMENTING`, `ResumeAt: REVIEWING_FINAL`) is
+  owned here. No downstream work after `REVIEWING_FINAL` has been produced
+  (no synchronization record exists), so no rerun is needed. Pop the frame
+  and resume `REVIEWING_FINAL` with `Handoff.Kind: RESUME`, Reviewer kind
+  `FINAL_DELIVERABLE`, under `FULL_DELIVERABLE`.
+- On resumption, recompute the README hash and the build identity. Any change
+  after `a846bffe1410` and `58d0e5cfafb326d4` reopens this record. Full
+  documentation completion is not cycle completion or sign-off.
