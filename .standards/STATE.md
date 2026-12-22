@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `DEVELOPING` `FailureType`: `SCOPING` `Reason`:
-`AC-028 bases the stall rule on "Continue." replies alone and allows no other turn limit, but the owner now wants "Use your best judgment." replies to count toward the same limit of 3 in a row; the design repeats the old rule.`
+`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`Scope corrected: AC-060 replaces AC-028 and counts "Use your best judgment." with "Continue." replies; AC-061 to AC-063 are new (offers of more work, plan and prompt match, skill-loaded record). The design must cover all four; then frame 2 resumes at DEVELOPING.`
 
 ## Recovery
 
@@ -44,7 +44,7 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 `From`: `DEVELOPING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
 `AC-028 bases the stall rule on "Continue." replies alone and allows no other turn limit, but the owner now wants "Use your best judgment." replies to count toward the same limit of 3 in a row; the design repeats the old rule.`
-`ResumeAt`: `DEVELOPING` `RerunThrough`: `NONE`
+`ResumeAt`: `DEVELOPING` `RerunThrough`: `ARCHITECTING`
 
 ## Outstanding Obligations
 

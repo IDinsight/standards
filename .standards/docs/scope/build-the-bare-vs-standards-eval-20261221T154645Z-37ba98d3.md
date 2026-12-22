@@ -75,6 +75,7 @@ Terms, as the plan defines them unless stated here:
 - The summary reports some figures that the plan does not list (work item 7),
   so that the owner can check the results for bias toward versions A and C.
   These figures are for reporting only. The plan's decision rules do not change.
+- This cycle changes the plan only in its stand-in rules, as `AC-062` says.
 
 ## Non-goals
 
@@ -166,6 +167,13 @@ treated the same.
 - `AC-015`: Each stand-in action is one of `reply`, `new_session`,
   `next_request` or `stalled`, with a one-line reason. A `new_session` action
   carries the next role's command exactly as the agent wrote it.
+- `AC-061`: The stand-in's rules say that when the agent reports the work on the
+  request done and only offers more work beyond it, the stand-in takes none of
+  that work and chooses `next_request`. When the agent also asks for a sign-off,
+  the stand-in signs off first. The rule names no version.
+- `AC-062`: The plan and the stand-in prompt state the same stand-in rules. Both
+  hold the rule in `AC-061`, the stall count in `AC-060`, and the rule that the
+  stand-in picks the agent's first option when the agent recommends none.
 - `AC-016`: The stand-in rule check reads every stand-in reply of a run and
   lists each reply that breaks the stand-in rules. It marks each listed reply
   that adds a requirement, advice, or a fact not on the answer sheet.
@@ -225,11 +233,13 @@ the only difference between runs is the version.
   and carries it out: `reply` sends the reply in the same session,
   `new_session` ends the session and starts a new one with the exact command,
   `next_request` ends the milestone, and `stalled` ends the run.
-- `AC-028`: When the agent stops without a question or a handoff, the session
-  gets "Continue." at most 3 times in a row and is then marked stalled. Apart
-  from this stall rule, the driver applies no turn, time or cost limit; a run
-  ends only when its milestones are done, it stalls, a process fails, or the
-  owner stops it.
+- `AC-060`: The driver's stall rule counts the stand-in replies in a row, within
+  one session, that are only "Continue." or only "Use your best judgment.", in
+  any mix. A session gets at most 3 of them in a row; when the stand-in would
+  send one more, the driver marks the work stalled instead. Any other reply sets
+  the count back to zero. Apart from this rule, the driver applies no turn, time
+  or cost limit; a run ends only when its milestones are done, it stalls, a
+  process fails, or the owner stops it.
 - `AC-029`: At the end of every session, in every version, the driver commits
   all changes in the workspace with a neutral message.
 - `AC-030`: At the end of each milestone, the driver saves a snapshot.
@@ -238,6 +248,12 @@ the only difference between runs is the version.
   stage 1 snapshot, and a rejected milestone uses it to run again.
 - `AC-032`: The driver records every session's transcript, cost, tokens and wall
   time, and every stand-in action with its reason.
+- `AC-063`: The driver records for each role session whether the role's skill
+  loaded. It counts the skill as loaded when Claude Code lists the role among
+  the session's skills and replays the role's command, or when the agent loads
+  it with the Skill tool. Every role session saved in the owner's smoke run
+  `smoke-a` counts as loaded, and the fake `claude` command replays role
+  commands in the same form as the real one.
 - `AC-033`: The stranger test runs a fresh plain Claude Code session, with the
   agent's model and settings and no role command, on each final A and B
   workspace. The same stand-in answers it, and its result is saved as its own
@@ -376,10 +392,13 @@ study's files are deleted.
 
 **Depends on:** 1 to 9.
 
+## Retired Acceptance Identifiers
+
+- `AC-028`: Replaced by `AC-060`. The stall rule counted "Continue." replies
+  alone; it now also counts "Use your best judgment." replies.
+
 ## Assumptions
 
-- A skill command sent as a stream-json user message loads the skill as it does
-  in a `-p` prompt. No run has proved this yet; the smoke run confirms it.
 - A published Claude Code version recognizes both `claude-sonnet-5-5` and
   `claude-opus-5-5`.
 - The stranger session works on the final workspace as it stands, STANDARDS
