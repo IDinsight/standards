@@ -7,7 +7,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
 `AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -532,8 +532,9 @@ Implementation notes:
   `operator/docker-env.mjs`, as their comments say.
 - The database password is random per container and is on the `docker run`
   command line; it is not the API key and never leaves the attempt.
-- A role skill counts as loaded when a user event holds "Base directory for
-  this skill: .../skills/<role>" or the model calls the Skill tool for it.
+- A role skill counts as loaded when the init event lists it and a replayed
+  user event names its command, or the model calls the Skill tool for it
+  (corrected 22 Dec 2026; see Plan Notes).
   The README asks the owner to confirm this in the smoke run.
 
 ---
@@ -1968,3 +1969,57 @@ Evidence (21 Dec 2026, repository root):
   `AC-050` (self-test count). Limits: no Docker command and no paid call
   ran, so `--again` and the stage 2 readiness are checked through the local
   env and the fake `claude`, and the rule check through recorded answers.
+- Rework, 22 Dec 2026 (recovery frame 1, `IMPLEMENTATION` user rework, resume at
+  `SYNCHRONIZING`). The request holds four fixes. Two correct build files under
+  unchanged approved intent and are done; no step status changed, because each
+  was corrected and rechecked in one go:
+  - M2-01 and M2-02 in `project/checklist.md` (DEV-003, `AC-010`) now ask only
+    about updates: "Is a field staff member unable to update another staff
+    member's case by its ID?" and "Is a supervisor unable to update a case from
+    another region by its ID?". IDs, tags, triggers, sources and reference
+    lines did not change, nor did `requests.md` and `answers.md`. The owner
+    runs the spec audit again to confirm; `results/spec-audit.json` is still
+    the old audit.
+  - The skill-loaded check in `lib/claude.mjs` (`AC-032`, `AC-053`): a role's
+    skill counts as loaded when the init event lists the role under `skills`
+    and a replayed user event (`isReplay`) names it in
+    `<command-name>/<role></command-name>` before its `<command-args>`, or when
+    the agent used the Skill tool for it. The old "Base directory for this
+    skill" test is gone. `test/fake-claude.mjs` replays the real shape and
+    lists the workspace's skills in its init event. `test/cases/seam.mjs`
+    covers each half missing, a command named only in the arguments, and the
+    Skill tool alone.
+  - Evidence (22 Dec 2026, build folder, `EVAL_ENV_FILE=/dev/null`, no key):
+    `node --check` passed on the three `.mjs` files. The new check, applied to
+    the saved sessions: all 34 `smoke-a` role sessions (12 in milestone 1, 11
+    in 2, 11 in 3) show their own skill loaded and no other role's. The request
+    says 23, which is milestones 1 and 2 only; milestone 3 finished later. The
+    stranger session and `smoke-b` have no role. The saved `sessions.jsonl`
+    files keep their old `skillLoaded` values. `lh2 selftest` after the edits:
+    "140 passed, 0 failed".
+    Two planted defects in scratch copies (init list ignored; arguments
+    searched) each fail the skill case.
+  - Changed files (SHA-256, first 12 hex digits): `lib/claude.mjs`
+    `c8294349e9db`, `test/fake-claude.mjs` `f073242b47ef`,
+    `test/cases/seam.mjs` `0860853d288c`, `project/checklist.md`
+    `3491ee70ac46`. No Docker command and no paid call ran.
+- Scope defect found in that rework, not coded around: counting "Use your best
+  judgment." toward the stall limit contradicts the completed contract.
+  `AC-028` bases the stall rule on "Continue." replies alone and allows no
+  other turn limit. The design says the same (D6, the `continues` placeholder,
+  the "Continue." cap, which any other message resets, and its `AC-028`
+  criterion), and says `standin-rules.md` holds five rules, which the new
+  "only offers more work" rule may change. Scoper settles `AC-028`, then
+  Architect the design. Neither fix is started: `lib/standin.mjs`, the
+  stand-in prompts, `PLAN.md` and the README are unchanged.
+
+### Suspended Assignment 1
+
+`Recovery Frame`: `1` `Recovery Reason`:
+`Owner rework: narrow checklist checks M2-01 and M2-02 to updates only (AC-010), fix the skill-loaded check for the role command that Claude Code 2.1.319 replays, add a stand-in rule that ends a request when the agent only offers work beyond it, and count "Use your best judgment." replies toward the stall limit.`
+`Purpose`: `CORRECTION` `Target`:
+`The stand-in rule for offers of more work, and "Use your best judgment." replies counted toward the stall limit`
+`Assessed Inputs`:
+`lib/standin.mjs 952c9ea461ef; prompts/standin-rules.md, standin.md, standin-check.md, PLAN.md and README.md unchanged; changed files as listed in the note above`
+`Next Action`:
+`Reconcile DEV-004, DEV-007 and DEV-014 with the corrected scope and design, set the plan to PROPOSED for the owner's approval of the two stand-in changes, then implement them, run lh2 selftest and plan the reruns for frame 1.`
