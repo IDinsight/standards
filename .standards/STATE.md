@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`Design now covers AC-064 and AC-065 (D20, stand-in rules 4 and 6, the refusal line for next_request, the rule check). Frame 2 is closed. Resume Suspended Assignment 2: revise DEV-017 and DEV-018 to the new design and present the plan for approval.`
+`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`Frame 1 correction is done: M2-01/M2-02 on updates only, the skill-loaded check, six stand-in rules, and one stall count. Reverify the affected acceptance conditions; reruns go through REVIEWING_FINAL.`
 
 ## Recovery
 
@@ -38,7 +38,7 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `From`: `SYNCHRONIZING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
 `Reason`:
 `Owner rework: narrow checklist checks M2-01 and M2-02 to updates only (AC-010), fix the skill-loaded check for the role command that Claude Code 2.1.319 replays, add a stand-in rule that ends a request when the agent only offers work beyond it, and count "Use your best judgment." replies toward the stall limit.`
-`ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `NONE`
+`ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `REVIEWING_FINAL`
 
 ## Outstanding Obligations
 

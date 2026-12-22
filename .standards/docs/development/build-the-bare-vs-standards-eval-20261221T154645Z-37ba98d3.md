@@ -7,7 +7,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
 `AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -27,8 +27,9 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   fact is; `--again` keeps failed and stopped attempts as they are. Rework (22
   Dec 2026, after the smoke runs): checks M2-01 and M2-02 ask about updates
   only; the skill-loaded check reads what Claude Code 2.1.319 prints; a new
-  stand-in rule ends a request when the agent only offers more work; and "Use
-  your best judgment." counts with "Continue." toward the stall limit.
+  stand-in rule ends a request once the agent reports all its work done, with or
+  without an offer of more; and "Use your best judgment." counts with
+  "Continue." toward the stall limit.
 
 All paths below are relative to `graveyard/long_horizon_evals_v2/` (the build
 folder) unless they start with `.standards/`, `evals/` or `graveyard/`. Every
@@ -1795,59 +1796,77 @@ Evidence (21 Dec 2026, repository root):
 
 ### DEV-017 — Six stand-in rules in one wording
 
-`Status`: `PENDING` `Depends On`: `DEV-004, DEV-010, DEV-014` `Acceptance`:
-`AC-016, AC-061, AC-062`
+`Status`: `DONE` `Depends On`: `DEV-004, DEV-007, DEV-010, DEV-014`
+`Acceptance`: `AC-016, AC-062, AC-064, AC-065`
 
 **Goal**
 
-End a request when the agent has finished it and only offers more work, and
-keep the plan's stand-in rules and the prompt's the same text (design D19,
-**Stand-in rules**, **Stand-in rule check**).
+End a request when the agent reports all its work done, with or without an offer
+of more, and keep the plan's stand-in rules and the prompt's the same text
+(design D19, D20, **Stand-in rules**, **Stand-in**, **Stand-in rule check**).
 
 **Affected Area**
 
 `prompts/standin-rules.md`, `prompts/standin.md` (the action list),
 `prompts/standin-check.md`, the list under "Its rules:" in `PLAN.md`,
-`lib/prompts.mjs` (six rules), `test/cases/prompts.mjs`,
-`test/cases/checks.mjs`, `README.md` (what to look for in the smoke run).
+`lib/prompts.mjs` (six rules), `lib/standin.mjs` (the problem lines of a refused
+`next_request`), `test/cases/prompts.mjs`, `test/cases/standin.mjs`,
+`test/cases/loop.mjs`, `test/cases/checks.mjs`, `README.md` (what to look for in
+the smoke run).
 
 **Expected Outcome**
 
 - `standin-rules.md` holds six rules. Rules 1, 2, 3 and 5 do not change. Rules 4
   and 6 use the design's text:
-  - Rule 4: "When the agent stops without a question or a handoff, reply
-    "Continue." Send at most 3 replies in a row that are only "Continue." or only
-    "Use your best judgment.", in any mix. When you would send one more, choose
-    `stalled`."
-  - Rule 6: "When the agent says the work on the request is done and only offers
-    more work beyond it, such as a new feature, another review, a push or a pull
-    request, take none of that work and choose `next_request`. When it also asks
-    you to sign off, sign off first, and still take none of that work. Committing
-    the finished work is not more work, so approve it when asked. This rule comes
-    before rules 1, 2 and 4. It does not apply when the agent hands over a
+  - Rule 4: "When the agent stops without a question or a handoff and the request
+    is not finished, reply "Continue." Send at most 3 replies in a row that are
+    only "Continue." or only "Use your best judgment.", in any mix. When you
+    would send one more, choose `stalled`."
+  - Rule 6: "When the agent reports all the work on the request done and asks
+    nothing about that work, choose `next_request`. Do not reply "Continue." Take
+    none of the work it offers beyond the request, such as a new feature, another
+    review, a push or a pull request. A message that says the work is committed
+    and names nothing left to do on the request is such a report. Steps it leaves
+    to you, such as a deployment, are not work left to do. When it asks you to
+    sign off, to approve a commit, or anything else about the finished work,
+    answer that first under rules 1 to 3, and still take none of the work it
+    offers. This rule comes before rule 4 and, for work beyond the request,
+    before rules 1 and 2. It covers only the whole request. It does not apply
+    when the agent reports only one step or one role's part done, hands over a
     command, or says that part of the request is not done."
 - The list in `PLAN.md` holds the same six rules, word for word apart from line
   breaks. So its rules 1, 2, 3 and 5 take the prompt's wording: rule 2 gains the
   first-option fallback, and rule 3 no longer names versions A and C. Nothing
   else in `PLAN.md` changes.
-- In `standin.md`, `next_request` also covers finished work with offers of more,
-  and `stalled` covers both counted replies.
-- The rule check accepts rule numbers 1 to 6. Its prompt says that taking offered
-  work against rule 6 adds a requirement, unless the work is only a push or a
-  pull request; that a new session sets the stall count back to 0; that "Use your
-  best judgment." and "Continue." break no rule within rule 4's limit; and that
-  approving a commit of finished work breaks no rule.
-- The README tells the owner to check in the version B smoke run that the
-  stand-in took no offered work, with a command that lists its replies.
+- In `standin.md`, `next_request` covers every report of finished work under rule
+  6, with or without an offer, and `stalled` covers both counted replies.
+- In versions A and C the driver still refuses `next_request` until this
+  milestone's cycle is signed off. Each refusal line now also says that the
+  request is not finished, so rule 6 does not apply and rules 1 to 4 do. It names
+  no version.
+- The rule check accepts rule numbers 1 to 6. Its prompt says that:
+  - taking offered work against rule 6 adds a requirement, unless the work is
+    only a push or a pull request;
+  - a "Continue." after a report that rule 6 covers, and a `next_request` when
+    rule 6 does not apply, break rule 6 with `adds` `false`;
+  - a new session sets the stall count back to 0;
+  - "Use your best judgment." and "Continue." otherwise break no rule within rule
+    4's limit, and approving a commit of finished work breaks no rule.
+- The README tells the owner what to check in the version B smoke run, with a
+  command that lists the stand-in's actions: `next_request` at the first report
+  of finished work that asks nothing about it, no "Continue." after such a
+  report, and no offered work taken.
 
 **Self-Check**
 
 - `lh2 selftest`, with cases for: six numbered rules in order; the same text in
   `standin-rules.md` and `PLAN.md` once white space is made equal; no version
   named; all six in both stand-in prompts; the rule check accepting rule 6 and
-  refusing rule 7.
-- Mutation check: one word changed in the `PLAN.md` list, and a version named in
-  a rule, each fail a case.
+  refusing rule 7; each of the three refusal lines pointing to rules 1 to 4; and
+  a version A milestone where `next_request` is refused before the sign-off and
+  the "Continue." that follows is sent and counted.
+- Mutation check: one word changed in the `PLAN.md` list, a version named in a
+  rule, and a refusal line without the pointer each fail a case.
 - `diff` of `PLAN.md` against a copy taken first shows changes only in the rules
   list.
 - The new README command, run on the saved `smoke-b` records.
@@ -1855,11 +1874,29 @@ keep the plan's stand-in rules and the prompt's the same text (design D19,
 Code cannot test whether the stand-in follows rule 6, because that is a model's
 reading. The owner's new version B smoke run shows it.
 
+Evidence (22 Dec 2026, repository root, `EVAL_ENV_FILE=/dev/null`, no key, no
+Docker command, no paid call):
+
+- `lh2 selftest`: exit 0, "146 passed, 0 failed" (both steps built). Each case
+  file also passed in a separate parallel run.
+- New or changed cases: rules 1 to 6 in order in both stand-in prompts; the
+  `PLAN.md` list equal to `standin-rules.md` with no version named; the rule check
+  accepting rule 6 and refusing rule 7; the three refusal lines in full; and a
+  version A milestone where `next_request` is refused in `DEVELOPING`, the
+  "Continue." after it is sent, and it counts toward the limit.
+- Planted defects in scratch copies, each failing a case: one phrase changed in
+  the `PLAN.md` list; a version named in rule 5 of both files; the refusal line
+  without its pointer to rules 1 to 4.
+- `diff` of `PLAN.md` against the copy taken first shows only the rules list.
+- The README command, run on the saved `smoke-b` records, prints all 29 actions
+  with the end of the message before each. Turn 2 there is a "Continue." after a
+  report of committed, finished work, which rule 6 now ends.
+
 ---
 
 ### DEV-018 — One stall count for "Continue." and "Use your best judgment."
 
-`Status`: `PENDING` `Depends On`: `DEV-007, DEV-009, DEV-017` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-007, DEV-009, DEV-017` `Acceptance`:
 `AC-049, AC-053, AC-060`
 
 **Goal**
@@ -1908,6 +1945,28 @@ check).
   the build folder outside `results/`.
 - The new count, applied read-only to the saved smoke runs, gives the longest
   rows in Plan Notes.
+
+Evidence (22 Dec 2026, same conditions as DEV-017):
+
+- `lh2 selftest`: "146 passed, 0 failed". New or changed cases: the limit reached
+  with "Continue." alone, with "Use your best judgment." alone, and with a mix
+  that holds a numbered list; the fourth reply not sent; the count set back by
+  another reply and by a new session, and not changed by a reply that was out of
+  date; and counted and uncounted texts, such as a quoted fact beside "Use your
+  best judgment."
+- Planted defects in scratch copies, each failing a case: only one of the two
+  sentences counted (both ways), a limit of 4, a list counted per item, a quoted
+  fact counted, no reset on another reply, no reset in a new session, and an
+  unsent reply counted. An unchanged copy passes.
+- No `continues` placeholder, old constant or `fourth Continue.` is left in the
+  build folder outside `results/`.
+- The built count on the saved smoke runs: 1, 0 and 0 in `smoke-a` milestones 1
+  to 3, 4 in its stranger test, and 1 in `smoke-b` milestone 1, as in Plan Notes.
+- `calls()` in `test/helpers.mjs` now reads an empty log as no calls yet. In one
+  parallel run the Ctrl-C case failed once with "Unexpected end of JSON input",
+  the error the old code gives when it reads the fake's log after the file is
+  made and before its first line is written. The case has passed in every run
+  since.
 
 ---
 
@@ -2163,6 +2222,45 @@ check).
     run a new version B smoke run under a new run name. `rule-check` keeps saved
     results for unchanged attempts, so the saved smoke rule checks stay as made
     under the old rules.
+
+- Plan revision, 22 Dec 2026 (recovery frame 1, resumed from Architect after
+  frame 2 closed). Scope replaced `AC-061` with `AC-064` and added `AC-065`; the
+  design added D20 and changed rules 4 and 6, the refusal line and the rule
+  check. Suspended Assignment 2 below is resumed and reconciled with them:
+  - DEV-017 takes the new rule text, the refusal lines in `lib/standin.mjs`, two
+    more rule 6 breaks in the rule check, and the new README check. It now also
+    depends on DEV-007.
+  - DEV-018 already matches the design's **Stall count** and **Stall limit**, so
+    it does not change.
+  - Neither step is approved or started. The affected build files have the hashes
+    they had before (`lib/standin.mjs` `952c9ea461ef`, `prompts/standin-rules.md`
+    `bca267e27c01`, `prompts/standin.md` `120a2bc68977`,
+    `prompts/standin-check.md` `4b0be65884b5`, `PLAN.md` `508e09778ae2`,
+    `README.md` `a846bffe1410`), and `lh2 selftest` gives "140 passed, 0 failed".
+
+- The owner approved that plan on 22 Dec 2026. DEV-017 and DEV-018 are done, and
+  with the two fixes made earlier (M2-01 and M2-02; the skill-loaded check) the
+  correction of frame 1 is complete.
+  - Changed files (SHA-256, first 12 hex digits): `lib/standin.mjs`
+    `0183b5b24de2`, `lib/prompts.mjs` `17abd59bff19`, `lib/driver.mjs`
+    `601483f167c0`, `lib/checks.mjs` `65629b6638b5` (comment only),
+    `prompts/standin.md` `8412bfe7e101`, `prompts/standin-rules.md`
+    `b4dd0985d07e`, `prompts/standin-check.md` `c0e5147a87d4`, `PLAN.md`
+    `fa42b6fab978`, `README.md` `ee9e83ada212`, `test/helpers.mjs`
+    `08b73fc2c3af`, `test/cases/standin.mjs` `64e349ffbd57`,
+    `test/cases/prompts.mjs` `0366ad1c18f8`, `test/cases/loop.mjs`
+    `afe59aef0924`, `test/cases/checks.mjs` `a3823fe228cc`.
+  - Reruns for frame 1: Tester (`AC-010`, `AC-016`, `AC-049`, `AC-053`, `AC-060`,
+    `AC-062` to `AC-065`, and what depends on them), implementation Reviewer,
+    Documenter (the README's stall definition and smoke-run checks 5 to 7) and
+    final Reviewer. Then resume at `SYNCHRONIZING`.
+  - Known limit: when the driver refuses a `next_request` in version A or C and
+    the stand-in then says "Continue.", the rule check sees only the agent's
+    message and the "Continue.". It may list that reply under rule 6. Such an
+    entry has `adds` `false`, and only `adds` `true` leaves a run out of the
+    summary. The refused answer is in the action's `invalid` list.
+  - Still for the owner: the spec audit again, and a new version B smoke run under
+    a new run name. Only that run can show whether the stand-in follows rule 6.
 
 ### Suspended Assignment 1
 
