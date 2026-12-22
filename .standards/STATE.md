@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
+`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET`
 `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
@@ -26,8 +26,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`Design corrected for AC-060 to AC-063 (D18, D19, Stand-in rules, Stand-in, Skill-loaded record, Build Plan step 15). Frame 2 is closed; Developer resumes the owner rework in frame 1.`
+`Kind`: `FAILURE` `From`: `DEVELOPING` `FailureType`: `SCOPING` `Reason`:
+`AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
 
 ## Recovery
 
@@ -39,6 +39,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Owner rework: narrow checklist checks M2-01 and M2-02 to updates only (AC-010), fix the skill-loaded check for the role command that Claude Code 2.1.319 replays, add a stand-in rule that ends a request when the agent only offers work beyond it, and count "Use your best judgment." replies toward the stall limit.`
 `ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `NONE`
+
+### Frame 2
+
+`From`: `DEVELOPING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
+`AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
+`ResumeAt`: `DEVELOPING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

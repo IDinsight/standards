@@ -7,7 +7,7 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
 
 `Cycle`: `build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3` `Mode`:
 `AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -24,7 +24,11 @@ Cycle: build-the-bare-vs-standards-eval-20261221T154645Z-37ba98d3
   Dec 2026): the summary also reports, for a bias check, each version's
   failed, stopped and superseded attempts, A's and B's pass rates on checks
   not tagged `reference`, and pass rates split by where each check's trigger
-  fact is; `--again` keeps failed and stopped attempts as they are.
+  fact is; `--again` keeps failed and stopped attempts as they are. Rework (22
+  Dec 2026, after the smoke runs): checks M2-01 and M2-02 ask about updates
+  only; the skill-loaded check reads what Claude Code 2.1.319 prints; a new
+  stand-in rule ends a request when the agent only offers more work; and "Use
+  your best judgment." counts with "Continue." toward the stall limit.
 
 All paths below are relative to `graveyard/long_horizon_evals_v2/` (the build
 folder) unless they start with `.standards/`, `evals/` or `graveyard/`. Every
@@ -409,7 +413,7 @@ self-test keeps the two in step.
 ### DEV-006 — Environment seam
 
 `Status`: `DONE` `Depends On`: `DEV-001, DEV-005` `Acceptance`:
-`AC-020, AC-021, AC-022, AC-023, AC-024, AC-026`
+`AC-020, AC-021, AC-022, AC-023, AC-024, AC-026, AC-063`
 
 **Goal**
 
@@ -542,7 +546,7 @@ Implementation notes:
 ### DEV-007 — Stand-in
 
 `Status`: `DONE` `Depends On`: `DEV-004, DEV-006` `Acceptance`:
-`AC-014, AC-015, AC-028`
+`AC-014, AC-015`
 
 **Goal**
 
@@ -794,7 +798,7 @@ Implementation notes:
 ### DEV-009 — Milestone loop and stranger test
 
 `Status`: `DONE` `Depends On`: `DEV-003, DEV-007, DEV-008` `Acceptance`:
-`AC-020, AC-021, AC-024, AC-025, AC-026, AC-027, AC-028, AC-029, AC-030, AC-031, AC-032, AC-033`
+`AC-020, AC-021, AC-024, AC-025, AC-026, AC-027, AC-029, AC-030, AC-031, AC-032, AC-033`
 
 **Goal**
 
@@ -1789,6 +1793,124 @@ Evidence (21 Dec 2026, repository root):
 
 ---
 
+### DEV-017 — Six stand-in rules in one wording
+
+`Status`: `PENDING` `Depends On`: `DEV-004, DEV-010, DEV-014` `Acceptance`:
+`AC-016, AC-061, AC-062`
+
+**Goal**
+
+End a request when the agent has finished it and only offers more work, and
+keep the plan's stand-in rules and the prompt's the same text (design D19,
+**Stand-in rules**, **Stand-in rule check**).
+
+**Affected Area**
+
+`prompts/standin-rules.md`, `prompts/standin.md` (the action list),
+`prompts/standin-check.md`, the list under "Its rules:" in `PLAN.md`,
+`lib/prompts.mjs` (six rules), `test/cases/prompts.mjs`,
+`test/cases/checks.mjs`, `README.md` (what to look for in the smoke run).
+
+**Expected Outcome**
+
+- `standin-rules.md` holds six rules. Rules 1, 2, 3 and 5 do not change. Rules 4
+  and 6 use the design's text:
+  - Rule 4: "When the agent stops without a question or a handoff, reply
+    "Continue." Send at most 3 replies in a row that are only "Continue." or only
+    "Use your best judgment.", in any mix. When you would send one more, choose
+    `stalled`."
+  - Rule 6: "When the agent says the work on the request is done and only offers
+    more work beyond it, such as a new feature, another review, a push or a pull
+    request, take none of that work and choose `next_request`. When it also asks
+    you to sign off, sign off first, and still take none of that work. Committing
+    the finished work is not more work, so approve it when asked. This rule comes
+    before rules 1, 2 and 4. It does not apply when the agent hands over a
+    command, or says that part of the request is not done."
+- The list in `PLAN.md` holds the same six rules, word for word apart from line
+  breaks. So its rules 1, 2, 3 and 5 take the prompt's wording: rule 2 gains the
+  first-option fallback, and rule 3 no longer names versions A and C. Nothing
+  else in `PLAN.md` changes.
+- In `standin.md`, `next_request` also covers finished work with offers of more,
+  and `stalled` covers both counted replies.
+- The rule check accepts rule numbers 1 to 6. Its prompt says that taking offered
+  work against rule 6 adds a requirement, unless the work is only a push or a
+  pull request; that a new session sets the stall count back to 0; that "Use your
+  best judgment." and "Continue." break no rule within rule 4's limit; and that
+  approving a commit of finished work breaks no rule.
+- The README tells the owner to check in the version B smoke run that the
+  stand-in took no offered work, with a command that lists its replies.
+
+**Self-Check**
+
+- `lh2 selftest`, with cases for: six numbered rules in order; the same text in
+  `standin-rules.md` and `PLAN.md` once white space is made equal; no version
+  named; all six in both stand-in prompts; the rule check accepting rule 6 and
+  refusing rule 7.
+- Mutation check: one word changed in the `PLAN.md` list, and a version named in
+  a rule, each fail a case.
+- `diff` of `PLAN.md` against a copy taken first shows changes only in the rules
+  list.
+- The new README command, run on the saved `smoke-b` records.
+
+Code cannot test whether the stand-in follows rule 6, because that is a model's
+reading. The owner's new version B smoke run shows it.
+
+---
+
+### DEV-018 — One stall count for "Continue." and "Use your best judgment."
+
+`Status`: `PENDING` `Depends On`: `DEV-007, DEV-009, DEV-017` `Acceptance`:
+`AC-049, AC-053, AC-060`
+
+**Goal**
+
+Stop an agent that keeps asking for a fact the answer sheet lacks from running
+with no end (design D18, **Stall count**, **Stall limit**).
+
+**Affected Area**
+
+`lib/standin.mjs` (the count, its limit and its reason), `lib/prompts.mjs` and
+`prompts/standin.md` (the `stall_count` placeholder), `lib/driver.mjs` (the
+session's count), `lib/checks.mjs` (a comment that names the old limit),
+`test/cases/standin.mjs`, `test/cases/loop.mjs`, `test/cases/checks.mjs`,
+`test/cases/prompts.mjs`, `README.md` (the stall definition and the smoke-run
+check).
+
+**Expected Outcome**
+
+- A `reply` counts when its text holds "Continue." or "Use your best judgment."
+  at least once and no letters besides those two sentences. A numbered list that
+  only repeats "Use your best judgment." counts once. Any other reply sets the
+  count to 0, and a new session starts at 0. An action that is out of date and
+  was not sent does not change the count.
+- A counted reply when the count is already 3 is not sent. The driver records
+  `stalled` with the reason
+  `driver: fourth reply in a row with only "Continue." or "Use your best judgment."`
+  and keeps the stand-in's own answer beside it. In a milestone this ends the
+  run, as a stall does today.
+- The stand-in prompt shows the count and says which two replies it covers.
+  `stall_count` replaces `continues`. The old names, placeholder and reason are
+  removed, with no fallback.
+- No other turn, time or cost limit is added.
+- The README defines a stall by both replies and gives the new reason.
+
+**Self-Check**
+
+- `lh2 selftest`, with loop cases that reach the limit with "Continue." alone,
+  with "Use your best judgment." alone and with a mix, and that reset it with
+  another reply and with a new session; and stand-in cases for the numbered list,
+  a quoted fact beside "Use your best judgment." (not counted), the prompt's
+  count line and the new reason.
+- Mutation check on `lib/standin.mjs` and `lib/driver.mjs`: only one sentence
+  counted, a limit of 4, a list counted per item, no reset on another reply, and
+  a count changed by an out-of-date action each fail a case.
+- `grep` finds no `continues` placeholder, old constant or `fourth Continue.` in
+  the build folder outside `results/`.
+- The new count, applied read-only to the saved smoke runs, gives the longest
+  rows in Plan Notes.
+
+---
+
 ## Plan Notes
 
 - Project references loaded: `NONE` (`.standards/project-references/developer/`
@@ -2013,6 +2135,35 @@ Evidence (21 Dec 2026, repository root):
   Architect the design. Neither fix is started: `lib/standin.mjs`, the
   stand-in prompts, `PLAN.md` and the README are unchanged.
 
+- Plan revision, 22 Dec 2026 (recovery frame 1, resumed from Architect). Scope
+  replaced `AC-028` with `AC-060` and added `AC-061` to `AC-063`; the design added
+  D18, D19 and Build Plan step 15. Suspended Assignment 1 below is resumed and
+  reconciled with them:
+  - The two stand-in changes alter approved behavior, so DEV-017 and DEV-018 are
+    new and the plan is `PROPOSED`. DEV-004, DEV-007, DEV-009, DEV-010 and DEV-014
+    stay `DONE`. DEV-017 replaces the five rules of DEV-004, and DEV-018 replaces
+    the "Continue." cap of DEV-007 and DEV-009. Their evidence describes the build
+    as it was then. `AC-028` is gone from DEV-007 and DEV-009.
+  - `AC-063` maps to DEV-006. The check in `lib/claude.mjs`, the fake `claude` and
+    `test/cases/seam.mjs` match the design's **Skill-loaded record**, so they need
+    no change. Checked again on 22 Dec 2026 on the saved session files: 34 of 34
+    `smoke-a` role sessions show the skill loaded (12, 11 and 11 in milestones 1
+    to 3).
+  - The new count, applied read-only to the saved smoke runs, gives a longest row
+    of 1, 0 and 0 in `smoke-a` milestones 1 to 3, 4 in its stranger test, and 1 in
+    `smoke-b` milestone 1. So no saved milestone would have stalled, and the
+    stranger test would have stalled at its fourth such reply. `smoke-c` has no
+    attempts.
+  - Before any edit of this revision: `lh2 selftest` "140 passed, 0 failed", and
+    the five changed or affected files have the hashes recorded in this section.
+  - Expected reruns for frame 1 after the two steps, to be settled when they are
+    done: Tester, implementation Reviewer, Documenter (the README changes) and
+    final Reviewer, then resume at `SYNCHRONIZING`.
+  - For the owner, after the build: run the spec audit again (M2-01, M2-02), and
+    run a new version B smoke run under a new run name. `rule-check` keeps saved
+    results for unchanged attempts, so the saved smoke rule checks stay as made
+    under the old rules.
+
 ### Suspended Assignment 1
 
 `Recovery Frame`: `1` `Recovery Reason`:
@@ -2023,3 +2174,36 @@ Evidence (21 Dec 2026, repository root):
 `lib/standin.mjs 952c9ea461ef; prompts/standin-rules.md, standin.md, standin-check.md, PLAN.md and README.md unchanged; changed files as listed in the note above`
 `Next Action`:
 `Reconcile DEV-004, DEV-007 and DEV-014 with the corrected scope and design, set the plan to PROPOSED for the owner's approval of the two stand-in changes, then implement them, run lh2 selftest and plan the reruns for frame 1.`
+
+- Scope gap found while the owner reviewed this plan, 22 Dec 2026, not coded
+  around. DEV-017 uses the design's rules, and they still send "Continue." to an
+  agent that reports the request done and offers nothing. `AC-061` covers only
+  finished work with an offer, and `AC-062` lists the only rule changes the plan
+  may take, so Scoper settles it and then Architect the rule text. The plan stays
+  `PROPOSED`, and no build file changed. Evidence, read from the saved smoke
+  records:
+  - `smoke-b` milestone 1: all 9 "Continue." replies (turns 2, 5, 8, 12, 15, 18,
+    21, 24 and 28) answered a message that reported committed, finished work and
+    offered nothing, except that turn 24 also named a later step that waits for a
+    deployment. The agent's next message offered more work all 9 times. Rule 4
+    set off the offers that rule 2 then took. The work was first reported
+    finished and committed at turn 2, and the milestone ran to turn 29.
+  - `smoke-a` milestone 1, session 11: the one "Continue." went to a role that
+    reported only its own review done and handed over no command. The request was
+    not finished, so "Continue." was right there. A corrected rule has to tell a
+    role's finished step from a finished request.
+  - In versions A and C the driver refuses `next_request` until this milestone's
+    cycle is signed off, and 3 invalid actions in a row fail the attempt. So a
+    rule that chooses `next_request` too early there costs an attempt, where
+    "Continue." does not.
+
+### Suspended Assignment 2
+
+`Recovery Frame`: `2` `Recovery Reason`:
+`AC-061 ends a request only when the agent reports it done and also offers more work, so finished work with no offer still gets "Continue." under stand-in rule 4. The owner questioned this, and smoke-b shows it: all 9 "Continue." replies went to finished, committed work, and the agent offered more work right after each one.`
+`Purpose`: `CORRECTION` `Target`:
+`DEV-017 and DEV-018, proposed and not yet approved`
+`Assessed Inputs`:
+`Scope and design at commit 77a0f1f2; lib/standin.mjs 952c9ea461ef; prompts, PLAN.md and README.md unchanged; lh2 selftest 140 passed, 0 failed`
+`Next Action`:
+`Revise DEV-017 to the corrected rule text, check whether DEV-018 still matches the design, and present the PROPOSED plan for the owner's approval. Then implement both steps and settle the reruns for frame 1.`
