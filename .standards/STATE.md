@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -23,12 +23,18 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`All three plan steps are done: judge copies are cleaned of version traces, and judge prepare replaces the copies made before the fix.`
+`Kind`: `FAILURE` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `IMPLEMENTATION` `Reason`:
+`Implementation review found three material defects in the cleaning rules (F-001 to F-003 in .standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md): broken JavaScript, TypeScript or CSS, traces left without stopping the build, and damaged text in documents.`
 
 ## Recovery
 
-`Active`: `false`
+`Active`: `true`
+
+### Frame 1
+
+`From`: `REVIEWING_IMPLEMENTATION` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION` `Reason`:
+`Implementation review found three material defects in the cleaning rules (F-001 to F-003 in .standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md): broken JavaScript, TypeScript or CSS, traces left without stopping the build, and damaged text in documents.`
+`ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
