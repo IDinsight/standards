@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
+`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -23,18 +23,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `IMPLEMENTATION` `Reason`:
-`Implementation review found three material defects in the cleaning rules (F-001 to F-003 in .standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md): broken JavaScript, TypeScript or CSS, traces left without stopping the build, and damaged text in documents.`
+`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`The three defects in the cleaning rules (F-001 to F-003) are corrected in lib/blind.py and self-checked; implementation review resumes.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `REVIEWING_IMPLEMENTATION` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION` `Reason`:
-`Implementation review found three material defects in the cleaning rules (F-001 to F-003 in .standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md): broken JavaScript, TypeScript or CSS, traces left without stopping the build, and damaged text in documents.`
-`ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `NONE`
+`Active`: `false`
 
 ## Outstanding Obligations
 

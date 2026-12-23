@@ -56,7 +56,9 @@ The same rules run on every text file of every version's copy, in each commit.
 2. **Blinded names anywhere else** become a neutral name, one for one:
    `.standards` → `.records`, `.claude` → `.tooling`, `.agents` → `.helpers`,
    `AGENTS.md` → `NOTES.md`, `CLAUDE.md` → `TOOLING.md`. Code that compares
-   paths keeps working.
+   paths keeps working. A name is renamed only where it is the name of a file or
+   folder: in strings, comments, documents and configuration values. A property
+   (`load().agents[0]`) and a style class (`.agents { … }`) stay.
 3. **Labels in comments, docstrings and documents** (`AC-`, `DEV-`, `DOC-`, `F-`
    and `D-` with three digits) are removed, with the brackets, joining words
    and colon that only served them, and the text around them stays:
@@ -67,18 +69,35 @@ The same rules run on every text file of every version's copy, in each commit.
    - `AC-NNN (writes), AC-NNN (/staff), AC-NNN` → `writes, /staff`
    - "review finding F-NNN" and "F-NNN recovery" go with their label, and
      "verification report" becomes "test report"
+   - A heading, numbered item, checkbox or table row keeps its form:
+     `## AC-NNN: Login` → `## Login`, `- [x] AC-NNN: Login` → `- [x] Login`
+   - Where the sentence needs a word, the label becomes "the requirement" (`AC-`)
+     or "the issue" (the others): "This satisfies AC-NNN because rows lock." →
+     "This satisfies the requirement because rows lock."
+   - A label that is part of a command, a path, a quotation or a link, or the
+     whole of a heading, item or table cell, becomes `scenario-NNN` (`AC-`) or
+     `item-NNN` (the others): `` `pytest -k AC-NNN` `` →
+     `` `pytest -k scenario-NNN` ``
+
+   This covers the comments of every type of text file: `#`, `//`, `--`,
+   `/* … */` and `<!-- … -->`, on their own line or after code. A comment keeps
+   its opening and closing marks. One with no text left is removed.
 4. **`AC-` labels in code** (string literals) become `scenario-NNN`, one for
    one. Deleting them could make two different strings equal or break a test
    that looks for one.
 
 Two guards stop a build instead of letting a bad copy through:
 
-- A Python file's tokens, apart from comments and docstrings, must be the same
-  before and after, except for the one-for-one renames of rules 2 and 4. A TOML
-  or JSON file that parsed before must still parse.
-- After cleaning, no text file and no file name may still hold a blinded name or
-  an `AC-` label in any spelling (`AC-NNN`, `ac_NNN`). The error names the file
-  and line, so a new kind of trace is found before a paid judgment.
+- The code of every file, that is all but its comments, docstrings and document
+  text, must be the same before and after, line by line, except for the
+  one-for-one renames of rules 2 and 4. A TOML or JSON file that parsed before
+  must still parse.
+- After cleaning, no text file and no file name may still hold a blinded name,
+  an `AC-` label in any spelling (`AC-NNN`, `ac_NNN`) or the framework's name
+  (`S.T.A.N.D.A.R.D.S.`, `STANDARDS`), and no comment or document may hold a
+  `DEV-`, `DOC-`, `F-` or `D-` label. The error names the file and line, so a new
+  kind of trace is found before a paid judgment. The framework's name is never
+  replaced: it only stops the build.
 
 ## Build Steps
 
@@ -114,28 +133,44 @@ program's own guard. Clean small files made for the cases the workspaces lack:
 each rule's edge cases, a leftover that must stop the build, and a file whose
 Python cannot be tokenized.
 
-**Self-Check Evidence** (23 Dec 2026, run from the build folder; the scratch
-scripts are in `/private/tmp/claude-501/s/228045826788/scratchpad/check/`)
+**Self-Check Evidence** (23 Dec 2026, after the corrections, on `lib/blind.py`
+with SHA-256 `decb7a93…`; run from the build folder; the scratch scripts are in
+`/private/tmp/claude-501/s/228045826788/scratchpad/check/`)
 
-- `python3 -m doctest lib/blind.py`: passed. `ruff` 0.13.3 (pycodestyle,
-  pyflakes, import order, bugbear, annotations, McCabe 10): passed. `ty` is not
-  installed on this machine, so types were not checked.
-- `python3 <scratch>/run.py`, on copies of the 13 rebuilt workspaces (one of
-  them empty) and the 18 v1 workspaces: all 31 passed. 12 workspaces changed.
-  Exit code 0, same file list and modes, only the files that the program named
-  changed, a second pass changed nothing, and the syntax trees of every changed
-  Python file match apart from docstrings and the renames. A separate `grep`
-  found no blinded name and no `AC-`, `DEV-`, `DOC-`, `F-` or `D-` label left.
-  Every changed line was read.
-- Edge-case folder: rules 1 to 4 as specified in TOML, JSON, ignore files,
-  Python, TypeScript and Markdown. Python that cannot be tokenized keeps its
-  comments and gets the renames only. A binary file with a label, a link and an
-  executable's mode stayed the same. Similar text such as `HVAC-100`,
-  `.claude.json` and `.claudex` stayed. The result is the same under the `C`,
-  `POSIX`, `ISO8859-1` and `C.UTF-8` locales.
-- Leftovers stopped the program with exit code 1 and a list: a function name
-  with a label, a folder name, a mixed-case label in a text file, and a link
-  that leads to a blinded folder.
+- `python3 -B -m doctest lib/blind.py` and `ruff` 0.13.3 (pycodestyle, pyflakes,
+  import order, bugbear, annotations, McCabe 10): passed. `ty` is not installed
+  on this machine, so types were not checked.
+- `python3 -B <scratch>/run.py`, on copies of the 13 rebuilt workspaces (one of
+  them empty) and the 18 v1 workspaces: all 31 passed, 12 changed. Same file list
+  and modes, only the named files changed, a second pass changed nothing, and the
+  syntax trees of every changed Python file match apart from docstrings and the
+  renames. The cleaned files are byte for byte those of the reviewed version,
+  whose changed lines were all read.
+- **Broken code** (`.standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md#F-001`):
+  the reviewer's `agents.py` and `e2e.mjs` samples now run after cleaning.
+  `<scratch>/inject.mjs` put 7,153 labels into the comments of 1,182 real
+  JavaScript, TypeScript and CSS files (from `node_modules` and the workspaces)
+  and cleaned them: Babel and PostCSS read the same code as before in all 1,182,
+  and no comment kept a label.
+- **Traces left** (`.standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md#F-002`):
+  `<scratch>/cases.py` cleans labels in comments of HTML, CSS, JavaScript,
+  TypeScript, YAML, TOML, SQL, shell, Dockerfile, Makefile, requirements and
+  Python files. It stops, naming file and line, for the framework's name in a
+  document, a string, a JSON value and a comment, for `AC_NNN` in code, for
+  `url(.claude/…)` in CSS and for a file name with a label.
+  `<scratch>/compare.mjs` compares the comments that the program finds with those
+  of Babel, PostCSS and a YAML parser: they agree in all but 6 of about 4,100
+  files (10 more were skipped, because the parser could not read them). In 3 of these, PostCSS itself leaves out a comment inside a selector. In
+  the other 3, a pattern stands inside a JavaScript template, or the file is
+  build output.
+- **Damaged text** (`.standards/docs/reviews/remove-the-traces-that-tell-the-judge-20261223T134924Z-b8c500f1/implementation.md#F-003`):
+  every sample in the finding and in the reviewer's `prose.py` reads well now,
+  and so do about 50 more sentences in `<scratch>/more.py`, each also unchanged
+  by a second pass.
+- Edge-case folder: rules 1 to 4 in TOML, JSON, Python, TypeScript and Markdown,
+  Windows line endings, Python that cannot be tokenized, a binary file, a link
+  and an executable. The result is the same under the `C`, `POSIX`, `ISO8859-1`
+  and `C.UTF-8` locales.
 
 ### DEV-002 — Judge copies are built with the rules
 
@@ -166,7 +201,7 @@ object of each copy's history for traces. Check the `docker run` arguments
 without running them, including that the script stays under Linux's limit of
 128 KiB for one argument. Run the whole self-test, its parts side by side.
 
-**Self-Check Evidence** (23 Dec 2026)
+**Self-Check Evidence** (23 Dec 2026, rerun after the corrections)
 
 - `EVAL_ENV_FILE=/dev/null node <scratch>/copies.mjs`: 7 copies built through
   the self-test's local env, from a-1, b-1, c-1, the three smoke milestones (3
@@ -174,9 +209,12 @@ without running them, including that the script stays under Linux's limit of
   with a label and a-1's real `extend-exclude` line were added to the snapshots.
   No Git object of any copy holds a trace, and every copy's Python compiles.
 - `commands.judgeCopy(...)` printed without running it: same arguments as
-  before, and the script is 22,919 bytes of the 131,072 allowed.
+  before, and the script is 40,925 bytes of the 131,072 allowed.
 - Self-test, its 12 parts side by side with `EVAL_ENV_FILE=/dev/null`: 162
-  passed, 0 failed (also 162 before the change).
+  passed, 0 failed (also 162 before the change). In one earlier round, with four
+  other checks running at the same time, "the framework archive comes only from a
+  tag at the pinned commit" failed with `spawnSync tar EPIPE`. It passed in every
+  other round, and it does not use the changed files.
 - Not checked: a real Docker build, which this request rules out. The image is
   Debian bookworm, whose `python3` is 3.11.
 
@@ -214,7 +252,7 @@ the fake `claude`: the summary and `judge checks` ignore the old copies,
 14 stage 1 judgments are due again. Confirm that `results/` and every file
 under `prompts/` and `project/` are unchanged (checksums before and after).
 
-**Self-Check Evidence** (23 Dec 2026)
+**Self-Check Evidence** (23 Dec 2026, rerun after the corrections)
 
 - `EVAL_ENV_FILE=/dev/null node <scratch>/prepare.mjs <scratch copy of
   results/>`: before `judge prepare`, all four judging steps refuse and name the
@@ -241,9 +279,15 @@ under `prompts/` and `project/` are unchanged (checksums before and after).
   filled up with dashes to its old length, so that nothing looks cut out. Links
   are never changed: one that leads to a blinded name stops the build. The
   comment and docstring rules also cover a label's possessive ("AC-NNN's").
-- **Limits:** a `DEV-`, `DOC-`, `F-` or `D-` label inside a string in code stays,
-  because those short forms can be real data such as household IDs. No workspace
-  above has one. The rules remove names and labels, not style: a judge
+- **Corrections after the implementation review:** the three findings were all in
+  `lib/blind.py`, so DEV-001 was reopened, and DEV-002 for its evidence. The
+  approved goal, steps and guards stay. `BLINDING_RULES` stays 1, because
+  `judge prepare` has not run since: no record in `names.json` has a number.
+- **Limits:** a `DEV-`, `DOC-`, `F-` or `D-` label stays in a string in code, a
+  configuration value and the visible text of an HTML page, because those short
+  forms can be real data such as household IDs. No workspace above has one. Where
+  a page's styles use `.agents` as a class, that word without a slash also stays
+  in strings and values. The rules remove names and labels, not style: a judge
   may still guess from how a project is built, which the blinding guesses
   measure.
 - **For the owner afterwards:** `judge prepare --stage 1`, then the three
