@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
+`WorkflowState`: `AWAITING_USER_SIGNOFF` `CycleMode`: `EXPEDITED` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -23,8 +23,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`The three defects in the cleaning rules (F-001 to F-003) are corrected in lib/blind.py and self-checked; implementation review resumes.`
+`Kind`: `FORWARD` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE` `Reason`:
+`Implementation review passed: F-001 to F-003 are resolved and no material finding is open; ready for user sign-off.`
 
 ## Recovery
 
