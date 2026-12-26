@@ -1,7 +1,7 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
-`PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
 
@@ -23,28 +23,30 @@ and keep the saved choice for later roles. (3) If the next role already has a
 saved or locked style for this cycle, keep that one. (4) "Use user style NONE"
 clears the saved choice. (5) Never infer a style the user did not select. (6)
 Apply the same rules to failure, recovery, and checkpoint handoffs. (7) Clear
-the choice at sign-off or cancellation. (8) Projects upgraded mid-cycle need a
-default for the new STATE.md field. Done when: a style selected in Scoper
-appears in the Architect message, is skipped for a role without that style, and
-returns for the next role that has it; a locked Developer style is never
-replaced; with no selection, the message is the same as today. For Scoper and
-Architect to weigh: base the rule on the user's saved explicit choice, not on
-the user sending the message, so it still holds if issue 111 later lets roles
-open the next session themselves. Issue 111 itself is out of scope. Audit focus:
-"Next-Role Invocation Options", "User Styles", and "Workflow State Reference" in
-PROTOCOL.md, plus protocol/user-decisions.md; how STATE.md is parsed, checked,
-and preserved on upgrade (runtime/lib/state.mjs, runtime/check.mjs,
-scripts/check-release.mjs, INSTALLER.md, and test/fixtures/upgrade/); what the
-discovery helper already reports about styles and locks
-(runtime/lib/invocation.mjs); skills, templates, docs, tests, and evals that
-state the current style rules. The framework source is PROTOCOL.md, protocol/,
-runtime/, skills/, and templates/. The copies in .standards/, .claude/skills/,
-and .agents/skills/ are this branch's installation; do not edit them as part of
-the change.`
+the choice at sign-off or cancellation. (8) A STATE.md without the new field
+means no style chosen, so existing projects can still upgrade, and the change
+ships as a minor release (user decision, 26 December 2026). Done when: a style
+selected in Scoper appears in the Architect message, is skipped for a role
+without that style, and returns for the next role that has it; a locked
+Developer style is never replaced; with no selection, the message is the same as
+today. For Scoper and Architect to weigh: base the rule on the user's saved
+explicit choice, not on the user sending the message, so it still holds if issue
+111 later lets roles open the next session themselves. Issue 111 itself is out
+of scope. Audit focus: "Next-Role Invocation Options", "User Styles", and
+"Workflow State Reference" in PROTOCOL.md, plus protocol/user-decisions.md; how
+STATE.md is parsed, checked, and preserved on upgrade (runtime/lib/state.mjs,
+runtime/check.mjs, scripts/check-release.mjs, INSTALLER.md, and
+test/fixtures/upgrade/); what the discovery helper already reports about styles
+and locks (runtime/lib/invocation.mjs); skills, templates, docs, tests, and
+evals that state the current style rules. The framework source is PROTOCOL.md,
+protocol/, runtime/, skills/, and templates/. The copies in .standards/,
+.claude/skills/, and .agents/skills/ are this branch's installation; do not edit
+them as part of the change.`
 
-`Scope`: `NONE` `Architecture`: `NONE` `Development`: `NONE`
-`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
-`PendingVerificationCadence`: `NONE`
+`Scope`:
+`.standards/docs/scope/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
+`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 
@@ -56,8 +58,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `AUDITING` `FailureType`: `NONE` `Reason`:
-`Project context is complete; the request is ready for scoping.`
+`Kind`: `RESUME` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`Scope now keeps upgrades working in a minor release; AC-024 and AC-025 are new.`
 
 ## Recovery
 
