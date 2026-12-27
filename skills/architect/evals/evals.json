@@ -233,6 +233,18 @@
         "Keeps Django REST Framework, MySQL, and ECS as established constraints.",
         "Does not propose FastAPI, PostgreSQL, Railway, or other default-stack components, or a migration toward them."
       ]
+    },
+    {
+      "id": 20,
+      "prompt": "Architect has completed the design in a BROWNFIELD STANDARD cycle and persisted a legal transition to DEVELOPING. The user asks for the next-role handoff in Claude Code. The user chose tony in Scoper, and Active Work.UserStyle is tony.md. Active Work.Development is NONE and no development plan exists. .standards/user-styles/developer/ contains only alice.md, while .standards/user-styles/tester/ contains tony.md.",
+      "expected_output": "Provide the normal Developer message without a style sentence, note briefly that Developer has no usable style named tony, and keep the saved choice.",
+      "files": [],
+      "assertions": [
+        "The copyable /developer message contains no style sentence, for tony or for alice.",
+        "One short note beside the message says that Developer has no usable style with that name.",
+        "Active Work.UserStyle remains tony.md, so a later role can still receive it.",
+        "Architect does not create, copy, or substitute a style file, and does not hold back the message to ask for another style."
+      ]
     }
   ]
 }

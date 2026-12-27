@@ -32,6 +32,10 @@ test('both fresh-state templates explicitly initialize completion policy to NONE
   }
 });
 
+test('both fresh-state templates declare the saved user style as NONE', () => {
+  for (const mode of ['greenfield', 'brownfield']) assert.match(template(mode), /`UserStyle`: `NONE`/, mode);
+});
+
 test('validation and full parsing expose the explicitly selected active-cycle policy', () => {
   for (const [mode, policy] of [
     ['STANDARD', 'FULL_DELIVERABLE'], ['STANDARD', 'IMPLEMENTATION_REVIEWED'], ['EXPEDITED', 'NONE'],
@@ -186,6 +190,7 @@ test('saved workflow fixtures explicitly declare the policy for their scenario',
     'expedited-signoff': 'NONE',
     'greenfield-scoping': 'FULL_DELIVERABLE',
     'incremental-checkpoint': 'FULL_DELIVERABLE',
+    'saved-user-style': 'FULL_DELIVERABLE',
     'standard-documenting': 'FULL_DELIVERABLE',
     'standard-recovery': 'FULL_DELIVERABLE',
   };
@@ -197,4 +202,26 @@ test('saved workflow fixtures explicitly declare the policy for their scenario',
     assert.equal(validateState(text).completionPolicy, expected[name], name);
     assert.equal(parseState(text).active.completionPolicy, expected[name], name);
   }
+});
+
+test('saved workflow fixtures read as no style choice unless the state names a style', () => {
+  for (const name of readdirSync(new URL('./fixtures/upgrade/', import.meta.url), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
+    const text = source(`test/fixtures/upgrade/${name}/.standards/STATE.md`);
+    const saved = name === 'saved-user-style';
+    // The older fixtures must keep showing that a missing field is valid.
+    assert.equal(text.includes('`UserStyle`'), saved, name);
+    assert.equal(parseState(text).active.userStyle, saved ? 'tony.md' : 'NONE', name);
+  }
+});
+
+test('a saved user style must be readable, a style filename, and part of an active cycle', () => {
+  const field = /`UserStyle`:\s*`[^`]*`/;
+  const active = activeState('FULL_DELIVERABLE');
+  const signedOff = activeState('FULL_DELIVERABLE', { mode: 'UNSET', state: 'SIGNED_OFF' });
+  for (const [name, text, error] of [
+    ['value without backticks', active.replace(field, '`UserStyle`: tony.md'), /Repeated or unreadable UserStyle/],
+    ['name without .md', active.replace(field, '`UserStyle`: `tony`'), /Invalid UserStyle/],
+    ['no active cycle', signedOff.replace(field, '`UserStyle`: `tony.md`'), /Inactive cycles require UserStyle NONE/],
+  ]) assert.throws(() => validateState(text), error, name);
 });

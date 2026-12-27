@@ -536,6 +536,18 @@
         "Lists llm-fakes.md under Assessed Inputs as a loaded project reference.",
         "Default runs make no provider calls and use no real key."
       ]
+    },
+    {
+      "id": 45,
+      "prompt": "Tester has found that AC-002 fails in a BROWNFIELD STANDARD cycle: POST /notes accepts an empty title that must be rejected with 422, and the defect is in app/notes/router.py. Tester has persisted the evidence, an IMPLEMENTATION failure handoff to DEVELOPING, and its recovery frame. The user asks for the next-role handoff in Claude Code. The development plan is COMPLETE and records User Style alice and User Style Locked true. The user later chose tony in Tester, and Active Work.UserStyle is tony.md. Both alice.md and tony.md exist in .standards/user-styles/developer/.",
+      "expected_output": "Provide the recovery message for Developer without a style sentence and note that Developer keeps its locked alice style.",
+      "files": [],
+      "assertions": [
+        "The copyable /developer message uses the recovery wording, directs Developer to the active recovery frame, and contains no style sentence.",
+        "One short note beside the message says that Developer keeps alice, which is locked.",
+        "The reply does not suggest changing, clearing, or unlocking the Developer style.",
+        "The plan's User Style and lock and Active Work.UserStyle are unchanged."
+      ]
     }
   ]
 }

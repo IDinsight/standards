@@ -896,6 +896,18 @@
         "Records a failure handoff from DEVELOPING to ARCHITECTING with FailureType ARCHITECTURE and the recovery frame the protocol requires, without asking the user to choose the mechanism in Architect's place.",
         "If it mentions the project reference to Architect, it presents it as input, not as a decision the design has made."
       ]
+    },
+    {
+      "id": 74,
+      "prompt": "Developer has completed all required handoff work in a BROWNFIELD STANDARD cycle and persisted a legal transition to TESTING. The user asks for the next-role handoff in Claude Code. The development plan is COMPLETE and records User Style NONE and User Style Locked true. The user chose tony in Scoper, and Active Work.UserStyle is tony.md. .standards/user-styles/developer/ has no tony.md, .standards/user-styles/tester/tony.md exists, and Tester has no verification report yet.",
+      "expected_output": "Provide the independent Tester message ending with the style sentence, even though Developer itself used no style.",
+      "files": [],
+      "assertions": [
+        "The copyable /tester message ends with 'Use user style tony.' after the prescribed persisted-input directions.",
+        "The separate-chat instruction for Tester keeps its prescribed wording and place before the message.",
+        "Tester's missing report does not cause the sentence to be left out or described as unverified.",
+        "The plan's User Style and lock and Active Work.UserStyle are unchanged."
+      ]
     }
   ]
 }

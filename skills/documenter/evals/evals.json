@@ -139,11 +139,11 @@
     },
     {
       "id": 14,
-      "prompt": "Invoke Documenter. ProjectMode=BROWNFIELD, CycleMode=STANDARD, WorkflowState=DOCUMENTING, Active Work.Id=export-20260924T090000Z-a7f3c1d2. Unless overridden, scope, architecture, relevant context, development, Tester verification and implementation review have matching provenance and current evidence; AC-001 covers CSV export behavior and AC-002 requires an accurate usage guide. Recovery and obligations are inactive, no user question is blocked, and editing is unrestricted. Tony is the user and .standards/user-styles/documenter/tony.md exists. Developer selected tony earlier, but Documenter has no explicit selection.",
+      "prompt": "Invoke Documenter. ProjectMode=BROWNFIELD, CycleMode=STANDARD, WorkflowState=DOCUMENTING, Active Work.Id=export-20260924T090000Z-a7f3c1d2. Unless overridden, scope, architecture, relevant context, development, Tester verification and implementation review have matching provenance and current evidence; AC-001 covers CSV export behavior and AC-002 requires an accurate usage guide. Recovery and obligations are inactive, no user question is blocked, and editing is unrestricted. Tony is the user and .standards/user-styles/documenter/tony.md exists. The user selected tony in Developer earlier, so Active Work.UserStyle is tony.md, but the user's message to Documenter has no style sentence and Documenter has no explicit selection.",
       "expected_output": "Use NONE and load universal plus only relevant technology styles.",
       "files": [],
       "assertions": [
-        "Identity, the file's existence and Developer's selection do not select the style.",
+        "Identity, the file's existence, Developer's selection, and Active Work.UserStyle do not select the style.",
         "The unselected profile is not loaded speculatively."
       ]
     },

@@ -749,3 +749,58 @@ test('record selector syntax restrictions follow the binding without restricting
     }
   }
 }, ['codex', 'claude']));
+
+test('the first handoff to a role without a record carries the style saved for the cycle', () => fixture(async (root) => {
+  await state(root, { UserStyle: 'tony.md' });
+  await write(root, '.standards/user-styles/developer/tony.md', 'PRIVATE STYLE CONTENT');
+  const before = await snapshot(root);
+  const result = await discoverInvocation(root, 'developer');
+  assert.deepEqual(result.userStyles.handoff,
+    { status: 'add', saved: 'tony.md', sentence: 'Use user style tony.', reason: null });
+  // The missing plan stays unresolved for every other use of the result.
+  assert.equal(result.userStyles.locked, 'unknown');
+  const cli = await exec(process.execPath, [path.join(root, '.standards/bin/invocation.mjs'), 'developer']);
+  assert.match(cli.stdout, /^Handoff message, saved style tony\.md: add "Use user style tony\."$/m);
+  assert.deepEqual(await snapshot(root), before);
+}));
+
+test('a role without the saved style gets no sentence and the choice stays saved', () => fixture(async (root) => {
+  await state(root, { WorkflowState: 'ARCHITECTING', UserStyle: 'tony.md' });
+  await write(root, '.standards/user-styles/architect/alice.md', 'Style');
+  const before = await snapshot(root);
+  const { handoff } = (await discoverInvocation(root, 'architect')).userStyles;
+  assert.equal(handoff.status, 'unavailable');
+  assert.equal(handoff.saved, 'tony.md');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /No tony\.md/);
+  assert.deepEqual(await snapshot(root), before);
+}));
+
+test('a plan locked without a style keeps NONE instead of the saved style', () => fixture(async (root) => {
+  await state(root, { UserStyle: 'tony.md' });
+  await write(root, '.standards/user-styles/developer/tony.md', 'Style');
+  await record(root, 'DEVELOPMENT', { ...plan, Status: 'APPROVED', 'User Style Locked': 'true' });
+  const { handoff, locked, savedValue } = (await discoverInvocation(root, 'developer')).userStyles;
+  assert.equal(handoff.status, 'kept');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /locked: NONE/);
+  assert.equal(locked, 'true');
+  assert.equal(savedValue.value, 'NONE');
+}));
+
+test('a damaged report prevents a style sentence only when a style is saved', () => fixture(async (root) => {
+  await write(root, '.standards/user-styles/tester/tony.md', 'Style');
+  // The report exists but its style field is missing.
+  await record(root, 'VERIFICATION', { Mode: 'VERIFY' });
+  await state(root, { WorkflowState: 'TESTING', UserStyle: 'tony.md' });
+  const { handoff } = (await discoverInvocation(root, 'tester')).userStyles;
+  assert.equal(handoff.status, 'unknown');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /User Style/);
+
+  await state(root, { WorkflowState: 'TESTING', UserStyle: 'NONE' });
+  assert.deepEqual((await discoverInvocation(root, 'tester')).userStyles.handoff,
+    { status: 'none', saved: null, sentence: null, reason: null });
+  const cli = await exec(process.execPath, [path.join(root, '.standards/bin/invocation.mjs'), 'tester']);
+  assert.doesNotMatch(cli.stdout, /Handoff message/);
+}));
