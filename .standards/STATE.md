@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -45,8 +45,10 @@ them as part of the change.`
 
 `Scope`:
 `.standards/docs/scope/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
-`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`: `NONE`
+`Architecture`:
+`.standards/docs/specs/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
+`Development`: `NONE` `PromotionReason`: `NONE` `AuditTarget`: `NONE`
+`BlockedOn`: `NONE` `PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 
@@ -58,8 +60,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`Scope now keeps upgrades working in a minor release; AC-024 and AC-025 are new.`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Technical design is complete and covers every current acceptance condition.`
 
 ## Recovery
 
