@@ -100,7 +100,7 @@ Not run: `test/packed-install.test.js`, which needs the npm registry, and
 
 ### DEV-002 — The discovery helper says whether to carry the style
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-008, AC-009, AC-010, AC-011, AC-012, AC-015`
 
 **Goal**
@@ -141,6 +141,27 @@ several roles.
 - `node --test test/invocation.test.js` and `node --test test/runtime.test.js`,
   run at the same time.
 - ESLint on `runtime/`; Prettier on the changed Markdown.
+
+Evidence, 26 December 2026, run from the repository root on commit `0eb6ef1d`
+plus uncommitted changes. Assessed content by `git hash-object`:
+
+- `runtime/invocation.mjs`: `3363ae4c7a`
+- `runtime/lib/invocation.mjs`: `dbee26b422`
+- `runtime/schemas/invocation-metadata.md`: `3719b33b8a`
+
+Results:
+
+- A throwaway script built 54 temporary projects that cover every row of the
+  design's table, for roles with and without a record. Each gave the expected
+  status, saved name, and sentence, and no file changed.
+- In 53 of those projects, the output for each of the nine roles, without
+  `handoff`, was equal to the output of the 0.15.2 helper (477 comparisons). The
+  other project has an invalid `UserStyle`, which 0.15.2 does not check.
+- `node --test` on `invocation`, `runtime`, `state`, `protocol`, `completion`,
+  `review`, `installer`, `reset`, `uninstaller`, and `cli` in `test/`: 375 of
+  375 passed.
+- `npx eslint bin lib runtime scripts test docs/scripts docs/src`: no problems.
+  Prettier and markdownlint: no problems.
 
 **Implementation Notes**
 

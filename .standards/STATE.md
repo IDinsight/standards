@@ -50,7 +50,7 @@ them as part of the change.`
 `Development`:
 `.standards/docs/development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
 `PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
-`DEV-001 is done. Continue with DEV-002, the discovery helper's handoff result?`
+`DEV-002 is done. Continue with DEV-003, the protocol rules?`
 `PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
