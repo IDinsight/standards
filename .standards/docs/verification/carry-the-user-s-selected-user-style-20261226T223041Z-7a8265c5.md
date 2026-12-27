@@ -6,14 +6,16 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 # Verification Report
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
-`Mode`: `VERIFY` `Status`: `COMPLETE` `User Style`: `tony` `Assessment Purpose`:
-`FULL` `Assessment Target`: `NONE`
+`Mode`: `REVERIFY` `Status`: `COMPLETE` `User Style`: `tony`
+`Assessment Purpose`: `FULL` `Assessment Target`: `NONE`
 
 ## Assessed Inputs
 
-Assessed on 26 December 2026 on commit `50f98d93` plus Tester's uncommitted
-tests, on macOS 27.2 with Node.js 23.10.0. Content is identified by
-`git hash-object`.
+Assessed on 26 December 2026 on commit `50f98d93` plus the tests that are now
+commit `4a6c4054`, on macOS 27.2 with Node.js 23.10.0. Reconciled on 27 December
+2026 on commit `4a6c4054` plus the four uncommitted tests in
+`test/invocation.test.js`, on macOS 27.2.1 with the same Node.js. Content is
+identified by `git hash-object`.
 
 - Contract: scope `419aaea76c` (`AC-001` to `AC-006`, `AC-008` to `AC-025`;
   `AC-007` is retired), architecture `064b211e9d`, development plan
@@ -26,16 +28,21 @@ tests, on macOS 27.2 with Node.js 23.10.0. Content is identified by
   `50c6fd9cc9`. The nine `SKILL.md` files and five `template.md` files match the
   identities in the plan's `DEV-004`.
 - Tests: `test/state.test.js` `f635999668`, `test/invocation.test.js`
-  `c9222064dc`, fixture `saved-user-style` `c5db7d3b02`, fixtures `README.md`
-  `7c9ccee841`. Eval cases: Scoper `6b7926b357`, Architect `8491cb4a62`,
-  Developer `12fe3622d8`, Tester `d6fed13b77`, Documenter `ae9dc0499d`.
-- Reason: first full verification after all four build steps. This conversation
-  holds no Developer work, as far as it can show.
+  `7e88dda54e` (was `c9222064dc`), fixture `saved-user-style` `c5db7d3b02`,
+  fixtures `README.md` `7c9ccee841`. Eval cases: Scoper `6b7926b357`, Architect
+  `8491cb4a62`, Developer `12fe3622d8`, Tester `d6fed13b77`, Documenter
+  `ae9dc0499d`.
+- Reason: the first full verification followed all four build steps. This
+  reconciliation adds four tests that the user approved after implementation
+  review
+  (`.standards/docs/reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/implementation.md`,
+  **Questions, Limitations, and Later Dependencies**). No other assessed file
+  changed. This conversation holds no Developer work, as far as it can show.
 - Project references loaded: `NONE`. The folder does not exist.
 
 ## Acceptance Evidence
 
-E1 to E8 are the entries under **Execution Evidence**.
+E1 to E9 are the entries under **Execution Evidence**.
 
 | AC / technical criterion                                    | Tests or checks                                                                        | Disposition and evidence                                                                                               |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +55,7 @@ E1 to E8 are the entries under **Execution Evidence**.
 | `AC-008`; the `tony.md` and `tony.md.md` criterion          | `test/invocation.test.js`; E3, E5, E6 start                                            | Verified                                                                                                               |
 | `AC-009`                                                    | `test/invocation.test.js`; E3, E5, E6 deleted                                          | Verified                                                                                                               |
 | `AC-010`; only the current review kind counts               | `test/invocation.test.js`; E3, E6 recovery                                             | Verified                                                                                                               |
-| `AC-011`                                                    | E3                                                                                     | Verified                                                                                                               |
+| `AC-011`                                                    | `test/invocation.test.js`; E3                                                          | Verified                                                                                                               |
 | `AC-012`                                                    | `test/invocation.test.js`; E3                                                          | Verified                                                                                                               |
 | `AC-013`                                                    | E3, E6 recovery and start; reading of **Handoff Rules** 7 and every route that uses it | Verified. Rework, checkpoint, and policy-change messages rest on the shared rule                                       |
 | `AC-014`                                                    | E6 start, deleted, and recovery                                                        | Verified                                                                                                               |
@@ -66,18 +73,20 @@ E1 to E8 are the entries under **Execution Evidence**.
 
 ## Scenario Budget
 
-Allocated before adding coverage. No file exceeds five.
+Allocated before adding coverage. No file exceeds five, except
+`runtime/lib/invocation.mjs`, whose limit the user raised to nine for the four
+scenarios named in the active recovery frame.
 
-| Source file                                           | Reused coverage                               | Active-change allocations                                                                                          | User additions |
-| ----------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `runtime/lib/state.mjs`                               | Six older upgrade fixtures                    | 5: field missing; saved name read; value without backticks; name without `.md`; style with no active cycle         | NONE           |
-| `runtime/lib/core.mjs`                                | Style-name tests in `test/invocation.test.js` | 1: value without backticks (shared)                                                                                | NONE           |
-| `runtime/lib/invocation.mjs`                          | Record, lock, and inventory tests             | 5: no plan yet; role lacks the style; plan locked as `NONE`; damaged report; no saved choice with a damaged report | NONE           |
-| `runtime/invocation.mjs`                              | Existing CLI test                             | 2: line for no plan yet; no line without a saved choice (both shared)                                              | NONE           |
-| `templates/greenfield/.standards/STATE.md`            | Fresh-template test                           | 1: field starts as `NONE`                                                                                          | NONE           |
-| `templates/brownfield/.standards/STATE.md`            | Fresh-template test                           | 1: field starts as `NONE`                                                                                          | NONE           |
-| `PROTOCOL.md`                                         | Documenter 14, Tester 39, Architect 17        | 5 eval cases: Scoper 31 and 32, Architect 20, Developer 74, Tester 45                                              | NONE           |
-| `skills/{scoper,architect,developer,tester}/SKILL.md` | Existing evals of each role                   | Scoper 2, Architect 1, Developer 1, Tester 1 (the same five cases)                                                 | NONE           |
+| Source file                                           | Reused coverage                               | Active-change allocations                                                                                                                                                                            | User additions                                         |
+| ----------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `runtime/lib/state.mjs`                               | Six older upgrade fixtures                    | 5: field missing; saved name read; value without backticks; name without `.md`; style with no active cycle                                                                                           | NONE                                                   |
+| `runtime/lib/core.mjs`                                | Style-name tests in `test/invocation.test.js` | 1: value without backticks (shared)                                                                                                                                                                  | NONE                                                   |
+| `runtime/lib/invocation.mjs`                          | Record, lock, and inventory tests             | 9: no plan yet; role lacks the style; plan locked as `NONE`; damaged report; no saved choice with a damaged report; unlocked style kept; unlocked `NONE` ignored; whole file name matched; lost plan | 4: the user raised this file's limit from five to nine |
+| `runtime/invocation.mjs`                              | Existing CLI test                             | 2: line for no plan yet; no line without a saved choice (both shared)                                                                                                                                | NONE                                                   |
+| `templates/greenfield/.standards/STATE.md`            | Fresh-template test                           | 1: field starts as `NONE`                                                                                                                                                                            | NONE                                                   |
+| `templates/brownfield/.standards/STATE.md`            | Fresh-template test                           | 1: field starts as `NONE`                                                                                                                                                                            | NONE                                                   |
+| `PROTOCOL.md`                                         | Documenter 14, Tester 39, Architect 17        | 5 eval cases: Scoper 31 and 32, Architect 20, Developer 74, Tester 45                                                                                                                                | NONE                                                   |
+| `skills/{scoper,architect,developer,tester}/SKILL.md` | Existing evals of each role                   | Scoper 2, Architect 1, Developer 1, Tester 1 (the same five cases)                                                                                                                                   | NONE                                                   |
 
 The design's sixth eval case, a role whose message has no sentence, is the
 existing Documenter 14. Its prompt and first assertion now name
@@ -93,8 +102,9 @@ All commands ran from the repository root unless stated. Developer's self-checks
 are not used as evidence.
 
 - **E1, full test suite.** `node --test "test/*.test.js"` with access to the npm
-  registry: 392 of 392 passed, exit 0. This includes seven new tests,
-  `packed-install`, and `docs-versions`.
+  registry, rerun on 27 December 2026: 396 of 396 passed, none skipped, exit 0.
+  This includes eleven new tests, `packed-install`, and `docs-versions`. It
+  replaces the earlier run of 392.
 - **E2, state field.** A throwaway script ran `validateState` and `parseState`
   on 38 written forms: all 34 with a defined result gave it. The other four were
   observations; see the first note under **Open Findings and Dependencies**.
@@ -143,7 +153,18 @@ are not used as evidence.
   equals `v0.15.2`.
 - **E8, style checks.**
   `npx eslint bin lib runtime scripts test docs/scripts docs/src`, Prettier, and
-  markdownlint-cli2 0.23.2 on the changed files: no problems.
+  markdownlint-cli2 0.23.2 on the changed files: no problems. The ESLint
+  command, and both Markdown tools on this report, were rerun after the four
+  tests were added.
+- **E9, validity of the four added tests.** In a temporary clone, each of the
+  review's four faults now fails the test written for it and no other test in
+  `test/invocation.test.js`. Two more ways to match part of a file name fail the
+  same test, and overriding a locked style still fails its own test. Without a
+  fault, all 75 tests in the file pass.
+
+E2 to E7 are reused. Every runtime, protocol, skill, template, eval, and fixture
+file still has the identity listed above, and the added tests change none of
+them.
 
 Limits: E6 is one run of each sample with one model, so it shows that the rules
 can be followed, not how often agents follow them. The eval cases were not run,
@@ -154,25 +175,42 @@ for Documenter 14 is now out of date.
 
 No unresolved defect.
 
+- **Cause of the test gap.** The permanent tests covered one case for most
+  results in the design's `handoff` table. The other cases rested on E3, a
+  one-time probe, so a later change could break them without a failing test. The
+  four added tests close the cases that the review named.
+- **Cases that still rest on E3 and the review's probe R1.** Four more seeded
+  faults left `test/invocation.test.js` passing: ignoring a lock that cannot be
+  read, a style folder that cannot be read, or a style name that cannot be used,
+  and reading an invalid `STATE.md` as no choice. The code is right in all four,
+  the contract asks for no permanent test of them, and all nine scenarios for
+  this file are used.
 - **`AC-022`, pending Documenter.** Required evidence: `README.md` and the pages
   under `docs/` explain when the style is carried, left out, changed, removed,
-  and cleared, and none describes the old behavior. Pages that still do include
-  `faq.md`, `guides/resuming-work.md`, `guides/overview.md`,
+  and cleared, and none describes the old behavior. The implementation review
+  lists more pages to check. Pages that still describe it include `faq.md`,
+  `guides/resuming-work.md`, `guides/overview.md`,
   `concepts/states-and-handoffs.md`, and `reference/runtime-files.md`.
-- **Note for Reviewer, not a defect.** A misspelled label, such as `User Style`
-  in place of `UserStyle` in `STATE.md`, reads as no choice. The design asks
-  only for a label without a readable value to be reported, and `check` ignores
-  other unknown fields in the same way.
-- **Note for Reviewer, not a defect.** When a user changes the style while
-  Developer's is locked, the protocol says to keep the locked style and say so,
-  while Developer's skill also asks whether to continue. The question is
-  existing behavior that Developer evals 35 and 36 require. The saved choice is
-  correct in both readings.
+- **Note, not a defect.** A misspelled label, such as `User Style` in place of
+  `UserStyle` in `STATE.md`, reads as no choice. The design asks only for a
+  label without a readable value to be reported, and `check` ignores other
+  unknown fields in the same way.
+- **Note, not a defect.** When a user changes the style while Developer's is
+  locked, the protocol says to keep the locked style and say so, while
+  Developer's skill also asks whether to continue. The question is existing
+  behavior that Developer evals 35 and 36 require. The saved choice is correct
+  in both readings.
 
 ## Resume or Handoff
 
-Testing is complete. Every current AC has sufficient evidence except `AC-022`,
-which depends on Documenter's phase. Next: implementation review (review kind
-`IMPLEMENTATION`) in a separate chat. Reviewer should check the uncommitted test
-changes together with commits `0eb6ef1d` to `50f98d93`. The probe scripts were
-temporary and are not kept; E2 and E3 say what they covered.
+Testing is complete again, with purpose `FULL`. Every current AC has sufficient
+evidence except `AC-022`, which depends on Documenter's phase. The probe scripts
+and clones were temporary and are not kept.
+
+The correction for recovery frame 1 is done: the four approved scenarios exist,
+pass, and catch their faults. No produced work needs a rerun. The change adds
+tests and edits no existing test, implementation, or contract. The
+implementation review already found the four behaviors correct, so its
+conclusions still hold. Its statement that they have no permanent test is now
+out of date. The final review will assess the current tests. Next: return to
+Documenter.

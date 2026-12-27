@@ -764,6 +764,16 @@ test('the first handoff to a role without a record carries the style saved for t
   assert.deepEqual(await snapshot(root), before);
 }));
 
+test('a plan path without a file is a lost plan, not a plan that was never started', () => fixture(async (root) => {
+  await state(root, { UserStyle: 'tony.md', Development: fixedPath('DEVELOPMENT', cycleId) });
+  await write(root, '.standards/user-styles/developer/tony.md', 'Style');
+  const { handoff } = (await discoverInvocation(root, 'developer')).userStyles;
+  assert.equal(handoff.status, 'unknown');
+  assert.equal(handoff.saved, 'tony.md');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /Development names a missing file/);
+}));
+
 test('a role without the saved style gets no sentence and the choice stays saved', () => fixture(async (root) => {
   await state(root, { WorkflowState: 'ARCHITECTING', UserStyle: 'tony.md' });
   await write(root, '.standards/user-styles/architect/alice.md', 'Style');
@@ -776,6 +786,17 @@ test('a role without the saved style gets no sentence and the choice stays saved
   assert.deepEqual(await snapshot(root), before);
 }));
 
+test('a style with a longer file name does not stand in for the saved style', () => fixture(async (root) => {
+  await state(root, { UserStyle: 'tony.md' });
+  // Typing `tony.md` selects this file, so only the whole file name tells them apart.
+  await write(root, '.standards/user-styles/developer/tony.md.md', 'Style');
+  const { handoff, options } = (await discoverInvocation(root, 'developer')).userStyles;
+  assert.deepEqual(options.map((item) => item.selector), ['tony.md']);
+  assert.equal(handoff.status, 'unavailable');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /No tony\.md in/);
+}));
+
 test('a plan locked without a style keeps NONE instead of the saved style', () => fixture(async (root) => {
   await state(root, { UserStyle: 'tony.md' });
   await write(root, '.standards/user-styles/developer/tony.md', 'Style');
@@ -786,6 +807,29 @@ test('a plan locked without a style keeps NONE instead of the saved style', () =
   assert.match(handoff.reason, /locked: NONE/);
   assert.equal(locked, 'true');
   assert.equal(savedValue.value, 'NONE');
+}));
+
+test('a report keeps its own unlocked style instead of the saved style', () => fixture(async (root) => {
+  await state(root, { WorkflowState: 'TESTING', UserStyle: 'tony.md' });
+  for (const name of ['alice', 'tony']) await write(root, '.standards/user-styles/tester/' + name + '.md', 'Style');
+  await record(root, 'VERIFICATION', { Mode: 'VERIFY', 'User Style': 'alice' });
+  const { handoff, locked, savedValue } = (await discoverInvocation(root, 'tester')).userStyles;
+  assert.equal(handoff.status, 'kept');
+  assert.equal(handoff.sentence, null);
+  assert.match(handoff.reason, /already has a style: alice/);
+  assert.equal(locked, 'false');
+  assert.equal(savedValue.value, 'alice');
+}));
+
+test('an unlocked NONE in a plan does not stop the saved style', () => fixture(async (root) => {
+  await state(root, { UserStyle: 'tony.md' });
+  await write(root, '.standards/user-styles/developer/tony.md', 'Style');
+  await record(root, 'DEVELOPMENT', plan);
+  const { handoff, locked, savedValue } = (await discoverInvocation(root, 'developer')).userStyles;
+  assert.equal(locked, 'false');
+  assert.equal(savedValue.value, 'NONE');
+  assert.deepEqual(handoff,
+    { status: 'add', saved: 'tony.md', sentence: 'Use user style tony.', reason: null });
 }));
 
 test('a damaged report prevents a style sentence only when a style is saved', () => fixture(async (root) => {
