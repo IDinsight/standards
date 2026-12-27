@@ -47,8 +47,12 @@ them as part of the change.`
 `.standards/docs/scope/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
 `Architecture`:
 `.standards/docs/specs/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
-`Development`: `NONE` `PromotionReason`: `NONE` `AuditTarget`: `NONE`
-`BlockedOn`: `NONE` `PendingVerificationCadence`: `NONE`
+`Development`:
+`.standards/docs/development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
+`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
+`Approve the development plan (DEV-001 to DEV-004, stepwise, user style tony)
+before implementation starts.`
+`PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 
