@@ -171,7 +171,7 @@ project without a saved choice sees no change.
 
 ### DEV-003 — The protocol tells agents when to save, carry, and clear the choice
 
-`Status`: `PENDING` `Depends On`: `DEV-001, DEV-002` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001, DEV-002` `Acceptance`:
 `AC-001, AC-002, AC-003, AC-004, AC-005, AC-008, AC-009, AC-010, AC-011, AC-012,
 AC-013, AC-014, AC-015, AC-016, AC-017, AC-018, AC-019, AC-020, AC-024`
 
@@ -213,6 +213,40 @@ first shows in the sample handoffs of `DEV-004`.
   **Lifecycle of the field**, and **What the receiving role does** against the
   text.
 - Prettier and markdownlint on the changed files.
+
+Evidence, 26 December 2026, run from the repository root on commit `20b8de37`
+plus uncommitted changes. Assessed content by `git hash-object`:
+
+- `PROTOCOL.md`: `d86bbbcd5d`
+- `protocol/user-decisions.md`: `eac2519201`
+- `protocol/expedited.md`: `50c6fd9cc9`
+
+Results:
+
+- `node --test` on `protocol`, `state`, `completion`, `review`, `runtime`,
+  `invocation`, `installer`, `reset`, `uninstaller`, and `cli` in `test/`: 375
+  of 375 passed.
+- Search of `PROTOCOL.md` and `protocol/`: no text still forbids carrying the
+  saved choice. "The user names the style again" remains only for the same role
+  in a new conversation without a style sentence.
+- Every case in the design's **When the saved choice changes**, **Lifecycle of
+  the field**, **What the agent does with it**, and **What the receiving role
+  does** was found in the text by reading. This is an inspection, not a test of
+  agent behavior.
+- Prettier and markdownlint: no problems. `PROTOCOL.md` is 80 lines longer.
+
+**Implementation Notes**
+
+The text settles three points where a literal reading of the design would leave
+two rules in conflict:
+
+- The `none` status comes before the check for a limited selection. Without a
+  saved choice, the message and the options beside it then stay as they are.
+- A role may use a selection limited to it in the saved request or scope. The
+  rule against using `UserStyle` would otherwise also rule out the style given
+  with a standalone Documenter request.
+- When only the conversation holds a limited selection, the note says that the
+  user must repeat it in a new conversation, because no record carries it.
 
 ### DEV-004 — The role skills and record templates follow the new rules
 
