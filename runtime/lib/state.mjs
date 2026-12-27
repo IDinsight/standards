@@ -1,7 +1,10 @@
 // Parsing for `.standards/STATE.md` and `.standards/MODE.md`. The installer
 // imports the basic validators from here too, so installs, upgrades, and
 // `check` read these files the same way.
-import { COMPLETION_POLICIES, CYCLE_MODES, MODES, STATES, VERIFICATION_CADENCES, fieldPairs, withoutBom } from './core.mjs';
+import {
+  COMPLETION_POLICIES, CYCLE_MODES, MODES, STATES, VERIFICATION_CADENCES,
+  fieldPairs, validStyleId, withoutBom, withoutFieldPairs,
+} from './core.mjs';
 
 // The one non-empty value of a field, or an error naming the field.
 export function field(text, name, relative) {
@@ -46,6 +49,25 @@ function splitActiveWork(section) {
   };
 }
 
+// The file name of the style the user chose for the cycle, or `NONE`. This is
+// the one optional Active Work field, and a missing field means `NONE`. A label
+// without a readable value is therefore an error; treating it as missing would
+// silently drop the user's choice.
+function savedUserStyle(fields) {
+  const values = fieldPairs(fields).filter(([name]) => name === 'UserStyle').map(([, value]) => value);
+  const unreadable = withoutFieldPairs(fields).includes('`UserStyle`:');
+  if (!values.length && !unreadable) return 'NONE';
+  if (values.length !== 1 || unreadable) {
+    throw new Error('Repeated or unreadable UserStyle in .standards/STATE.md; use one value in backticks');
+  }
+  // A formatter may wrap a name at a space. Markdown reads that as one space.
+  const value = values[0].replace(/[ \t]*\r?\n[ \t]*/g, ' ');
+  if (value !== 'NONE' && !(value.endsWith('.md') && validStyleId(value.slice(0, -'.md'.length)))) {
+    throw new Error('Invalid UserStyle in .standards/STATE.md; use NONE or a style file name such as tony.md');
+  }
+  return value;
+}
+
 // Structural check used by the installer before upgrades. `check` applies the
 // stricter workflow rules on top of this.
 export function validateState(input) {
@@ -82,8 +104,12 @@ export function validateState(input) {
   if (!['NONE', ...VERIFICATION_CADENCES].includes(pendingCadence)) {
     throw new Error(`Invalid PendingVerificationCadence in ${relative}`);
   }
-  if ((id === 'UNSET' || ['SIGNED_OFF', 'CANCELLED'].includes(workflowState)) && pendingCadence !== 'NONE') {
-    throw new Error(`Inactive cycles require PendingVerificationCadence NONE in ${relative}`);
+  const userStyle = savedUserStyle(activeFields);
+  if (id === 'UNSET' || ['SIGNED_OFF', 'CANCELLED'].includes(workflowState)) {
+    if (pendingCadence !== 'NONE') {
+      throw new Error(`Inactive cycles require PendingVerificationCadence NONE in ${relative}`);
+    }
+    if (userStyle !== 'NONE') throw new Error(`Inactive cycles require UserStyle NONE in ${relative}`);
   }
   if (baseline === null) throw new Error(`Missing BaselineReconciliation in ${relative}`);
   const handoff = stateSection(text, 'Handoff');
@@ -162,6 +188,7 @@ export function parseState(input) {
       development: activeFields.Development,
       promotionReason: activeFields.PromotionReason,
       pendingVerificationCadence: activeFields.PendingVerificationCadence,
+      userStyle: savedUserStyle(fields),
       baseline: parseBaseline(baseline),
     },
     handoff: fieldsOf(stateSection(text, 'Handoff')),

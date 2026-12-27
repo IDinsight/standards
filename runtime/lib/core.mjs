@@ -263,9 +263,21 @@ export async function committedText(root, relative, maxBytes) {
 // Every `Name`: `value` pair in a piece of Markdown, in order. Each value is a
 // Markdown code span, so it may use more backticks to hold a backtick, as in
 // `Request`: ``Add a `--json` flag``.
+const FIELD_PAIR = /`([A-Za-z][A-Za-z ]*)`:\s*(`+)(?!`)([\s\S]*?)(?<!`)\2(?!`)/g;
 export function fieldPairs(text) {
-  return [...text.matchAll(/`([A-Za-z][A-Za-z ]*)`:\s*(`+)(?!`)([\s\S]*?)(?<!`)\2(?!`)/g)]
+  return [...text.matchAll(FIELD_PAIR)]
     .map((match) => [match[1], /^ [\s\S]*\S[\s\S]* $/.test(match[3]) ? match[3].slice(1, -1) : match[3]]);
+}
+
+// The text left after removing every pair that fieldPairs reads. A label still
+// present here has no readable value: it is empty or not in backticks.
+export function withoutFieldPairs(text) {
+  return text.replace(FIELD_PAIR, '\n');
+}
+
+// Whether a user-style file name without its `.md` can identify a style.
+export function validStyleId(id) {
+  return Boolean(id) && !['.', '..', 'NONE'].includes(id) && !/[/\\\r\n\0]/.test(id);
 }
 
 // Remove a UTF-8 byte order mark, which some editors add.

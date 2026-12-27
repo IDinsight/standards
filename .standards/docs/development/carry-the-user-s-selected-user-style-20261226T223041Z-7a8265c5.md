@@ -6,8 +6,8 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 # Development Plan
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
-`Mode`: `STEPWISE` `User Style`: `tony` `User Style Locked`: `false` `Status`:
-`PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`Mode`: `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -24,7 +24,7 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 
 ### DEV-001 — `STATE.md` can hold the saved style choice
 
-`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`: `AC-006, AC-024, AC-025`
+`Status`: `DONE` `Depends On`: `NONE` `Acceptance`: `AC-006, AC-024, AC-025`
 
 **Goal**
 
@@ -66,6 +66,37 @@ and run its `check`.
 - Upgrade check from `v0.15.2` in a temporary clone with its tags, this working
   tree's files, and version `0.16.0`.
 - ESLint on the changed folders.
+
+Evidence, 26 December 2026, run from the repository root on commit `5ba87566`
+plus uncommitted changes. Assessed content by `git hash-object`:
+
+- `runtime/lib/core.mjs`: `a94db8962e`
+- `runtime/lib/invocation.mjs`: `388037f87c`
+- `runtime/lib/state.mjs`: `e0821f03ad`
+- `templates/brownfield/.standards/STATE.md`: `872a78b0a4`
+- `templates/greenfield/.standards/STATE.md`: `2581e17e6f`
+
+Results:
+
+- A throwaway script ran `validateState` and `parseState` on 45 forms of the
+  field, including every form under **Expected Outcome**, CRLF files, and a
+  label inside another field's value, a comment, and a baseline entry. All 45
+  gave the expected value or an error that names the problem.
+- `node --test` on `state`, `protocol`, `release`, `runtime`, `invocation`,
+  `completion`, `review`, `installer`, `reset`, `uninstaller`, and `cli` in
+  `test/`: 381 of 381 passed.
+- `npx eslint bin lib runtime scripts test docs/scripts docs/src`: no problems.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, these
+  changes, and version `0.16.0`: `Checking release 0.15.2 -> 0.16.0 (not major)`,
+  and the upgrade from `v0.15.2` passed for all six saved states, none of which
+  has the field.
+- A project installed by `v0.15.2` that never started a cycle: `STATE.md` had
+  the same checksum after the upgrade, and `check` passed.
+- A new install has `UserStyle` with `NONE`. In a project with an active cycle,
+  `check` accepted `tony.md` and rejected `tony` and a value without backticks.
+
+Not run: `test/packed-install.test.js`, which needs the npm registry, and
+`test/docs-versions.test.js`. `DEV-004` runs every test file.
 
 ### DEV-002 — The discovery helper says whether to carry the style
 

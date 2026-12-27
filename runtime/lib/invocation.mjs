@@ -4,7 +4,7 @@ import { access, lstat, readFile, readdir, realpath, stat } from 'node:fs/promis
 import { constants } from 'node:fs';
 import path from 'node:path';
 
-import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, withoutBom } from './core.mjs';
+import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, validStyleId, withoutBom } from './core.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, omittedDocumentationRecord, requiredCompletionPhases } from './completion.mjs';
 import { fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
 import { field, modeFromFile, parseState, stateSection, validateState } from './state.mjs';
@@ -375,10 +375,6 @@ function contextReader(root, report, resolveGroup, catalog) {
     if (!cache.has(key)) cache.set(key, read(binding));
     return cache.get(key);
   };
-}
-
-function validStyleId(id) {
-  return Boolean(id) && !['.', '..', 'NONE'].includes(id) && !/[/\\\r\n\0]/.test(id);
 }
 
 function matchingStyles(options, value) {
