@@ -179,8 +179,8 @@ answer before revealing the solution.
 
 When the user selects a user style from `.standards/user-styles/navigator/`,
 apply it for the rest of the conversation as the protocol's **User Styles**
-defines. Navigator persists nothing, so the user names it again in a new
-conversation.
+defines. Navigator persists nothing, so it never saves the choice for the cycle,
+and the user names it again in a new conversation.
 
 Load project references from `.standards/project-references/navigator/` as the
 protocol's **Project References** defines.

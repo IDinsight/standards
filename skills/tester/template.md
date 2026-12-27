@@ -122,7 +122,8 @@ and Resume or Handoff. Omit Open Findings and Dependencies only when empty. Use
 explicit NONE or not-yet-run explanations rather than empty required tables.
 
 Set `User Style` to the user's explicit selection under the protocol's **User
-Styles**, or `NONE`.
+Styles**, including a style sentence in the invocation, or `NONE`. Never set it
+from `Active Work.UserStyle`.
 
 Set `Assessment Purpose` independently of `Mode`:
 

@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -49,8 +49,7 @@ them as part of the change.`
 `.standards/docs/specs/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
 `Development`:
 `.standards/docs/development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
-`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
-`DEV-003 is done. Continue with DEV-004, the role skills and templates?`
+`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
 `PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
@@ -63,8 +62,10 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`Technical design is complete and covers every current acceptance condition.`
+`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`All four approved build steps are done and the plan records their self-check
+evidence. The automated tests, eval cases, and upgrade fixture of AC-021 are
+Tester's.`
 
 ## Recovery
 

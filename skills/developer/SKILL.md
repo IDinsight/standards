@@ -153,21 +153,22 @@ the mode or grant permission to implement beyond its user-directed boundaries.
 
 Always read and follow [`styles/universal.md`](styles/universal.md).
 
-Apply a user style only as the protocol's **User Styles** defines: the user
-explicitly selects a direct child Markdown file in
-`.standards/user-styles/developer/` before first plan approval. Persist an
-unambiguous accepted selector in `User Style`, or `NONE` when none is selected.
-The filename stem is the display identifier. For a new selection, prefer the
-stem only when it resolves uniquely and is usable as a record header value under
-**User Styles**; otherwise use a unique, usable full filename. For example, with
-both `tony.md` and `tony.md.md` present, the second file's display identifier is
-`tony.md`, but its selector is `tony.md.md`. A file named `<formal>.md` requires
-the full selector `<formal>.md`, since `<formal>` is placeholder syntax. Neither
-name for `team | compact.md` can be persisted: report the record-syntax
-limitation rather than describing it as ambiguity. If neither name is usable,
-follow **User Styles** without renaming files or substituting a selection
-automatically. Retain a working saved selector; never shorten it into an
-ambiguous or rejected display identifier.
+Apply a user style only as the protocol's **User Styles** and **Saved Style
+Choice** define: the user explicitly selects a direct child Markdown file in
+`.standards/user-styles/developer/`, including with a style sentence in the
+invocation, before first plan approval. Persist an unambiguous accepted selector
+in `User Style`, or `NONE` when none is selected. The filename stem is the
+display identifier. For a new selection, prefer the stem only when it resolves
+uniquely and is usable as a record header value under **User Styles**; otherwise
+use a unique, usable full filename. For example, with both `tony.md` and
+`tony.md.md` present, the second file's display identifier is `tony.md`, but its
+selector is `tony.md.md`. A file named `<formal>.md` requires the full selector
+`<formal>.md`, since `<formal>` is placeholder syntax. Neither name for
+`team | compact.md` can be persisted: report the record-syntax limitation rather
+than describing it as ambiguity. If neither name is usable, follow **User
+Styles** without renaming files or substituting a selection automatically.
+Retain a working saved selector; never shorten it into an ambiguous or rejected
+display identifier.
 
 When resuming an existing plan, reload the persisted style without requiring the
 user to restate it. If a locked style's file is missing on resume, stop and
@@ -262,7 +263,9 @@ development plan under the protocol's terminal-state and **Start a cycle** rules
 in `.standards/protocol/user-decisions.md`. Do not silently cancel, sign off,
 start a cycle, or restyle completed work; persist the blocking choice and ask
 whether to continue with the locked style or end this cycle through an allowed
-transition.
+transition. The lock does not stop Developer from saving an open selection,
+including `NONE`, for later roles under **Saved Style Choice**; save it before
+asking.
 
 A plan missing `User Style Locked` is invalid. Report the inconsistency and
 block implementation until corrected; do not infer the lock from plan status.

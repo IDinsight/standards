@@ -164,13 +164,14 @@ a prior `ELIGIBLE` label alone.
 
 Keep each applicable section; use explicit NONE, no material findings, or
 not-yet-assessed explanations rather than empty tables. Set `User Style` to the
-user's explicit selection under the protocol's **User Styles**, or `NONE`.
-`IN_PROGRESS` means assessment is underway; `BLOCKED` means required correction
-or evidence prevents completion; neither is passing. `COMPLETE` requires the
-shared Reviewer gate and the applicable review gate in `SKILL.md`, not merely an
-empty finding list. Reopen it when changed inputs invalidate that conclusion.
-Preserve the other kind's report and other cycles. Keep useful history, but make
-current conclusions and next actions unambiguous. The closure section's
-eligibility is independent of ordinary review status; only current `ELIGIBLE`
-closure together with a passing ordinary review supports the shorter standard
-handoff to sign-off readiness.
+user's explicit selection under the protocol's **User Styles**, including a
+style sentence in the invocation, or `NONE`. Never set it from
+`Active Work.UserStyle`. `IN_PROGRESS` means assessment is underway; `BLOCKED`
+means required correction or evidence prevents completion; neither is passing.
+`COMPLETE` requires the shared Reviewer gate and the applicable review gate in
+`SKILL.md`, not merely an empty finding list. Reopen it when changed inputs
+invalidate that conclusion. Preserve the other kind's report and other cycles.
+Keep useful history, but make current conclusions and next actions unambiguous.
+The closure section's eligibility is independent of ordinary review status; only
+current `ELIGIBLE` closure together with a passing ordinary review supports the
+shorter standard handoff to sign-off readiness.

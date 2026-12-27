@@ -133,7 +133,8 @@ to resume without chat history. `IN_PROGRESS` means reconciliation remains;
 full **Synchronization Gate** passed, subject to current input applicability.
 Reopen unsupported conclusions and preserve useful superseded reasoning. Set
 `User Style` to the user's explicit selection under the protocol's **User
-Styles**, or `NONE`.
+Styles**, including a style sentence in the invocation, or `NONE`. Never set it
+from `Active Work.UserStyle`.
 
 Reuse unchanged, sufficiently assessed content without cosmetic rewrites or
 repeated history entries. Correct only this record; route defects in referenced

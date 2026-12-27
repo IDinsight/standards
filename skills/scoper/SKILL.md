@@ -103,11 +103,13 @@ active-cycle scope, use REPLAN.
 For either mode, read and follow [`template.md`](template.md). It is the
 authoritative shape and authoring contract for the persisted scope artifact.
 
-Apply a user style only as the protocol's **User Styles** defines: the user
-explicitly selects `.standards/user-styles/scoper/<identifier>.md`. Scoper has
-no record for the selection, so it lasts for the current conversation, and the
-user names it again when resuming. A style never changes the template's required
-shape or the form of acceptance conditions.
+Apply a user style only as the protocol's **User Styles** and **Saved Style
+Choice** define: the user explicitly selects
+`.standards/user-styles/scoper/<identifier>.md`, including with a style sentence
+in the invocation. Scoper has no record for the selection, so it lasts for the
+current conversation. When Scoper resumes in a new one without a style sentence,
+the user names it again. A style never changes the template's required shape or
+the form of acceptance conditions.
 
 Load project references from `.standards/project-references/scoper/` as the
 protocol's **Project References** defines.

@@ -7,7 +7,7 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
 `Mode`: `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -87,9 +87,9 @@ Results:
   `test/`: 381 of 381 passed.
 - `npx eslint bin lib runtime scripts test docs/scripts docs/src`: no problems.
 - `node scripts/check-release.mjs` in a temporary clone with its tags, these
-  changes, and version `0.16.0`: `Checking release 0.15.2 -> 0.16.0 (not major)`,
-  and the upgrade from `v0.15.2` passed for all six saved states, none of which
-  has the field.
+  changes, and version `0.16.0`:
+  `Checking release 0.15.2 -> 0.16.0 (not major)`, and the upgrade from
+  `v0.15.2` passed for all six saved states, none of which has the field.
 - A project installed by `v0.15.2` that never started a cycle: `STATE.md` had
   the same checksum after the upgrade, and `check` passed.
 - A new install has `UserStyle` with `NONE`. In a project with an active cycle,
@@ -250,7 +250,7 @@ two rules in conflict:
 
 ### DEV-004 — The role skills and record templates follow the new rules
 
-`Status`: `PENDING` `Depends On`: `DEV-003` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-003` `Acceptance`:
 `AC-002, AC-004, AC-016, AC-017, AC-020, AC-023, AC-025`
 
 **Goal**
@@ -291,6 +291,54 @@ To see it, install into a temporary folder and follow the sample handoffs.
 - Upgrade check from `v0.15.2` again, on the finished change.
 - `git status` to confirm that no installed framework file changed.
 - Prettier, markdownlint, and ESLint on the changed files.
+
+Evidence, 26 December 2026, run from the repository root on commit `df588205`
+plus uncommitted changes. Assessed content by `git hash-object`:
+
+- `skills/architect/SKILL.md`: `6024a8d726`
+- `skills/auditor/SKILL.md`: `138ab4ad4c`
+- `skills/developer/SKILL.md`: `dc3d5e1b80`
+- `skills/developer/template.md`: `58ec4b16fb`
+- `skills/documenter/SKILL.md`: `1f2523de0a`
+- `skills/documenter/template.md`: `6a37fe2994`
+- `skills/navigator/SKILL.md`: `075fa1a5d2`
+- `skills/reviewer/SKILL.md`: `63df62def4`
+- `skills/reviewer/template.md`: `6c9dcfd1db`
+- `skills/scoper/SKILL.md`: `7087f99fba`
+- `skills/synchronizer/SKILL.md`: `645b732196`
+- `skills/synchronizer/template.md`: `08cdefb101`
+- `skills/tester/SKILL.md`: `b4907f79d9`
+- `skills/tester/template.md`: `af8dd0d947`
+
+Results:
+
+- Search of `skills/`, `PROTOCOL.md`, `protocol/`, `runtime/`, and `templates/`:
+  "names it again" remains only for the same role in a new conversation, and
+  nothing forbids carrying the saved choice.
+- A throwaway script installed the working tree into a temporary project, ran
+  its installed `invocation.mjs` for six handoffs, and wrote each message as the
+  installed protocol says. The style sentence appeared for Architect, for
+  Developer without a plan, and for Reviewer. It was left out, with a reason,
+  for Tester, which had no such style, and for a Developer plan locked to
+  another style. The saved choice stayed in `STATE.md` each time. Without a
+  saved choice, the message did not change. No agent was run, so this does not
+  show how an agent behaves.
+- The 54 helper scenarios of `DEV-002` passed again.
+- Every test file in `test/`: 385 of 385 passed, including `packed-install` and
+  `docs-versions`.
+- `npx eslint bin lib runtime scripts test docs/scripts docs/src`: no problems.
+  Prettier and markdownlint: no problems.
+- `node scripts/check-release.mjs` in a new temporary clone with its tags, these
+  changes, and version `0.16.0`:
+  `Checking release 0.15.2 -> 0.16.0 (not major)`, and the upgrade from
+  `v0.15.2` passed for every saved state.
+- Since commit `50c45454`, the only changes under `.standards/`, `.claude/`, and
+  `.agents/` are `STATE.md` and this cycle's three records.
+
+**Implementation Notes**
+
+For a locked style, Developer still persists the blocking question and asks. The
+new text only adds that it saves the choice for later roles before it asks.
 
 ## Plan Notes
 

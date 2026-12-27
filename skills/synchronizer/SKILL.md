@@ -87,11 +87,13 @@ Own only the synchronization record and correction of reconciliation errors. Use
 provenance before writing; preserve unrelated content and other cycles. Protocol
 coordination updates remain governed by the protocol.
 
-Apply a user style only as the protocol's **User Styles** defines: the user
-explicitly selects `.standards/user-styles/synchronizer/<identifier>.md`, and
-the record persists its identifier as `User Style`, `NONE` by default, and
-reloads it on resume. A style shapes how the record and summary are written,
-never what counts as a discrepancy or whether the gate passes.
+Apply a user style only as the protocol's **User Styles** and **Saved Style
+Choice** define: the user explicitly selects
+`.standards/user-styles/synchronizer/<identifier>.md`, including with a style
+sentence in the invocation, and the record persists its identifier as
+`User Style`, `NONE` by default, and reloads it on resume. A style shapes how
+the record and summary are written, never what counts as a discrepancy or
+whether the gate passes.
 
 Load project references from `.standards/project-references/synchronizer/` as
 the protocol's **Project References** defines.
