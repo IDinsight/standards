@@ -7,7 +7,7 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
 `Mode`: `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -159,7 +159,7 @@ line break replaces the space next to its outer backticks.
 
 ### DEV-002 — The discovery helper says whether to carry the style
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-008, AC-009, AC-010, AC-011, AC-012, AC-015`
 
 **Goal**
@@ -170,6 +170,7 @@ order.
 
 **Affected Area**
 
+- `runtime/lib/records.mjs`: says whether a record can store a style name.
 - `runtime/lib/invocation.mjs`: decides the result. The context reader gains a
   way to read the saved choice, and to tell a record that does not exist from a
   damaged one, without adding a diagnostic.
@@ -230,21 +231,56 @@ The first row is decided before the second. When `STATE.md` is readable and
 holds no saved choice, the status is `none` even if `MODE.md` is damaged, so a
 project without a saved choice sees no change.
 
-**Correction, pending**
+**Correction, 27 December 2026**
 
 Corrects `.standards/docs/reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-002`.
 
-- `team|compact.md` gives `add` for a role with a record, but **User Styles**
-  does not allow `|` in a record value. The existing placeholder check rejects a
-  bar only with a space on both sides.
-- In `styleHandoff`, after the checks for a saved style and a lock, a role with
-  a record needs a name that its record can hold: not blank, no `|`, and not
-  wholly inside `<...>`. Otherwise the result is `unavailable`. This applies
-  before the record exists too. Roles that keep the style in the conversation
-  still get `add`.
-- `options`, `selector`, and saved values keep today's output, so a record that
-  already holds such a name stays readable. Correct the text about `|` in
-  `runtime/schemas/invocation-metadata.md` to match.
+- **Cause:** the handoff trusted any `selector`. The rule behind `selector` is
+  the checker's placeholder check, which rejects a bar only with a space on both
+  sides. **User Styles** in `PROTOCOL.md` rejects every `|` for a name that a
+  record must store.
+- **Correction:** `canRecordStyleName` in `runtime/lib/records.mjs` holds the
+  protocol's rule: not blank, no `|`, and not wholly inside `<...>`.
+  `styleHandoff` in `runtime/lib/invocation.mjs` applies it to a role with a
+  record, also before the record exists, and gives `unavailable` when it fails.
+  The checks for a saved style and a lock still come first. Roles that keep the
+  style in the conversation still get `add`.
+- `options`, `selector`, and saved values are unchanged, so a record that holds
+  `team|compact` stays readable. `runtime/schemas/invocation-metadata.md` now
+  says which bar `selector` rejects and which one `handoff` rejects.
+
+Evidence, run from the repository root on commit `04aaaf04` plus uncommitted
+changes. Assessed content by `git hash-object`; `runtime/invocation.mjs` is
+unchanged, and the others replace the earlier identities:
+
+- `runtime/lib/records.mjs`: `7c35b84673`
+- `runtime/lib/invocation.mjs`: `793f408955`
+- `runtime/schemas/invocation-metadata.md`: `e3baae2e40`
+
+Results:
+
+- A throwaway script compared the helper with the one at `04aaaf04` and the one
+  in 0.15.2: nine roles, both clients, 19 names and no choice, and four record
+  conditions (no record, unlocked `NONE`, an own style, a locked `NONE`), 1,440
+  results. `handoff` differs from `04aaaf04` only where a role with a record got
+  `add` for a name with `|`; it is now `unavailable`. All other output equals
+  0.15.2, except for `x ## Handoff.md`, which 0.15.2 cannot read. No `STATE.md`
+  changed.
+- For the 12 names still offered to a role with a record, the script stored the
+  name in the record of each of the five roles and read it back. All 60 selected
+  the saved file.
+- The Reviewer's two-client probe: `team|compact.md` gives `unavailable` for
+  Developer and `add` for Scoper. All other cases are correct.
+- The 200 state forms and 80 helper results of `DEV-001` passed again.
+- Every test file in `test/`: 396 of 396 passed, including `packed-install` and
+  `docs-versions`. None of them covers a bar without spaces yet.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, these
+  changes, and version `0.16.0`: the upgrade from `v0.15.2` passed for every
+  saved state.
+- ESLint on `bin lib runtime scripts test docs/scripts docs/src`, Prettier, and
+  markdownlint: no problems.
+- Since commit `50c45454`, the only changes under `.standards/`, `.claude/`, and
+  `.agents/` are `STATE.md` and this cycle's records.
 
 ### DEV-003 — The protocol tells agents when to save, carry, and clear the choice
 
@@ -423,8 +459,14 @@ new text only adds that it saves the choice for later roles before it asks.
   `DEV-001` and `DEV-002`, and each step names its finding. The approved intent
   is unchanged, so no new approval is needed. `DEV-003` and `DEV-004` still
   hold. The finding about the resume guide belongs to Documenter.
-- After `DEV-002`, Tester needs to cover both corrections, because no automated
-  test does. Decide the reruns for the frame then.
+- Reruns for frame 2, through `DOCUMENTING`. The verification report, the
+  implementation review, and the documentation record all assessed the runtime
+  files that changed. Synchronizer runs after final review under frame 1.
+- No automated test covers either correction: a saved name with a comment mark,
+  heading, or label, and a name with a bare `|` for a role with a record. The
+  tests belong to Tester.
+- Documenter still has to correct the open finding about the resume guide and
+  recheck the runtime reference against the corrected helper.
 - Project references loaded: `NONE`. The folder
   `.standards/project-references/developer/` does not exist.
 - `DEV-003` and `DEV-004` must be released together, because the skills refer to

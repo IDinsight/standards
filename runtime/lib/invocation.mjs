@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, exists, validStyleId, withoutBom } from './core.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, omittedDocumentationRecord, requiredCompletionPhases } from './completion.mjs';
-import { fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
+import { canRecordStyleName, fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
 import { field, modeFromFile, parseState, stateSection, validateState } from './state.mjs';
 import { compileInvocationSchema } from './invocation-schema.mjs';
 
@@ -481,7 +481,9 @@ async function styleHandoff({ context, binding, styles, savedValue, locked }) {
   // could also find `tony.md.md`.
   const option = styles.options.find((item) => item.id + '.md' === saved.value);
   if (!option) return result('unavailable', 'No ' + saved.value + ' in ' + styles.directory);
-  if (option.selector === null) return result('unavailable', saved.value + ' cannot be selected: ' + option.selectorReason);
+  let problem = option.selectorReason;
+  if (!problem && binding.kind === 'record' && !canRecordStyleName(option.selector)) problem = 'no record-compatible name';
+  if (problem) return result('unavailable', saved.value + ' cannot be selected: ' + problem);
   return result('add', null, 'Use user style ' + option.selector + '.');
 }
 

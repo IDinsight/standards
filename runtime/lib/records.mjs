@@ -105,6 +105,13 @@ export function isUnfilledHeaderValue(value) {
   return value.includes(' | ') || /^<.*>$/.test(value);
 }
 
+// Whether a record may store a newly chosen user style under this name
+// (PROTOCOL.md, User Styles). This rejects every `|`. isUnfilledHeaderValue
+// allows one without spaces around it, so records that hold one stay readable.
+export function canRecordStyleName(name) {
+  return Boolean(name.trim()) && !name.includes('|') && !isUnfilledHeaderValue(name);
+}
+
 // The `Name`: `value` fields between a record's `# Title` and its first `##`
 // section, e.g. `Cycle`, `Status`, `Mode`.
 export function headerFields(text) {

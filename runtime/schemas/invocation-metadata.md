@@ -285,17 +285,19 @@ Source paths are project-relative.
   inventory, `selector` is the stem or full filename that resolves uniquely
   under **User Styles**, preferring the stem. For a record binding, it must also
   be nonblank and pass the checker's header placeholder rules: it cannot contain
-  `|` or be entirely enclosed in `<...>`. Thus `<formal>.md` uses its full
-  filename; neither name for `team | compact.md` is usable in a record.
-  Conversation bindings do not apply these record-field restrictions. `selector`
-  is null when no usable unique name exists or the inventory is incomplete; such
-  entries are inventory information, not selectable examples. `selectorReason`
-  is null for a usable selector, or explains a null selector: `ambiguous name`
-  when neither name is unique, `no record-compatible name` when the unique names
-  fail record-field rules, or `selection unverified` for an incomplete
-  inventory. Ambiguity and record-syntax restrictions do not make the inventory
-  unknown. Preserve a working saved selector; do not shorten it into an
-  ambiguous or rejected name. Discovery never supplies file contents. A saved
+  a `|` with a space on each side or be entirely enclosed in `<...>`. Thus
+  `<formal>.md` uses its full filename; neither name for `team | compact.md` is
+  usable in a record. The checker still reads a record that holds a name such as
+  `team|compact`, so that name keeps its `selector`; `handoff` does not offer
+  it. Conversation bindings do not apply these record-field restrictions.
+  `selector` is null when no usable unique name exists or the inventory is
+  incomplete; such entries are inventory information, not selectable examples.
+  `selectorReason` is null for a usable selector, or explains a null selector:
+  `ambiguous name` when neither name is unique, `no record-compatible name` when
+  the unique names fail record-field rules, or `selection unverified` for an
+  incomplete inventory. Ambiguity and record-syntax restrictions do not make the
+  inventory unknown. Preserve a working saved selector; do not shorten it into
+  an ambiguous or rejected name. Discovery never supplies file contents. A saved
   placeholder is unknown, and a saved style that does not resolve uniquely is
   invalid; neither is rewritten.
 - `userStyles.handoff` says whether the message that hands work to this role
@@ -304,15 +306,15 @@ Source paths are project-relative.
   to add, only for `add`), and `reason` (only for `kept`, `unavailable`, and
   `unknown`). The first matching row decides:
 
-  | `status`      | Condition                                                                                                                                               |
-  | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `none`        | There is no `STATE.md`, no active cycle, or no saved style.                                                                                             |
-  | `unknown`     | The workflow state cannot be read or is invalid.                                                                                                        |
-  | `unknown`     | The role's record exists and its style or lock cannot be read, the plan named in `STATE.md` does not exist, or the record to read cannot be determined. |
-  | `kept`        | The role's record has a locked style, including `NONE`, or an unlocked style other than `NONE`.                                                         |
-  | `unknown`     | The role's style folder cannot be fully read.                                                                                                           |
-  | `unavailable` | The folder has no file with the saved name, or that file has no usable `selector`.                                                                      |
-  | `add`         | None of the above.                                                                                                                                      |
+  | `status`      | Condition                                                                                                                                                                                          |
+  | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `none`        | There is no `STATE.md`, no active cycle, or no saved style.                                                                                                                                        |
+  | `unknown`     | The workflow state cannot be read or is invalid.                                                                                                                                                   |
+  | `unknown`     | The role's record exists and its style or lock cannot be read, the plan named in `STATE.md` does not exist, or the record to read cannot be determined.                                            |
+  | `kept`        | The role's record has a locked style, including `NONE`, or an unlocked style other than `NONE`.                                                                                                    |
+  | `unknown`     | The role's style folder cannot be fully read.                                                                                                                                                      |
+  | `unavailable` | The folder has no file with the saved name, that file has no usable `selector`, or the role keeps a record and the `selector` contains a vertical bar, which **User Styles** does not allow there. |
+  | `add`         | None of the above.                                                                                                                                                                                 |
 
   A record that does not exist yet has no style and no lock, so it allows `add`
   even though `savedValue` and `locked` stay `unknown`. The saved name must
