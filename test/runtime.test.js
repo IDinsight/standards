@@ -331,6 +331,18 @@ test('documentation acceptance coverage is checked by each included evidence own
   }
 }));
 
+test('a saved style name cannot supply missing acceptance evidence', () => project(async (root) => {
+  const { DOCUMENTING: file } = await documentationCycle(root, 'DOCUMENTING');
+  await fillHeader(root, file, { 'User Style': 'AC-002' });
+  const record = await read(root, file);
+  assert.match(record, /`User Style`:\s*`AC-002`/);
+  await write(root, file, record.replace(/^AC-002: .*$/m, ''));
+
+  const result = await check(root);
+  assert.equal(result.code, 1);
+  assert.deepEqual(messages(result), [`${file}: is COMPLETE but does not account for AC-002.`]);
+}));
+
 test('documentation acceptance preserves identity and demands architecture coverage', () => project(async (root) => {
   const cycle = await documentationCycle(root);
   const spec = await read(root, cycle.spec);
@@ -1104,6 +1116,19 @@ test('id next counts current, retired, and last-committed identifiers', () => pr
   await write(root, scope, `${base}\n- \`AC-001\`: One.\n`);
   assert.equal((await tool(root, 'id', 'next', 'AC', scope)).stdout.trim(), 'AC-007');
 }, { withGit: true }));
+
+test('id next ignores the number in a saved style name', () => project(async (root) => {
+  await startCycle(root, { state: 'DOCUMENTING' });
+  const file = await init(root, 'DOCUMENTATION');
+  await fillHeader(root, file, { 'User Style': 'DOC-100' });
+  const record = await read(root, file);
+  assert.match(record, /`User Style`:\s*`DOC-100`/);
+  await write(root, file, `${record}\n## Discrepancies\n\n### DOC-001 — Missing example\n`);
+
+  const next = await tool(root, 'id', 'next', 'DOC', file);
+  assert.equal(next.code, 0, next.stderr);
+  assert.equal(next.stdout.trim(), 'DOC-002');
+}));
 
 test('id next ignores references into other records and checks the record type', () => project(async (root) => {
   const id = await startCycle(root, { state: 'REVIEWING_IMPLEMENTATION' });
