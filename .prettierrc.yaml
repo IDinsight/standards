@@ -1,0 +1,4 @@
+# Prettier settings for Markdown, the only thing Prettier formats in this repository.
+# Wrap prose at 80 columns, the line length that markdownlint checks.
+printWidth: 80
+proseWrap: always

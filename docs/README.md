@@ -1,19 +1,19 @@
 # S.T.A.N.D.A.R.D.S. Documentation
 
 This directory contains the Starlight documentation website, a package in the
-root pnpm workspace. Use Node.js 22.12 or newer and pnpm 10.34.5, pinned in the
-root `package.json`. Run these commands from the repository root:
+root pnpm workspace. Use Node.js 22.13 or newer, pnpm 10.34.5 (pinned in the
+root `package.json`), and [just](https://just.systems/). Run these commands from
+the repository root:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run docs:dev
+just install
+just docs
 ```
 
 To verify and preview the current checkout:
 
 ```sh
-pnpm run docs:build
-pnpm run docs:check-links
+just docs-build
 pnpm run docs:preview
 ```
 
@@ -24,8 +24,8 @@ Handwritten pages live in `src/content/docs/`; navigation is configured in
 The protocol, installer, skill eval report, reference eval report, and
 artifact-template reference pages are generated from the repository sources
 before development and builds. If those sources change while the server is
-running, run `pnpm run docs:sync-reference` again. Do not edit or commit
-generated reference copies.
+running, run `just docs-reference`. Do not edit or commit generated reference
+copies.
 
 ## Documentation versions
 
@@ -38,8 +38,7 @@ To build and check the combined site:
 
 ```sh
 git fetch --tags
-pnpm run docs:build:versions
-pnpm run docs:check-links
+just docs-versions
 pnpm run docs:preview
 ```
 
@@ -52,9 +51,9 @@ components and build tools. Historical sources are extracted into temporary
 directories rather than copied into the repository. Each snapshot has its own
 search index.
 
-Ordinary `docs:dev` and `docs:build` preview only the current checkout, with no
-version selector or release banner. Unreleased pages are available locally; they
-are published when tagged as a release. Use the combined build to test version
+`just docs` and `just docs-build` use only the current checkout, with no version
+selector or release banner. Unreleased pages are available locally; they are
+published when tagged as a release. Use the combined build to test version
 switching.
 
 ## GitHub Pages

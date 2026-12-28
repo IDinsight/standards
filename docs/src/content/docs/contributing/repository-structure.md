@@ -99,7 +99,9 @@ The root `package.json` provides the `docs:*` commands and pins pnpm.
 dependencies for the workspace. Website dependencies and package scripts stay in
 `docs/package.json`.
 
-The `Makefile` includes a Markdown formatter, the JavaScript lint, and cleanup
-commands. `eslint.config.mjs` sets the JavaScript lint rules. See
+The `justfile` holds the repository's commands: setup, tests, linting, the
+package build, the docs site, and cleanup. `.pre-commit-config.yaml` lists the
+git hooks. `eslint.config.mjs`, `.prettierrc.yaml`, and
+`.markdownlint-cli2.yaml` set the lint and format rules. See
 [Local Development](../local-development/) for setup and validation, and
 [Writing Documentation](../documentation/) for page conventions.

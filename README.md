@@ -130,17 +130,18 @@ See [`PROTOCOL.md`](PROTOCOL.md) for the authoritative workflow contract.
 
 ## Repository Development
 
-The repository uses a root pnpm workspace. Use Node.js 22.12 or newer and pnpm
-10.34.5:
+The repository uses a root pnpm workspace and a `justfile` for its commands. Use
+Node.js 22.13 or newer, pnpm 10.34.5, and [just](https://just.systems/):
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run docs:dev
+just install  # install the workspace and the git hooks
+just docs     # preview the documentation
 ```
 
-Run `pnpm run docs:build` and `pnpm run docs:check-links` to validate the
-documentation. See [the documentation README](docs/README.md) for preview and
-reference-generation commands.
+Run `just` to list every command, including `just lint`, `just test`, and
+`just docs-build`. See
+[Local Development](docs/src/content/docs/contributing/local-development.md) for
+the checks, the git hooks, and how releases reach npm.
 
 ## Install, Reset, and Uninstall
 
