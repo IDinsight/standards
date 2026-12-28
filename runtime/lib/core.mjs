@@ -265,8 +265,26 @@ export async function committedText(root, relative, maxBytes) {
 // `Request`: ``Add a `--json` flag``.
 const FIELD_PAIR = /`([A-Za-z][A-Za-z ]*)`:\s*(`+)(?!`)([\s\S]*?)(?<!`)\2(?!`)/g;
 export function fieldPairs(text) {
-  return [...text.matchAll(FIELD_PAIR)]
-    .map((match) => [match[1], /^ [\s\S]*\S[\s\S]* $/.test(match[3]) ? match[3].slice(1, -1) : match[3]]);
+  return fieldSpans(text).map(([name, code]) => [name, withoutPadding(code)]);
+}
+
+// The same pairs, with everything between the backticks of each value.
+export function fieldSpans(text) {
+  return [...text.matchAll(FIELD_PAIR)].map((match) => [match[1], match[3]]);
+}
+
+// A code span may have one space of padding on each side, which separates a
+// backtick in the value from the backticks around it.
+function withoutPadding(code) {
+  return /^ [\s\S]*\S[\s\S]* $/.test(code) ? code.slice(1, -1) : code;
+}
+
+// The value of a code span that may continue on the next line. Markdown reads a
+// line break as one space and skips the indentation after it. The break can
+// stand for a padding space, so join the lines before removing the padding. A
+// blank line ends a code span, so a break before one stays in the value.
+export function wrappedValue(code) {
+  return withoutPadding(code.replace(/\r?\n(?![ \t]*\r?\n)[ \t]*/g, ' '));
 }
 
 // The text without its comments. Comment marks inside a field's value, as in

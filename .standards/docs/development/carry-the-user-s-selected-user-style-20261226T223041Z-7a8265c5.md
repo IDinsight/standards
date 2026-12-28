@@ -47,7 +47,8 @@ value, and treats a missing field as `NONE`. New projects start with `NONE`.
 **Expected Outcome**
 
 - A missing field, `NONE`, and a name such as `tony.md` or `my style.md` are
-  accepted. A name that a formatter wrapped at a space is read with one space.
+  accepted. A name that is wrapped at a space, also at the space next to its
+  backticks, is read as if it were on one line.
 - A repeated field, a value without `.md`, a value with a slash or backslash,
   `NONE.md`, an empty value, and a value without backticks are errors that name
   `UserStyle`.
@@ -154,8 +155,72 @@ Results:
   saved state.
 - ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
 
-Limit: a name that contains a backtick is an error, not a wrong name, when a
-line break replaces the space next to its outer backticks.
+Limit at that time: a name that contains a backtick was an error when a line
+break replaced the space next to its outer backticks. The next correction
+removes this limit.
+
+**Second correction, 27 December 2026**
+
+Corrects the defect under **Developer correction for AC-006 and AC-008** in
+`.standards/docs/verification/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`.
+
+- **Guarantee:** Markdown reads a line break in a code span as one space. A
+  saved name must therefore read the same wherever it is wrapped.
+- **Cause:** the reader removed the padding spaces first and joined the wrapped
+  lines afterward. A break in place of a padding space was not seen as padding.
+  The joining step had two more errors of the same kind. It dropped a space
+  before the break, so a wrapped `my  style.md`, with two spaces, was read as
+  `my style.md`, which can be another file. It also joined lines across a blank
+  line, where Markdown has no code span.
+- **Correction:** `wrappedValue` in `runtime/lib/core.mjs` joins the lines and
+  then removes the padding. `savedUserStyle` in `runtime/lib/state.mjs` applies
+  it to the text between the backticks, which the new `fieldSpans` returns.
+- **Other readers of fields:** `fieldPairs` gives the same values as before, so
+  no other field and no record changes. `UserStyle` is the only field that may
+  be wrapped and whose exact characters select a file. A `User Style` in a
+  record must still be on one line. If it is not, the helper reports `unknown`
+  and leaves the sentence out, as before.
+
+Evidence, run from the repository root on commit `244c01d3` plus uncommitted
+changes. Assessed content by `git hash-object`; these replace the earlier
+identities:
+
+- `runtime/lib/core.mjs`: `d2766ae8d8`
+- `runtime/lib/state.mjs`: `f1c0b9c3ff`
+
+Results:
+
+- The Tester's reproducer passes for both forms.
+- A throwaway script wrapped 27 names at every space and at every pair of
+  spaces, with LF, CRLF, and an indented next line. The names include double and
+  leading spaces, backticks, labels, headings, comment marks, and `<...>`. All
+  1,700 forms were read back as the saved name. In the 375 forms that the
+  workspace's Markdown parser sees as one code span, it gives the same name. The
+  reader at `244c01d3` failed 892 of the 1,700 and returned another name for 24.
+- 24 malformed values are errors, including a missing `.md`, a path, a space
+  after `.md`, a repeated field, and a blank line inside the backticks. The
+  reader at `244c01d3` accepted four of the six values with a blank line that
+  it should reject.
+- Old and new reader compared on 29 real states (the fixtures, the templates,
+  and each committed `STATE.md` of this branch), each as LF, CRLF, and BOM: equal
+  results. `fieldPairs` and the record headers are equal for all 383 tracked
+  Markdown files.
+- A temporary project with 20 forms of seven names, for all nine roles and both
+  clients: each wrapped form gave the same helper output as the name on one
+  line, 360 results. `check` passed for all 20 forms, and the helper changed no
+  file. Reviewer gives `unknown` in this project, because its state does not set
+  a review kind.
+- Every test file in `test/`: 400 of 400 passed, including `packed-install`
+  and `docs-versions`. None of them covers a break next to the
+  backticks, a double space at a break, or a blank line yet.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, these
+  changes, and version `0.16.0`: the upgrade from `v0.15.2` passed for every
+  saved state.
+- ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
+
+Limits: a space directly after a line break is read as indentation, as in
+Markdown, so it is not part of the name. A lone carriage return is not a line
+break here, and stays an error.
 
 ### DEV-002 — The discovery helper says whether to carry the style
 
@@ -459,11 +524,15 @@ new text only adds that it saves the choice for later roles before it asks.
   `DEV-001` and `DEV-002`, and each step names its finding. The approved intent
   is unchanged, so no new approval is needed. `DEV-003` and `DEV-004` still
   hold. The finding about the resume guide belongs to Documenter.
+- Recovery frame 3 returned one defect from full verification. It reopens
+  `DEV-001` only. The approved intent is unchanged, so no new approval is
+  needed. No other finished work comes before `TESTING`, so there is no rerun,
+  and the frame returns to Tester. Frame 2 still reruns the later phases.
 - Reruns for frame 2, through `DOCUMENTING`. The verification report, the
   implementation review, and the documentation record all assessed the runtime
   files that changed. Synchronizer runs after final review under frame 1.
-- No automated test covers either correction: a saved name with a comment mark,
-  heading, or label, and a name with a bare `|` for a role with a record. The
+- `test/runtime.test.js` covers the corrections of frame 2 at the level of the
+  shared functions. No automated test covers the correction of frame 3. The
   tests belong to Tester.
 - Documenter still has to correct the open finding about the resume guide and
   recheck the runtime reference against the corrected helper.

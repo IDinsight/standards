@@ -3,7 +3,7 @@
 // `check` read these files the same way.
 import {
   COMPLETION_POLICIES, CYCLE_MODES, MODES, STATES, VERIFICATION_CADENCES,
-  blankFieldValues, fieldPairs, validStyleId, withoutBom, withoutComments, withoutFieldPairs,
+  blankFieldValues, fieldPairs, fieldSpans, validStyleId, withoutBom, withoutComments, withoutFieldPairs, wrappedValue,
 } from './core.mjs';
 
 // The one non-empty value of a field, or an error naming the field.
@@ -65,14 +65,13 @@ function splitActiveWork(section) {
 // without a readable value is therefore an error; treating it as missing would
 // silently drop the user's choice.
 function savedUserStyle(fields) {
-  const values = fieldPairs(fields).filter(([name]) => name === 'UserStyle').map(([, value]) => value);
+  const values = fieldSpans(fields).filter(([name]) => name === 'UserStyle').map(([, code]) => wrappedValue(code));
   const unreadable = withoutFieldPairs(fields).includes('`UserStyle`:');
   if (!values.length && !unreadable) return 'NONE';
   if (values.length !== 1 || unreadable) {
     throw new Error('Repeated or unreadable UserStyle in .standards/STATE.md; use one value in backticks');
   }
-  // A formatter may wrap a name at a space. Markdown reads that as one space.
-  const value = values[0].replace(/[ \t]*\r?\n[ \t]*/g, ' ');
+  const [value] = values;
   if (value !== 'NONE' && !(value.endsWith('.md') && validStyleId(value.slice(0, -'.md'.length)))) {
     throw new Error('Invalid UserStyle in .standards/STATE.md; use NONE or a style file name such as tony.md');
   }
