@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -63,8 +63,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`Both style handoff defects are corrected; full verification is needed.`
+`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `IMPLEMENTATION`
+`Reason`: `A wrapped code span makes a valid saved style unreadable.`
 
 ## Recovery
 
@@ -83,6 +83,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Style handoffs can select the wrong file or offer an unusable record name.`
 `ResumeAt`: `REVIEWING_FINAL` `RerunThrough`: `DOCUMENTING`
+
+### Frame 3
+
+`From`: `TESTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
+`Reason`: `A wrapped code span makes a valid saved style unreadable.`
+`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

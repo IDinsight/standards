@@ -12,9 +12,11 @@ import { stopMessage } from '../runtime/hook.mjs';
 import { runCheck } from '../runtime/check.mjs';
 import { resetProject } from '../lib/reset.js';
 import { uninstallProject } from '../lib/uninstaller.js';
-import { writeNew } from '../runtime/lib/core.mjs';
+import { blankFieldValues, fieldPairs, withoutComments, writeNew } from '../runtime/lib/core.mjs';
 import { parseState } from '../runtime/lib/state.mjs';
-import { fixedPath, provenanceBlock, recordSection, scanArtifacts } from '../runtime/lib/records.mjs';
+import {
+  canRecordStyleName, fixedPath, isUnfilledHeaderValue, provenanceBlock, recordSection, scanArtifacts,
+} from '../runtime/lib/records.mjs';
 
 const read = (root, relative) => readFile(path.join(root, relative), 'utf8');
 async function write(root, relative, value) {
@@ -2277,6 +2279,18 @@ test('check reports unreadable workflow files instead of crashing', () => projec
   assert.ok(result.notes.some((note) => note.includes('Could not read notes/private.md')), result.notes.join('\n'));
 }));
 
+test('comment marks inside a style filename survive removal of surrounding comments', () => {
+  const text = '<!-- `UserStyle`: `other.md` -->\n`UserStyle`: <!-- chosen file --> `tony<!--literal-->.md`';
+  assert.deepEqual(fieldPairs(withoutComments(text)), [['UserStyle', 'tony<!--literal-->.md']]);
+});
+
+test('a heading in a field value stays hidden without moving the next section', () => {
+  const text = '`UserStyle`: `x ## Handoff.md`\n\n## Handoff\n';
+  const outline = blankFieldValues(text);
+  assert.equal(outline.indexOf('## Handoff'), text.lastIndexOf('## Handoff'));
+  assert.ok(outline.startsWith('`UserStyle`:'));
+});
+
 test('STATE.md accepts backticks in values, a byte order mark, and fields in any order', () => project(async (root) => {
   await standardCycle(root);
   await editState(root, (text) => `\uFEFF${text
@@ -2890,6 +2904,16 @@ test('a merge conflict in a cycle record stops the check with its own message', 
   await git(root, 'merge', '-q', 'other');
   assert.deepEqual(messages(await check(root)), [`${report}: has an unresolved merge conflict. Stop and ask the user to resolve it.`]);
 }, { withGit: true }));
+
+test('a bar without spaces is readable in an existing header and forbidden in a new style name', () => {
+  assert.equal(isUnfilledHeaderValue('team|compact'), false);
+  assert.equal(canRecordStyleName('team|compact'), false);
+});
+
+test('a style with an angle-bracket placeholder as its stem can use its full filename', () => {
+  assert.equal(canRecordStyleName('<formal>'), false);
+  assert.equal(canRecordStyleName('<formal>.md'), true);
+});
 
 test('completion policy, verification scheduling, and assessment fields are required, unique, and concrete', () => project(async (root) => {
   const { plan, report } = await standardCycle(root);
