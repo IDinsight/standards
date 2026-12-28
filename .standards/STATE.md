@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SYNCHRONIZING` `CycleMode`: `STANDARD`
+`WorkflowState`: `AWAITING_USER_SIGNOFF` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -63,9 +63,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `REVIEWING_FINAL` `FailureType`: `NONE`
+`Kind`: `FORWARD` `From`: `SYNCHRONIZING` `FailureType`: `NONE`
 `Reason`:
-`Final review passed after the corrections. Resume synchronization.`
+`All 24 conditions are reconciled. Ready for user sign-off.`
 
 ## Recovery
 

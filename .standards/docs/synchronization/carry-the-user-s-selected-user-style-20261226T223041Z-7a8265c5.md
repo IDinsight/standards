@@ -6,179 +6,227 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 # Synchronization Record
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
-`Status`: `BLOCKED` `User Style`: `NONE`
+`Status`: `COMPLETE` `User Style`: `NONE`
 
 ## Assessed Inputs
 
-- Issue 112 on `tz6/feature-adds` covers carrying a selected user style across
-  handoffs. The branch installation at `edbfdf23` precedes the audit. I used
-  `edbfdf23..b60dad80` and the working tree. At entry there were no staged,
-  unstaged, unmerged or untracked changes. The only deletions belonged to
-  separate tooling work. No file moved.
-- The final reviewer assessed `b3834cac`. The only later commit, `b60dad80`,
-  added that report and updated the handoff. This record and the next legal
-  state update are separate from the deliverable.
-- At entry the brownfield `STANDARD` cycle had a `FULL_DELIVERABLE` forward
-  handoff from `REVIEWING_FINAL`. Recovery and outstanding obligations were
-  inactive. Pending cadence, promotion, baseline reconciliation and user
-  blockers were `NONE`. Project references loaded `NONE`.
-- Git identities at entry are listed below. Paths under `.standards/docs/` use
-  this cycle's ID. The types, IDs, review kinds and active paths agree.
+- Issue 112 on `tz6/feature-adds` covers carrying an explicitly selected
+  user style across handoffs. I compared `edbfdf23..f99ae924` and the
+  working tree. The installation at `edbfdf23` immediately precedes the
+  audit. On resumption the index and working tree were clean, including
+  untracked and unmerged paths. Only separate tooling work deleted files.
+  No feature path moved.
+- The earlier assessment at `b60dad80` is preserved in record
+  `a0cd022d9815`. Recovery changed the reader, discovery, record checks,
+  tests, README, site and owner reports. The final reviewer assessed
+  `c290d06f`. Only that report and the handoff changed in `f99ae924`.
+  This record and legal state updates are separate from the deliverable.
+- The brownfield `STANDARD` cycle uses `FULL_DELIVERABLE`. The handoff
+  is `RESUME` from `REVIEWING_FINAL`. The stack is empty and obligations
+  inactive. Pending cadence, baseline reconciliation, promotion and user
+  blockers are `NONE`. Project references loaded `NONE`.
+- Current Git objects follow. The cycle IDs, types, review kinds and
+  active paths agree.
 
 | Input | Git object |
 | --- | --- |
 | [Auditor context](../../CONTEXT.md) | `165445dbe909` |
 | [Scope](../scope/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) and [design](../specs/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) | `419aaea76c2d`, `064b211e9ddc` |
-| [Plan](../development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) and [verification](../verification/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) | `605f676d4f80`, `e1c221d595ec` |
-| [Implementation review](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/implementation.md) and [final review](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md) | `a7673b171e88`, `e24dd2c36a23` |
-| [Documentation record](../documentation/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) | `aff3779e0e30` |
+| [Plan](../development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) and [verification](../verification/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) | `d179bcd0fcc8`, `5c8e72014cd5` |
+| [Implementation review](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/implementation.md) and [final review](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md) | `13fa02efbce1`, `c1a8694e5596` |
+| [Documentation record](../documentation/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md) | `8d06c5ba4767` |
 | `PROTOCOL.md` and `protocol/` | `d86bbbcd5d7d`, `4fd5a9897f9d` |
-| `runtime/`, `skills/` including evals, `templates/` | `55467e6be730`, `c177110d1fc2`, `37a5b7aca750` |
-| `test/` including upgrade fixtures | `cdda1e4ffa78` |
-| `README.md` and `docs/` | `979d22d10ccd`, `5dcadf57c00d` |
+| `runtime/`, `skills/` including evals, `templates/` | `fd47d2592985`, `c177110d1fc2`, `37a5b7aca750` |
+| `test/` including upgrade fixtures | `b21d9d5bc292` |
+| `README.md` and `docs/` | `597839e7a34f`, `241b47a99395` |
 | `package.json` and `pnpm-lock.yaml` | `cf030ebff3d4`, `aa9e9ce2141f` |
 | `bin/`, `lib/`, `scripts/` | `a5d5a1d46f09`, `4690d04dba44`, `e08f6db6a001` |
+| `INSTALLER.md` and `justfile` | `2783b0f5680f`, `57aa4975de40` |
+| `docs/package.json`, `docs/astro.config.mjs`, `docs/scripts/` | `21e11b7e1e57`, `de43b55f4af9`, `53b593788e48` |
 
 ## Completion and Evidence References
 
-The design's **Acceptance Coverage**, Tester's **Acceptance Evidence**, both
-reviews and the documentation record cover the same 24 current scope IDs.
-`AC-007` is retired. The four plan steps are done. Tester completed full
-verification after implementation, with no increment pending. Neither review
-lists an open finding. E numbers below refer to the verification report, R
-numbers to implementation review and F numbers to final review.
+All 24 current conditions match the design's **Acceptance Coverage**,
+the plan, Tester's **Acceptance Evidence**, both reviews and Documenter's
+**Documentation Work and Evidence**. `AC-007` is retired. E numbers refer
+to the verification report linked above.
 
-- `AC-001`, `AC-002`, `AC-003`, `AC-004`, `AC-005`. The design's selection and
-  lifecycle rules match **Saved Style Choice** and the source chapters. E6
-  samples selection, clearing under a lock, deletion and a limited selection.
-  E3 and R1 establish read-only discovery. E2 and F2 cover terminal state.
-  Standalone Documenter treatment rests on the written rule.
-- `AC-006`. Both state criteria still apply to `savedUserStyle`, its shared
-  helpers and both templates. E2, R1 and the checks below cover missing,
-  wrapped, repeated, invalid and inactive values. A label inside a comment or
-  another field value leaves the choice unchanged.
-- `AC-008`, `AC-009`, `AC-010`, `AC-011`, `AC-012`. E3, R1 and F2 cover the
-  design's ordered handoff table, exact filenames with overlapping selectors,
-  the current review kind, saved and locked styles, and absent versus damaged
-  records. The current helper still uses those decisions in that order.
-- `AC-013`, `AC-014`, `AC-015`. F2 covers the routes and three modes. E6
-  samples the message. E3 and R1 compare the other output with 0.15.2.
-  With no choice, even a damaged record leaves the message unchanged.
-- `AC-016`, `AC-017`, `AC-018`, `AC-019`. E6 and the receiving-role rules
-  cover selection, omission and immediate continuation. A renamed style is
-  an open selection by inspection. The sample paired Auditor and Scoper.
-- `AC-020`, `AC-021`. The source protocol, chapters, helper reference, nine
-  skills and five record templates agree on explicit selection. E7 and F6
-  cover old wording. I checked the cases in Scoper 31 and 32, Architect 20,
-  Developer 74, Tester 45 and Documenter 14 against the design's examples.
-- `AC-023`. R4 and F7 hold. The installed protocol, chapters, runtime and both
-  sets of skills equal the shipped files at `v0.15.2`. The branch uses those
-  rules. Only workflow data changed in the installation.
-- `AC-024`, `AC-025`. E5 covers the inactive project and later selection.
-  F4 repeated the non-major release check from `v0.15.2` to a temporary
-  `0.16.0` after tooling changed. The unchanged release script checks identical
-  state bytes and the upgraded checker for all seven fixtures, six without
-  the field. The four feature commits leave versioning to release-please.
-- `AC-022`. The documentation record's **Documentation Work and Evidence**
-  and checks D1–D6 address the sole earlier dependency. Hashes match for the
-  README, 16 edited pages and five unchanged pages. The overview's resume
-  link remains valid. F5 confirms the build and links for these files. D-001
-  and D-002 contradict the final review's conclusion that the documentation
-  resolves the dependency.
+### Which assessments apply
 
-### Changes since implementation review
+- The request, scope, design and Auditor baseline still agree. The
+  tooling and publishing changes in `e8c25b5c` and `6e481a0a` replaced
+  Make with just and changed development dependencies. The newer checks
+  used that setup. Node.js ≥22.12, the installer, its runtime dependency
+  `@clack/prompts` 1.9.0 and the release script still support the audit's
+  relevant conclusions. Separate publishing work is outside issue 112.
+- DEV-001 through DEV-004 are done under the approved plan. Tester
+  completed full `REVERIFY` with `AFTER_IMPLEMENTATION` cadence and no
+  increment. E33–E39 replace the affected results from my first pass.
+  E38 passed all 404 tests on `f13ed5e4` with the exact test edit committed
+  at `6d94351a` (`test/runtime.test.js` at `96af7404b9fb`). Both
+  suspended checks on wrapping now pass.
+- Implementation review at `6d94351a` assessed that runtime and test tree.
+  Only workflow records, state and six handwritten site pages changed
+  afterward. Documenter rechecked the changed runtime and the final
+  reviewer covered the assembled files at `c290d06f`, including those
+  pages. Neither review has an open finding. The sole later dependency
+  in verification and implementation review was `AC-022`, addressed below.
 
-The implementation review at `4a6c4054` used verification `44fa5e8d25` and
-invocation tests `c9222064dc`. Commit `8729750c` added 44 test lines and
-updated verification. E9 and F3 supersede the four missing-test observations
-for unlocked styles, unlocked `NONE`, whole filenames and a lost plan. The
-implementation and earlier assertions stayed intact, so the implementation
-conclusion remains applicable. That recovery returned to Documenter.
+### Evidence retained for the current contract
 
-Commits `e8c25b5c` and `6e481a0a` concern tooling, publishing and setup. I
-checked their effects only. The new development dependencies and move from
-Make to just supersede the audit's lint commands. The Node requirement,
-runtime dependency, installer code, release script and test inputs still
-support the audit's relevant baseline. F1 ran after these changes and reports
-396 of 396 passing with registry access. F4 and F5 also postdate them.
+- `AC-001`, `AC-002`, `AC-003`, `AC-004`, `AC-005`. The design's selection
+  and lifecycle rules agree with **Saved Style Choice**, the two changed
+  chapters and Developer's lock rule. E6 used the same names and instructions
+  that still apply today. E29 covers terminal states. E35, E37 and
+  my comparisons support read-only discovery. Help and Navigator leave
+  the field alone. D-001 covers limited and pending choices.
+- `AC-006`. E27, E29 and E37–E38 cover both field criteria. The readers
+  separate comments and headings from actual values, preserve adjacent
+  spaces when folding line breaks and reject malformed or repeated choices.
+  I checked the
+  [literal filename correction](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-001)
+  against `withoutComments`, `blankFieldValues`, `wrappedValue` and
+  `savedUserStyle`. The later header filter leaves state calls unchanged.
+- `AC-008`, `AC-009`, `AC-010`, `AC-011`, `AC-012`. E23 still applies to
+  the ordered decision table, both review kinds and absent versus damaged
+  records. E35–E38 and the final review's two-client probe cover exact
+  filenames, later offers, retained styles, locked and unlocked `NONE` and the
+  [record restriction](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-002).
+  `styleHandoff` checks the destination's record rules after existing
+  choices and locks. A bar in the name can prevent a new offer even if
+  the inventory still shows a selector. Conversation roles can use it.
+- `AC-013`, `AC-014`, `AC-015`. All routes and modes use **Next-Role
+  Invocation Options**. E6, E23 and E39 support the unchanged client,
+  recovery, independent chat, review kind and option text. The damaged
+  report test and my comparison confirm the no-choice behavior.
+- `AC-016`, `AC-017`, `AC-018`, `AC-019`. The recipient rules, E6,
+  E27 and E37 distinguish an explicit or edited sentence, its deletion
+  and immediate continuation. E33–E35 and the
+  [implementation finding](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/implementation.md#F-001)
+  confirm the checker and ID tool ignore a saved name as evidence or an
+  entry number. The real body references still count. D-002 covers the
+  independent assessment exception.
+- `AC-020`, `AC-021`. I compared the protocol, chapters, helper reference,
+  nine skills, five record templates and two state templates. The old
+  general ban is gone. E39 and my inspection of the evals confirm that Scoper
+  31–32, Architect 20, Developer 74, Tester 45 and Documenter 14 cover
+  offering, skipping, returning, locks, no choice and deletion.
+- `AC-022`. The design assigns guidance to Documenter. Its latest checks
+  and final review's **Documentation corrections** cover the current
+  README, 16 edited pages and five unchanged pages. D-001 and D-002
+  close below. I checked both the
+  [resume guide correction](../documentation/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md#DOC-003)
+  and the
+  [final reassessment](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-003).
+  The examples in `guides/resuming-work.md` (`ce44577e9f`) explicitly
+  preserve `tony` when repeating `alice` for Architect only. An unrestricted
+  choice replaces it. The FAQ, reference and three role pages agree.
+  The build and local link results for 54 pages apply to these sources.
+- `AC-023`. The branch's installed protocol, chapters, runtime and skills
+  still match `v0.15.2`. Only coordination, context and records changed in
+  the installation. This cycle follows those installed rules.
+- `AC-024`, `AC-025`. E36 and implementation review's **Existing projects**
+  used `v0.15.2` and temporary `0.16.0` with the current upgrade inputs.
+  The installer writes state only on first install. The release script
+  compares state bytes and checks all seven upgraded fixtures. The six
+  older fixtures still omit the field. E36 also covers an inactive
+  installation and later selection. The four feature commits leave the
+  version change to release-please.
 
 ### Reconciliation checks
 
-At the repository root on macOS arm64 with Node.js 23.10.0, these checks
-exited 0 against the inputs above.
+From the repository root on macOS arm64 with Node.js 23.10.0 at
+`f99ae924`. These checks exited 0 except for the initial comparison
+described below.
 
-- `node .standards/bin/check.mjs` passed at entry and during reconciliation.
-  `git status`, `git log`, `git diff --name-status -M`, `git diff --check` and
-  `git ls-tree` established the range and file history. I inspected the source,
-  test and documentation diffs and the unchanged reference generator.
-- An inline `node -e` comparison of IDs, provenance, recorded hashes and
-  `git hash-object --no-filters` matched 504 tracked inputs to the index.
-  The index matched HEAD. I rechecked the identities before routing.
-- An inline `node --input-type=module -e` check of `validateState` and
-  `parseState` matched all 14 expected outcomes using in-memory variations
-  of the `saved-user-style` fixture, including both terminal states.
-- The following focused run passed all 104 tests. It checks the current
-  source and temporary installations, without assessing prose accuracy.
+- `git status --porcelain=v1 -uall`, `git log`, `git diff --name-status -M`,
+  `git diff --check` and `git ls-tree` established the range and later
+  changes. I used Command Line Tools Git after the system wrapper warned
+  about its optional cache. `node .standards/bin/check.mjs` passed.
+- Inline `node --input-type=module -e` comparisons checked provenance,
+  inventory, all 26 plan identities, 22 page hashes and nine eval files.
+  `git hash-object --no-filters` matched 519 tracked files to HEAD,
+  including 214 installed files compared with the tag. I excluded user
+  styles, project references, this record and state from that count.
+  The index matched HEAD. I repeated the comparison before completion.
+- My first history comparison exited 1 because it expected today's
+  `BlockedOn` throughout recovery. I checked the temporary DEV-002
+  question at `04aaaf04` and its clearance at `9077f43e` separately.
+  The remaining active inputs matched across all 17 recovery revisions.
+  The final review returned to Synchronizer with an empty stack.
+- Inline Node checks replayed 10 valid and 18 invalid recovery fixture
+  variations with LF and BOM plus CRLF. A temporary installation returned
+  all 46 expected decisions for Codex and Claude across 23 cases, including
+  literal names, overlapping files, spaces, barred names and locks.
+  Discovery preserved state. With no selection, all 18 role and client
+  outputs matched the installed version after removing only `handoff`.
+  The source checker also found no problems in normal or stop-hook mode.
+- I checked the built HTML for the corrected examples, the README target,
+  five links to the new section and ten generated downloads against their
+  sources. The two runs below passed 281 and 27 tests respectively.
 
 ```sh
 node --test --test-reporter=dot test/state.test.js test/invocation.test.js \
-  test/protocol.test.js test/docs-versions.test.js
+  test/runtime.test.js test/protocol.test.js test/docs-versions.test.js
+node --test --test-reporter=spec test/review.test.js test/completion.test.js
 ```
 
 ## Discrepancies and Dispositions
 
 ### D-001 — Which style a new cycle saves
 
-`Status`: `OPEN` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
+`Status`: `RESOLVED` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
 
-- `AC-022` depends on describing `AC-001`, `AC-004` and `AC-005` accurately.
-  Under `docs/src/content/docs/`, `guides/starting-a-cycle.md` lines 102–105
-  (`cf759dcd23bc`) say a style named in the starting request becomes the
-  cycle choice. The standalone example in `guides/updating-documentation.md`
-  lines 21–31 (`480fc6dff003`) names `concise` for Documenter alone. In that
-  case the choice stays with Documenter.
-- Conversely, `reference/runtime-files.md` lines 296–300 (`d4c07b87b8a1`)
-  say the choice must be in the starting request. An explicit open selection
-  given to Auditor earlier in that chat while no cycle was active counts even
-  if the later task request omits it. The two pages can therefore give users
-  the wrong prediction about which style appears at the next handoff.
-- Align both passages with the design's **Lifecycle of the field** and
-  `protocol/user-decisions.md` lines 33–39 and 120–138. Distinguish the
-  latest open selection, including in a pending request or earlier in that
-  chat, from a role-only selection. A previous cycle's choice stays cleared.
+- `AC-022` depends on `AC-001`, `AC-004` and `AC-005`. Under
+  `docs/src/content/docs/`, `guides/starting-a-cycle.md` (`cf759dcd23bc`)
+  originally included even a style limited to one role. Conversely,
+  `reference/runtime-files.md` (`d4c07b87b8a1`) excluded a choice made
+  earlier in the same chat. Both could predict the wrong next offer.
+- I checked
+  [Documenter's correction](../documentation/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md#DOC-001)
+  and final review against the revised starting guide (`61c47f5549`),
+  cancellation guide (`141ca99b7c`), runtime reference (`6bd42cbd26`)
+  and `guides/updating-documentation.md` (`480fc6dff0`). They now match
+  **Lifecycle of the field** and `protocol/user-decisions.md` lines
+  33–39 and 120–138. The latest open choice counts, including a pending
+  request or an earlier choice in that chat while no cycle was active.
+  The standalone `concise` example stays with Documenter. The previous
+  cycle supplies no default.
 
 ### D-002 — When two roles still need a handoff
 
-`Status`: `OPEN` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
+`Status`: `RESOLVED` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
 
-- `docs/src/content/docs/reference/runtime-files.md` lines 287–291
-  (`d4c07b87b8a1`) say asking for two roles in one instruction always omits
-  the message. That overstates the immediate continuation case in `AC-019`
-  and misdescribes the independent handoff preserved by `AC-014`.
-- Under `PROTOCOL.md` lines 835–841, 946–952 and 993–999, Developer finishing
-  implementation cannot continue as Tester in that authoring chat, even if
-  both were requested together. The user still gets a handoff with the
-  separate-chat instruction and the applicable style decision. The same
-  restriction protects independent review. See **Independent assessment
-  chats** in `concepts/states-and-handoffs.md` lines 135–148.
-- For `AC-022`, limit the no-message rule to an explicitly invoked next role
-  that can continue immediately. Preserve the same style decision in that
-  case and the independent handoff whenever a separate chat is required.
+- For `AC-022`, the runtime reference (`d4c07b87b8a1`, lines 287–291)
+  said invoking two roles together always omitted the message. That
+  overstated `AC-019` and omitted independent chat directions under
+  `AC-014`.
+- I checked
+  [Documenter's correction](../documentation/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md#DOC-002)
+  and final review against README principle 7 (`597839e7a3`), the starting
+  guide and the runtime reference lines 320–329. They agree with
+  `PROTOCOL.md` lines 835–841, 946–952 and 993–999. A joint request omits
+  the message only when the second role can start immediately, as in
+  the Auditor and Scoper sample. Tester cannot assess Developer's work in
+  the implementation chat. Required independent assessments still get
+  separate chat directions and the usual style decision.
 
 ## Limitations and Remaining Work
 
-The sample handoffs used one model once per case. Paid eval runs and archive
-fixtures are outside scope. Some helper edge cases rely on the recorded
-probes. I reused the full suite, upgrade and site results for matching inputs.
-I did not repeat them, measure agent reliability or assess unrelated release
-automation. The conflicts are visible in the text. No user decision is
-blocking the correction.
+No open discrepancy, acceptance dependency or user blocker remains.
+I reused Tester's full suite and tagged upgrade and Documenter's build
+and layout checks on matching inputs. I did not rerun the registry case.
+External links and archived versions were unchanged and untested here.
+
+E6 sampled one model once per case. In the deletion case the model printed
+unselected files, so that sample supports only that it did not apply the
+style. The current contract requires rules, helper results, examples and
+eval definitions. It excludes paid evals and does not measure how reliably
+agents follow the instructions. Some edge cases rely on recorded probes.
 
 ## Resume and Synchronization Conclusion
 
-Sign-off is blocked on `AC-022`. The full Synchronizer gate has not passed.
-Documenter owns both corrections and needs to update the affected pages and
-evidence. The changed text will need independent final review. Documenter
-plans the recovery route after correction. On return to `SYNCHRONIZING`,
-recheck both entries against the revised files and owner assessments, compare
-all inputs and reconcile the current scope before deciding readiness.
+Ready for user sign-off. Both discrepancies are resolved and all applicable
+full gates pass for the current files. Recovery requires no further return.
+Move to `AWAITING_USER_SIGNOFF` and preserve the active cycle. The user can
+sign off, request rework or cancel. Recheck freshness before acceptance.
