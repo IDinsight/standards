@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
+`WorkflowState`: `SYNCHRONIZING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -63,20 +63,13 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `DOCUMENTING` `FailureType`: `NONE`
+`Kind`: `RESUME` `From`: `REVIEWING_FINAL` `FailureType`: `NONE`
 `Reason`:
-`Runtime and resume guide corrections are done. Resume the final review.`
+`Final review passed after the corrections. Resume synchronization.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `SYNCHRONIZING` `Owner`: `DOCUMENTING` `FailureType`: `DOCUMENTATION`
-`Reason`:
-`AC-022 guidance conflicts with cycle start and independent handoff rules.`
-`ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `REVIEWING_FINAL`
+`Active`: `false`
 
 ## Outstanding Obligations
 
