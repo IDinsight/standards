@@ -269,6 +269,24 @@ export function fieldPairs(text) {
     .map((match) => [match[1], /^ [\s\S]*\S[\s\S]* $/.test(match[3]) ? match[3].slice(1, -1) : match[3]]);
 }
 
+// The text without its comments. Comment marks inside a field's value, as in
+// `tony<!--draft-->.md`, belong to the value and stay. A field is therefore
+// matched whole, including any comments between its label and its value.
+const COMMENT = /<!--(?:(?!-->)[\s\S])*-->/g;
+const FIELD_OR_COMMENT = new RegExp(
+  `(\`[A-Za-z][A-Za-z ]*\`:)((?:\\s|${COMMENT.source})*)((\`+)(?!\`)[\\s\\S]*?(?<!\`)\\4(?!\`))|${COMMENT.source}`, 'g');
+export function withoutComments(text) {
+  return text.replace(FIELD_OR_COMMENT, (match, label, gap, value) => (
+    label ? label + gap.replace(COMMENT, '') + value : ''));
+}
+
+// A copy of the text, with the same length, that has spaces in place of every
+// value fieldPairs reads. Search it for headings, labels, and list items, which
+// a value may also contain, then use the positions found in the original text.
+export function blankFieldValues(text) {
+  return text.replace(FIELD_PAIR, (match, name) => `\`${name}\`:`.padEnd(match.length));
+}
+
 // The text left after removing every pair that fieldPairs reads. A label still
 // present here has no readable value: it is empty or not in backticks.
 export function withoutFieldPairs(text) {

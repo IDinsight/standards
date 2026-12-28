@@ -7,7 +7,7 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 
 `Cycle`: `carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5`
 `Mode`: `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
 `NONE`
 
 ## Implementation Contract
@@ -38,7 +38,8 @@ value, and treats a missing field as `NONE`. New projects start with `NONE`.
   helper beside `fieldPairs` that removes readable fields from a text, so a
   leftover label can be found.
 - `runtime/lib/state.mjs`: `validateState` checks the field, and `parseState`
-  returns `active.userStyle`.
+  returns `active.userStyle`. Both find sections, labels, list items, and frames
+  only outside field values and comments.
 - `templates/greenfield/.standards/STATE.md` and
   `templates/brownfield/.standards/STATE.md`: add `UserStyle` with `NONE` after
   `PendingVerificationCadence`.
@@ -52,6 +53,8 @@ value, and treats a missing field as `NONE`. New projects start with `NONE`.
   `UserStyle`.
 - Any value other than `NONE` is an error when no cycle is active.
 - `UserStyle` inside another field's value or a comment is not an error.
+- A name that contains a comment mark, a heading, or a label is read back as it
+  was saved, and so is such text in any other field.
 - A project installed by 0.15.2 upgrades with `STATE.md` unchanged.
 
 To see it, install into a temporary folder, edit `UserStyle` in its `STATE.md`,
@@ -98,9 +101,65 @@ Results:
 Not run: `test/packed-install.test.js`, which needs the npm registry, and
 `test/docs-versions.test.js`. `DEV-004` runs every test file.
 
+**Correction, 27 December 2026**
+
+Corrects `.standards/docs/reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-001`.
+
+- **Cause:** the reader removed comments and looked for headings, labels, list
+  items, and frames in the raw text, before it separated the field values. Text
+  inside a value could then count as structure. This affected every field, not
+  only `UserStyle`, in the header, the sections, the baseline list, and the
+  recovery frames.
+- **Correction:** `withoutComments` in `runtime/lib/core.mjs` removes only the
+  comments outside field values. `blankFieldValues` gives a copy of the same
+  length without the values. `runtime/lib/state.mjs` finds all structure in that
+  copy and reads the values from the original. The discovery helper uses the
+  same functions, so it needed no change.
+
+Evidence, run from the repository root on commit `3def1af4` plus uncommitted
+changes. Assessed content by `git hash-object`; these replace the two earlier
+identities:
+
+- `runtime/lib/core.mjs`: `9eb00fc478`
+- `runtime/lib/state.mjs`: `64f6bd9fbb`
+
+Results:
+
+- A throwaway script saved 20 names, with comment marks, headings, labels, list
+  markers, backticks, and `<...>`, in 10 forms of `STATE.md`: CRLF, BOM, wrapped
+  values, real comments before, after, and between label and value, a baseline
+  list, and the field after the baseline. All 200 were read back exactly. The
+  same text in `Request`, `Reason`, `PendingCycleRequest`, a baseline entry, and
+  a recovery frame also stayed a value. Repeated fields, repeated sections, a
+  heading that exists only in a comment, and unreadable values were still
+  errors.
+- The same script ran the checker and the helper in a temporary project for the
+  20 names, Scoper and Developer, and both clients. All 80 results gave the
+  sentence for the saved file, `check` found no problem, and `STATE.md` did not
+  change.
+- Old and new reader compared on 26 real states (the fixtures, the templates,
+  and each committed `STATE.md` of this branch), each as LF, CRLF, and BOM: equal
+  results.
+- Old and new reader compared on 25,000 randomly damaged states. 49 states that
+  the old reader accepted are now errors. The samples inspected all had a value
+  with a broken or misplaced backtick. States accepted only by the new reader
+  had structural text inside a value or a comment in the samples inspected.
+- The Reviewer's two-client probe: both corrected cases now give the saved file.
+  `team|compact.md` still gives `add` for Developer, which `DEV-002` corrects.
+- `node --test` on `state`, `protocol`, `completion`, `review`, `cli`,
+  `invocation`, `runtime`, `installer`, `reset`, and `uninstaller` in `test/`:
+  386 of 386 passed. None of them covers the corrected cases yet.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, these
+  changes, and version `0.16.0`: the upgrade from `v0.15.2` passed for every
+  saved state.
+- ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
+
+Limit: a name that contains a backtick is an error, not a wrong name, when a
+line break replaces the space next to its outer backticks.
+
 ### DEV-002 — The discovery helper says whether to carry the style
 
-`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-008, AC-009, AC-010, AC-011, AC-012, AC-015`
 
 **Goal**
@@ -129,6 +188,8 @@ order.
 - With no saved choice, the status is `none`, even when the next role's record
   is damaged.
 - Every other part of the output is the same as before, and no file changes.
+- A role with a record gets no sentence for a name that it cannot save in the
+  record. The result is `unavailable`, and the choice stays saved.
 
 To see it, set `UserStyle` in the temporary project and run the helper for
 several roles.
@@ -168,6 +229,22 @@ Results:
 The first row is decided before the second. When `STATE.md` is readable and
 holds no saved choice, the status is `none` even if `MODE.md` is damaged, so a
 project without a saved choice sees no change.
+
+**Correction, pending**
+
+Corrects `.standards/docs/reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md#F-002`.
+
+- `team|compact.md` gives `add` for a role with a record, but **User Styles**
+  does not allow `|` in a record value. The existing placeholder check rejects a
+  bar only with a space on both sides.
+- In `styleHandoff`, after the checks for a saved style and a lock, a role with
+  a record needs a name that its record can hold: not blank, no `|`, and not
+  wholly inside `<...>`. Otherwise the result is `unavailable`. This applies
+  before the record exists too. Roles that keep the style in the conversation
+  still get `add`.
+- `options`, `selector`, and saved values keep today's output, so a record that
+  already holds such a name stays readable. Correct the text about `|` in
+  `runtime/schemas/invocation-metadata.md` to match.
 
 ### DEV-003 — The protocol tells agents when to save, carry, and clear the choice
 
@@ -342,6 +419,12 @@ new text only adds that it saves the choice for later roles before it asks.
 
 ## Plan Notes
 
+- Recovery frame 2 returned two findings of the final review. They reopen
+  `DEV-001` and `DEV-002`, and each step names its finding. The approved intent
+  is unchanged, so no new approval is needed. `DEV-003` and `DEV-004` still
+  hold. The finding about the resume guide belongs to Documenter.
+- After `DEV-002`, Tester needs to cover both corrections, because no automated
+  test does. Decide the reruns for the frame then.
 - Project references loaded: `NONE`. The folder
   `.standards/project-references/developer/` does not exist.
 - `DEV-003` and `DEV-004` must be released together, because the skills refer to

@@ -3,7 +3,7 @@
 // `check` read these files the same way.
 import {
   COMPLETION_POLICIES, CYCLE_MODES, MODES, STATES, VERIFICATION_CADENCES,
-  fieldPairs, validStyleId, withoutBom, withoutFieldPairs,
+  blankFieldValues, fieldPairs, validStyleId, withoutBom, withoutComments, withoutFieldPairs,
 } from './core.mjs';
 
 // The one non-empty value of a field, or an error naming the field.
@@ -13,25 +13,35 @@ export function field(text, name, relative) {
   return values[0][1];
 }
 
-export function stateSection(text, name) {
+// The fields before the first section, without comments.
+function stateHead(input) {
+  const text = withoutComments(input);
+  return text.slice(0, blankFieldValues(text).indexOf('## Active Work'));
+}
+
+// One section of STATE.md, without comments.
+export function stateSection(input, name) {
+  const text = withoutComments(input);
+  const outline = blankFieldValues(text);
   const heading = `## ${name}`;
-  const start = text.indexOf(heading);
-  if (start === -1 || text.indexOf(heading, start + heading.length) !== -1) {
+  const start = outline.indexOf(heading);
+  if (start === -1 || outline.indexOf(heading, start + heading.length) !== -1) {
     throw new Error(`Missing or repeated ${name} in .standards/STATE.md`);
   }
-  const next = text.indexOf('\n## ', start + heading.length);
+  const next = outline.indexOf('\n## ', start + heading.length);
   return text.slice(start + heading.length, next === -1 ? undefined : next);
 }
 
 // The Active Work section split into its plain fields and the
 // `BaselineReconciliation` value, which is `NONE` or a Markdown list whose
-// entries repeat field names such as `Request`. Comments are ignored.
+// entries repeat field names such as `Request`.
 function splitActiveWork(section) {
-  const text = section.replace(/<!--[\s\S]*?-->/g, '');
+  const outline = blankFieldValues(section);
   const label = '`BaselineReconciliation`:';
-  const start = text.indexOf(label);
-  if (start === -1) return { fields: text, baseline: null };
-  const lines = text.slice(start + label.length).split('\n');
+  const labelStart = outline.indexOf(label);
+  if (labelStart === -1) return { fields: section, baseline: null };
+  const valueStart = labelStart + label.length;
+  const lines = outline.slice(valueStart).split('\n');
   let end = 1;
   let inList = false;
   for (; end < lines.length; end += 1) {
@@ -43,9 +53,10 @@ function splitActiveWork(section) {
     }
     break;
   }
+  const valueEnd = valueStart + lines.slice(0, end).join('\n').length;
   return {
-    fields: `${text.slice(0, start)}\n${lines.slice(end).join('\n')}`,
-    baseline: lines.slice(0, end).join('\n'),
+    fields: `${section.slice(0, labelStart)}\n${section.slice(valueEnd)}`,
+    baseline: section.slice(valueStart, valueEnd),
   };
 }
 
@@ -76,7 +87,7 @@ export function validateState(input) {
   if (!text.startsWith('# S.T.A.N.D.A.R.D.S. Workflow State')) {
     throw new Error(`Invalid ${relative} header`);
   }
-  const head = text.slice(0, text.indexOf('## Active Work'));
+  const head = stateHead(text);
   const workflowState = field(head, 'WorkflowState', relative);
   const cycleMode = field(head, 'CycleMode', relative);
   if (!STATES.has(workflowState)) throw new Error(`Invalid WorkflowState in ${relative}`);
@@ -143,9 +154,9 @@ function fieldsOf(text) {
 // is kept as the entry's number, so a heading such as `### Frame 1 (scope)` is
 // still found, and then reported for not being numbered `1`, `2`, ...
 function numberedEntries(section, label) {
-  const headings = [...section.matchAll(new RegExp(`^###\\s+${label}\\b[ \\t]*(.*?)[ \\t]*$`, 'gm'))];
+  const headings = [...blankFieldValues(section).matchAll(new RegExp(`^###\\s+${label}\\b[ \\t]*(.*?)[ \\t]*$`, 'dgm'))];
   return headings.map((match, index) => ({
-    label: match[1],
+    label: section.slice(...match.indices[1]),
     fields: fieldsOf(section.slice(match.index + match[0].length, headings[index + 1]?.index)),
   }));
 }
@@ -156,9 +167,10 @@ function parseBaseline(value) {
   const body = value.trim();
   if (/^`NONE`$/.test(body)) return { entries: [] };
   if (!body.startsWith('- ')) return { error: 'must be `NONE` or a list of `SourceCycle`/`Request` entries' };
+  const starts = [...blankFieldValues(body).matchAll(/^\s*- /gm)].map((match) => match.index);
   const entries = [];
-  for (const chunk of body.split(/^\s*- /m).slice(1)) {
-    const fields = fieldsOf(chunk);
+  for (const [index, start] of starts.entries()) {
+    const fields = fieldsOf(body.slice(start, starts[index + 1]));
     if (!fields.SourceCycle || !fields.Request) {
       return { error: 'every entry needs both `SourceCycle` and `Request`' };
     }
@@ -171,7 +183,7 @@ function parseBaseline(value) {
 // basic structure is valid.
 export function parseState(input) {
   const text = withoutBom(input);
-  const head = text.slice(0, text.indexOf('## Active Work'));
+  const head = stateHead(text);
   const { fields, baseline } = splitActiveWork(stateSection(text, 'Active Work'));
   const activeFields = fieldsOf(fields);
   const recovery = stateSection(text, 'Recovery');

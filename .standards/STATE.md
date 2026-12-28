@@ -50,7 +50,8 @@ them as part of the change.`
 `.standards/docs/specs/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
 `Development`:
 `.standards/docs/development/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`
-`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
+`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
+`Continue with the DEV-002 correction?`
 `PendingVerificationCadence`: `NONE`
 
 `BaselineReconciliation`: `NONE`
