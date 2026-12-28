@@ -54,8 +54,10 @@ unless you limit it to Auditor. For example,
 `Use user style tony for Auditor only.` leaves the cycle's style unchanged.
 
 Auditor keeps no style record. If you want the same style in a new chat, name it
-again unless the handoff already includes it. A style never changes the
-context's required shape or what counts as an established fact.
+again unless the handoff already includes it. If you limited it to Auditor,
+[repeat the limit](../../guides/resuming-work/#keep-a-user-style-in-a-new-chat)
+too. A style never changes the context's required shape or what counts as an
+established fact.
 
 ## Modes
 

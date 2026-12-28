@@ -473,9 +473,12 @@ styles. Approving the first plan locks Developer's choice, even if you chose no
 style.
 
 Scoper, Architect, and Auditor don't reload a style in a new chat. If the
-handoff already names the style you want, send it as written. If you want to use
-`tony` again and the message omits it, add `Use user style tony.` Navigator gets
-no handoff, so name its style in each new chat where you want it.
+handoff already names the style you want, send it as written. Otherwise, name
+the style again. If you want it for one role, say so, for example
+`Use user style alice for Architect only.` Without that limit, the style also
+becomes your choice for the cycle. See
+[Keep a user style in a new chat](../guides/resuming-work/#keep-a-user-style-in-a-new-chat).
+Navigator gets no handoff, so name its style in each new chat where you want it.
 
 A style applies only to decisions the role can make itself. It can't override
 the workflow rules, your project's instructions or tooling, the agreed

@@ -61,8 +61,9 @@ unless you limit it to Architect. For example,
 `Use user style tony for Architect only.` leaves the cycle's style unchanged.
 
 Architect keeps no style record. If you want the same style in a new chat, name
-it again unless the handoff already includes it. A style never changes the
-design's required shape or a technical decision.
+it again unless the handoff already includes it. If you limited it to Architect,
+[repeat the limit](../../guides/resuming-work/#keep-a-user-style-in-a-new-chat)
+too. A style never changes the design's required shape or a technical decision.
 
 ## Modes
 

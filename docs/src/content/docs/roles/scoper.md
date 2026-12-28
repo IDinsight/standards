@@ -78,8 +78,10 @@ unless you limit it to Scoper. For example,
 `Use user style tony for Scoper only.` leaves the cycle's style unchanged.
 
 Scoper keeps no style record. If you want the same style in a new chat, name it
-again unless the handoff already includes it. A style never changes the scope's
-required shape or the form of acceptance conditions.
+again unless the handoff already includes it. If you limited it to Scoper,
+[repeat the limit](../../guides/resuming-work/#keep-a-user-style-in-a-new-chat)
+too. A style never changes the scope's required shape or the form of acceptance
+conditions.
 
 ## Modes
 

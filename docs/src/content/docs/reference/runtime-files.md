@@ -304,15 +304,18 @@ You can change what happens at any point in the cycle:
 
 If you choose a style for just one role in a starting or pending request, the
 agent saves that choice with the request. If you made the choice only in the
-current chat, repeat it when you invoke the role in a new chat.
+current chat, repeat it with the same limit when you invoke the role in a new
+chat, for example `Use user style alice for Architect only.`
 
 If the current role asks you to choose again because the name matches no file or
 more than one, you can tell it to keep the name for later handoffs.
 
 A role never applies the cycle's style on its own. If you write the message
-yourself, include `Use user style <name>.` to select it. When resuming Scoper,
-Architect, or Auditor in a new chat, add the sentence only if you want the style
-and the handoff doesn't already include it.
+yourself, include `Use user style <name>.` to select it. The same applies when
+you resume Scoper, Architect, or Auditor in a new chat and the handoff doesn't
+name the style you want. Without a limit to one role, that sentence also sets
+your choice for the cycle. See
+[Keep a user style in a new chat](../../guides/resuming-work/#keep-a-user-style-in-a-new-chat).
 
 If you invoke two roles in one instruction and the second starts right away in
 the same chat, there's no message to copy. The second role uses your choice for
