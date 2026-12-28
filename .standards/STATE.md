@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SYNCHRONIZING` `CycleMode`: `STANDARD`
+`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -63,12 +63,20 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `REVIEWING_FINAL` `FailureType`: `NONE` `Reason`:
-`The FINAL_DELIVERABLE review passed with no material findings.`
+`Kind`: `FAILURE` `From`: `SYNCHRONIZING` `FailureType`: `DOCUMENTATION`
+`Reason`:
+`AC-022 guidance conflicts with cycle start and independent handoff rules.`
 
 ## Recovery
 
-`Active`: `false`
+`Active`: `true`
+
+### Frame 1
+
+`From`: `SYNCHRONIZING` `Owner`: `DOCUMENTING` `FailureType`: `DOCUMENTATION`
+`Reason`:
+`AC-022 guidance conflicts with cycle start and independent handoff rules.`
+`ResumeAt`: `SYNCHRONIZING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
