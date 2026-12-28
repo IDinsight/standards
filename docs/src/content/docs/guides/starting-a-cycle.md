@@ -100,7 +100,9 @@ Before the first role begins its work, the agent:
 3. Generates a unique cycle ID with `node .standards/bin/cycle.mjs new`, which
    checks that no earlier cycle's records use it.
 4. Saves the request, mode, completion policy, ID, and initial workflow state in
-   `.standards/STATE.md`.
+   `.standards/STATE.md`. If your request names a
+   [user style](../../reference/runtime-files/#name-a-style-once-per-cycle), it
+   saves that as your choice for the cycle.
 
 Those are agent responsibilities, not manual steps for you. The agent asks when
 it needs a decision it cannot make from your request. Once a role finishes, you

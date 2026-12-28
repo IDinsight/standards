@@ -54,8 +54,11 @@ Other roles likewise read their saved work and any active recovery instructions.
 You do not choose a verification mode, reopen plan steps, or decide which
 evidence remains valid for them. Tester, Reviewer, Documenter, and Synchronizer
 also reload the [user style](../../reference/runtime-files/#user-styles) saved
-in their record. Scoper, Architect, Auditor, and Navigator do not save one, so
-name your style again when you resume them.
+in their record. Scoper, Architect, Auditor, and Navigator do not have a record
+for one. When you resume one of them in a new chat, add `Use user style <name>.`
+to your invocation, unless you are sending a handoff message that already ends
+with that sentence. The style you chose for the cycle stays saved for the
+[handoffs to later roles](../../reference/runtime-files/#name-a-style-once-per-cycle).
 
 ## Keep independent assessments separate
 

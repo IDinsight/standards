@@ -73,9 +73,11 @@ existing project stands first, use [Navigator](../navigator/)'s ASSESS mode.
 
 You can select a [user style](../../reference/runtime-files/#user-styles) you
 keep at `.standards/user-styles/scoper/<name>.md`. Scoper has no record for it,
-so the selection lasts for the current chat; name it again when you resume. A
-style never changes the scope's required shape or the form of acceptance
-conditions.
+so the selection lasts for the current chat. Name it again if you resume Scoper
+in a new chat. Your choice is also saved for the cycle and
+[passed on to later roles](../../reference/runtime-files/#name-a-style-once-per-cycle)
+that have a style with that name. A style never changes the scope's required
+shape or the form of acceptance conditions.
 
 ## Modes
 

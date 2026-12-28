@@ -22,6 +22,12 @@ one and gives an example for each role that you can copy and change.
    Claude Code: /developer Use user style tony.
    ```
 
+You name a style once per cycle. The message for each later role then ends with
+the same sentence when that role has a style with that name, so use the same
+filename in the folder of every role that should follow your preferences. See
+[Name a style once per cycle](../../reference/runtime-files/#name-a-style-once-per-cycle)
+for how to change, skip, or clear it.
+
 A role never picks a style on its own. To see the styles a role can find,
 [ask it for help](../../roles/overview/#ask-a-role-for-help), for example with
 `/developer help`.

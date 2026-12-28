@@ -109,7 +109,8 @@ for examples, restrictions, and how to return to the full workflow.
    skills. Use `$skill-name` in Codex and `/skill-name` in Claude Code.
 7. When a handoff moves work to a different role, give the user a concise
    copy/paste invocation for that role using the active client's syntax. The
-   invocation points the next role back to persisted state. Alongside it, show
+   invocation points the next role back to persisted state, and ends with the
+   user style chosen for the cycle when that role can use it. Alongside it, show
    discovered user choices separately from state-selected or assessed behavior,
    preserving saved choices and locks. The agent performs discovery internally.
 8. In `STANDARD` and `DOCUMENTATION` cycles, give scope acceptance conditions
@@ -249,13 +250,22 @@ STANDARDS installed, run `standards reset` on a branch before merging so main
 keeps a fresh installation. If main has no installation, uninstall STANDARDS on
 the feature branch before merging. If you merge branches whose `.standards/`
 files both changed without a reset, resolve the merge conflict by keeping
-exactly one cycle in `STATE.md`. A role applies a user style from
-`.standards/user-styles/<role>/` only when you select it by name, and loads a
-project reference from `.standards/project-references/<role>/` when the work
-matches the file's `Read when` line. Role ownership, standard, expedited, and
-documentation forward transitions, promotion, recovery, user intervention,
-project-mode changes, cancellation/reset behavior, project context, user styles,
-and project references are defined only in [`PROTOCOL.md`](PROTOCOL.md) and its
-chapters in [`protocol/`](protocol/), and installation ownership checks and
-client-setting preservation only in [`INSTALLER.md`](INSTALLER.md); they are
-intentionally not restated here.
+exactly one cycle in `STATE.md`.
+
+A role applies a user style from `.standards/user-styles/<role>/` only when you
+select it by name, and loads a project reference from
+`.standards/project-references/<role>/` when the work matches the file's
+`Read when` line. You name a style once per cycle. The copyable message for each
+later role then ends with `Use user style <name>.` when that role has a style
+with that name. The sentence is left out, with a note that says why, when the
+role has no such style or already has its own. You can change or delete it
+before you send the message. `Use user style NONE.` clears your choice, and so
+do sign-off and cancellation. See
+[Name a style once per cycle](docs/src/content/docs/reference/runtime-files.md#name-a-style-once-per-cycle).
+
+Role ownership, standard, expedited, and documentation forward transitions,
+promotion, recovery, user intervention, project-mode changes, cancellation/reset
+behavior, project context, user styles, and project references are defined only
+in [`PROTOCOL.md`](PROTOCOL.md) and its chapters in [`protocol/`](protocol/),
+and installation ownership checks and client-setting preservation only in
+[`INSTALLER.md`](INSTALLER.md); they are intentionally not restated here.

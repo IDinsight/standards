@@ -68,7 +68,9 @@ Sign-off and retained cancellation keep the previous cycle's completion policy
 as history. A new standard cycle defaults to `FULL_DELIVERABLE` unless you
 explicitly choose to
 [finish after implementation review](../finishing-after-implementation-review/)
-for that new request. The earlier shorter choice does not carry over.
+for that new request. The earlier shorter choice does not carry over. Your user
+style choice does not carry over either, so name a style in the new request if
+you want one.
 
 After cancellation, the agent checks whether any project changes from that cycle
 remain. It may ask you to confirm that no changes were made or that they were

@@ -280,8 +280,9 @@ development steps and revisit previously tested work. See
 
 A Markdown file of your personal preferences for one role, kept at
 `.standards/user-styles/<role>/<name>.md`. A role applies it only when you
-select it by name, and only to discretionary choices. See
-[user styles](../runtime-files/#user-styles).
+select it by name, and only to discretionary choices. The message for each later
+role in the cycle names it again when that role has a style with the same name.
+See [user styles](../runtime-files/#user-styles).
 
 ## Verification cadence
 

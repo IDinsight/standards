@@ -461,14 +461,21 @@ such as how you like test names or docstrings written. Save it at
 for example `$developer Use user style tony.` (`/developer` in Claude Code). A
 role never picks a style on its own.
 
+You name the style once per cycle. The message for each later role ends with
+`Use user style tony.` when that role has a style with that name and doesn't
+already have its own. Before you send the message, you can delete the sentence
+to use no style for that role, or change the name to switch styles from then on.
+`Use user style NONE.` clears your choice, and so does the end of the cycle.
+
 A style covers choices the role would otherwise make itself. It can't override
 the workflow rules, your project's instructions or tooling, the agreed
 requirements and design, or correctness. Developer, Tester, Reviewer,
-Documenter, and Synchronizer save your choice and reload it when they resume;
+Documenter, and Synchronizer save your choice and reload it when they resume.
 Developer keeps the same style for the whole cycle once you approve its plan.
-With Scoper, Architect, Auditor, and Navigator, name the style again in each new
-chat. See [User styles](../reference/runtime-files/#user-styles) for the rules
-and [Writing User Styles](../guides/writing-user-styles/) for examples.
+Scoper, Architect, Auditor, and Navigator don't reload it, so name the style
+again if you resume one of them in a new chat. See
+[User styles](../reference/runtime-files/#user-styles) for the rules and
+[Writing User Styles](../guides/writing-user-styles/) for examples.
 
 ### Can the roles use our team's own guides?
 
