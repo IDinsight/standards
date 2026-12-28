@@ -218,19 +218,6 @@ The job uses npm
 upload because it comes from this workflow, so the repository stores no npm
 token.
 
-This needs a one-time setup by a repository administrator who also maintains the
-npm package. Do the steps in this order:
-
-1. In the GitHub repository settings, create an environment named `npm`. Add the
-   required reviewers, and allow only `v*` tags to deploy.
-2. In the npm package settings, add a GitHub Actions trusted publisher with
-   organization `IDinsight`, repository `standards`, workflow `release.yml`, and
-   environment `npm`. Allow the `npm publish` action, which is off by default.
-   npm removes a new trusted publisher that is not used within 2 days, so add it
-   shortly before a release.
-3. After the first successful release, set the package's publishing access to
-   require two-factor authentication and disallow tokens.
-
 ## CI and deployment
 
 The repository runs these workflows for pull requests to `main`:
