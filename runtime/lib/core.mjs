@@ -301,8 +301,10 @@ export function withoutComments(text) {
 // A copy of the text, with the same length, that has spaces in place of every
 // value fieldPairs reads. Search it for headings, labels, and list items, which
 // a value may also contain, then use the positions found in the original text.
-export function blankFieldValues(text) {
-  return text.replace(FIELD_PAIR, (match, name) => `\`${name}\`:`.padEnd(match.length));
+// With a field name, only the values of that field become spaces.
+export function blankFieldValues(text, field) {
+  return text.replace(FIELD_PAIR, (match, name) => (
+    field === undefined || name === field ? `\`${name}\`:`.padEnd(match.length) : match));
 }
 
 // The text left after removing every pair that fieldPairs reads. A label still

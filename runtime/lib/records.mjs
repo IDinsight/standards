@@ -3,7 +3,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { CYCLE_ID, fieldPairs, git, readWorkflowFile } from './core.mjs';
+import { CYCLE_ID, blankFieldValues, fieldPairs, git, readWorkflowFile } from './core.mjs';
 import { requiredCompletionPhases } from './completion.mjs';
 
 export const ARTIFACT_TYPES = new Set([
@@ -112,8 +112,20 @@ export function canRecordStyleName(name) {
   return Boolean(name.trim()) && !name.includes('|') && !isUnfilledHeaderValue(name);
 }
 
-// The `Name`: `value` fields between a record's `# Title` and its first `##`
-// section, e.g. `Cycle`, `Status`, `Mode`.
+// Split a record around its header, which is the text between its `# Title` and
+// its first `##` section. Without a title, the header is empty.
+function splitHeader(text) {
+  const provenance = /^\uFEFF?<!--[\s\S]*?-->/.exec(text)?.[0] ?? '';
+  const title = /^# .*$/m.exec(text.slice(provenance.length));
+  if (!title) return { before: text, header: '', after: '' };
+  const start = provenance.length + title.index + title[0].length;
+  const length = text.slice(start).search(/^## /m);
+  const end = length === -1 ? text.length : start + length;
+  return { before: text.slice(0, start), header: text.slice(start, end), after: text.slice(end) };
+}
+
+// The `Name`: `value` fields in a record's header, e.g. `Cycle`, `Status`,
+// `Mode`.
 export function headerFields(text) {
   const fields = {};
   for (const [name, value] of headerFieldPairs(text)) if (!(name in fields)) fields[name] = value;
@@ -122,13 +134,15 @@ export function headerFields(text) {
 
 // Keep occurrences when a field's contract requires exactly one value.
 export function headerFieldPairs(text) {
-  const body = text.replace(/^\uFEFF?<!--[\s\S]*?-->/, '');
-  const title = /^# .*$/m.exec(body);
-  if (!title) return [];
-  const rest = body.slice(title.index + title[0].length);
-  const next = /^## /m.exec(rest);
-  const header = next ? rest.slice(0, next.index) : rest;
-  return fieldPairs(header);
+  return fieldPairs(splitHeader(text).header);
+}
+
+// The record without the name of the user style in its header. That name comes
+// from a file the user made, so `D-100` or `AC-002` there is not an identifier.
+// Look for identifiers and references in this text.
+export function withoutStyleName(text) {
+  const { before, header, after } = splitHeader(text);
+  return before + blankFieldValues(header, 'User Style') + after;
 }
 
 const SKIPPED_FOLDERS = new Set(['.git', 'node_modules', '.standards', '.agents', '.claude', '.codex']);
@@ -219,7 +233,8 @@ export function highestIdentifierNumber(texts, prefix) {
   let highest = '0';
   for (const text of texts) {
     if (text === null) continue;
-    const localText = QUALIFIED_PREFIXES.includes(prefix) ? withoutLinkLabels(text) : text;
+    const ownText = withoutStyleName(text);
+    const localText = QUALIFIED_PREFIXES.includes(prefix) ? withoutLinkLabels(ownText) : ownText;
     for (const match of localText.matchAll(pattern)) {
       const digits = identifierDigits(match[1]);
       if (greaterIdentifierNumber(digits, highest)) highest = digits;

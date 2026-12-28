@@ -295,7 +295,9 @@ order.
 
 **Affected Area**
 
-- `runtime/lib/records.mjs`: says whether a record can store a style name.
+- `runtime/lib/records.mjs`: says whether a record can store a style name, and
+  gives a record's text without that name.
+- `runtime/check.mjs`: looks for identifiers and references in that text.
 - `runtime/lib/invocation.mjs`: decides the result. The context reader gains a
   way to read the saved choice, and to tell a record that does not exist from a
   damaged one, without adding a diagnostic.
@@ -316,6 +318,8 @@ order.
 - Every other part of the output is the same as before, and no file changes.
 - A role with a record gets no sentence for a name that it cannot save in the
   record. The result is `unavailable`, and the choice stays saved.
+- A name that a role saves in its record does not change what `check` reports
+  about that record, or which identifier `id.mjs` gives next.
 
 To see it, set `UserStyle` in the temporary project and run the helper for
 several roles.
@@ -406,6 +410,71 @@ Results:
   markdownlint: no problems.
 - Since commit `50c45454`, the only changes under `.standards/`, `.claude/`, and
   `.agents/` are `STATE.md` and this cycle's records.
+
+**Second correction, 27 December 2026**
+
+Corrects `.standards/docs/reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/implementation.md#F-001`.
+
+- **Guarantee:** the style name in a record's header is the name of a file that
+  the user made. It is never a reference, coverage, or an identifier.
+- **Cause:** the scans for identifiers read the whole record, and its header
+  holds the style name. The scans are older than this feature, but the style
+  sentence now brings such names into records. There are five of them: bare
+  references, references with a path, acceptance coverage, acceptance IDs in an
+  expedited cycle, and the highest number in `id.mjs`. The finding names the
+  first four. The fifth made `id.mjs` skip numbers.
+- **Correction:** `withoutStyleName` in `runtime/lib/records.mjs` gives the
+  record's text with spaces in place of the `User Style` value in the header.
+  All five scans use it. `headerFieldPairs` and `withoutStyleName` find the
+  header with the same function, `splitHeader`. `blankFieldValues` in
+  `runtime/lib/core.mjs` can now be limited to one field.
+- **Unchanged:** which names are allowed, what the helper offers, and the checks
+  for template choices and for the lock, which still read the real value. A
+  `User Style` field outside the header is ordinary text and is still searched.
+
+Evidence, run from the repository root on commit `143e3288` plus uncommitted
+changes. Assessed content by `git hash-object`; `runtime/id.mjs`,
+`runtime/invocation.mjs`, `runtime/lib/invocation.mjs`, `runtime/lib/state.mjs`,
+and `runtime/schemas/invocation-metadata.md` are unchanged, and these replace the
+earlier identities:
+
+- `runtime/check.mjs`: `401d3d62c9`
+- `runtime/lib/core.mjs`: `93b8ef0aea`
+- `runtime/lib/records.mjs`: `a2f54dccf0`
+
+Results:
+
+- The Reviewer's installed probe: `check` accepts each offered name, as the stem
+  and as the full file name, and reports the missing acceptance condition for
+  every style. Before the change, both failures appeared as the finding says. A
+  style named like a documentation entry also made `id.mjs` skip to number 101;
+  it now gives 002.
+- A throwaway script saved 25 names in all six records with a header, in four
+  projects made from the upgrade fixtures. The names include every kind of
+  identifier, references with a path, links, headings, labels, comments, and
+  backticks. The projects cover standard, expedited, and documentation cycles,
+  recovery, and sign-off, and records with good, wrong, and missing references,
+  as LF, CRLF, BOM, and wrapped text. `check` reported the same problems as for
+  `tony` in all 20,000 runs, half of them as the stop hook runs it. The checker
+  at `143e3288` differed in 14,230. For `tony`, the old and new checker gave
+  equal results, so real references and real gaps are still reported.
+- In the same projects, `id.mjs` gave the same number as for `tony` in all
+  60,000 comparisons. At `143e3288` it differed in 5,520.
+- Old and new code compared on 529 texts, each as LF, CRLF, and BOM: every
+  tracked Markdown file, and the cycle records in the last 40 commits. Header
+  fields, identifiers, references, and next numbers are equal.
+- Every test file in `test/`: 402 of 402 passed, including `packed-install` with
+  access to the npm registry. None of them covers a style name that looks like
+  an identifier yet.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, this
+  change, and version `0.16.0`: the upgrade from `v0.15.2` passed for every
+  saved state.
+- ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
+
+Limits: a style name that a role repeats in the body of its record is still read
+as text there, so an identifier in it counts. Other header fields, such as
+`Target Detail`, are also still searched, as in 0.15.2. No handoff message fills
+them.
 
 ### DEV-003 — The protocol tells agents when to save, carry, and clear the choice
 
@@ -584,14 +653,22 @@ new text only adds that it saves the choice for later roles before it asks.
   `DEV-001` and `DEV-002`, and each step names its finding. The approved intent
   is unchanged, so no new approval is needed. `DEV-003` and `DEV-004` still
   hold. The finding about the resume guide belongs to Documenter.
-- Recovery frame 3 returned one defect from full verification, twice: first a
-  break next to the backticks, then a space after a break. Each reopened
+- An earlier recovery frame 3 returned one defect from full verification, twice:
+  first a break next to the backticks, then a space after a break. Each reopened
   `DEV-001` only. The approved intent is unchanged, so no new approval is
   needed. No other finished work comes before `TESTING`, so there is no rerun,
   and the frame returns to Tester. Frame 2 still reruns the later phases.
 - Reruns for frame 2, through `DOCUMENTING`. The verification report, the
   implementation review, and the documentation record all assessed the runtime
   files that changed. Synchronizer runs after final review under frame 1.
+- The current recovery frame 3 returned one finding of the implementation review.
+  It reopened `DEV-002` only. The approved intent is unchanged, so no new
+  approval is needed. The verification report assessed the runtime files that
+  changed, so the rerun is `TESTING`, and the frame then returns to Reviewer.
+  Frame 2 still reruns the later phases.
+- For Tester: tests for a style name that looks like an identifier, in both
+  directions. `check` accepts the record, and still reports a missing or wrong
+  reference beside such a name. The same holds for the next number.
 - `test/runtime.test.js` covers the corrections of frame 2 at the level of the
   shared functions, and the Tester's two later tests there cover a space after a
   break and a blank line. The tests belong to Tester.
