@@ -226,11 +226,22 @@ Codex:       $documenter Use user style tony.
 Claude Code: /documenter Use user style tony.
 ```
 
-Both `tony` and `tony.md` select `.standards/user-styles/documenter/tony.md`,
-and `NONE` selects no style. Only a file directly inside the role's folder can
-be selected. The role never picks a style because of who you are, which files
-exist, or what another role uses. If your choice matches no file, it asks you to
-choose again.
+Only Markdown files directly inside the role's folder are available. In the
+example above, you can type `tony` or `tony.md` to select
+`.standards/user-styles/documenter/tony.md` as long as the name matches just one
+file. If the folder contains both `tony.md` and `tony.md.md`, typing `tony.md`
+matches both files. Use `tony` for the first file and `tony.md.md` for the
+second. `NONE` means no style.
+
+[Ask the role for help](../../roles/overview/#ask-a-role-for-help) to see which
+names you can use. If both the short name and the full filename are ambiguous,
+rename one of the files before selecting the style. Roles that save styles in a
+record also need a name they can write there. For example, they can't save a
+name containing `|`.
+
+A role never picks a style based on who you are, which files exist, or what
+another role uses. If the name you give matches no file or more than one, the
+role asks you to choose again or clear the selection.
 
 A style covers discretionary choices only. The role's universal style guidance
 comes first when it has one, then your style, then the role's other style files.
@@ -264,37 +275,44 @@ style in a
 only to Documenter. Asking for help or choosing a style in Navigator never
 changes your choice for the cycle.
 
-Each role has its own style files, so use the same filename in the folder of
-each role that should use your style. With a style saved, the agent adds
-`Use user style <name>.` to the end of the handoff message for the next role. It
-leaves the sentence out and explains why in these cases:
+The agent looks for the saved filename in the next role's folder. For example,
+if `STATE.md` lists `tony.md`, a folder containing only `tony.md.md` has no
+match. If the next role can use the file, the handoff message ends with
+`Use user style <name>.` The name identifies just that file in the next role's
+folder.
 
-- The next role has no usable style with that name. Your choice stays saved, and
-  the sentence returns for the next role that has the style.
-- The next role already has its own style, in its record or because you named a
-  style for that role only. It keeps that style. The same applies when
-  Developer's choice is locked, even if it is locked with no style.
-- The agent can't check the next role's styles or record.
+When the agent omits the sentence, it gives one of the following reasons.
+
+- The file is missing or the next role can't select it.
+- The next role already has a style in its record, or you chose a style
+  specifically for that role.
+- The next role is Developer and its choice is locked, even if you approved the
+  plan with no style.
+- The agent can't verify the next role's styles or record.
+
+Your choice stays saved for later handoffs. A role with an unlocked `NONE` can
+still receive the style you chose for the cycle.
 
 You can change what happens at any point in the cycle:
 
-| To                                  | Do this                                                                                                                                              |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use another style from now on       | Change the name in the message before you send it, or tell the current role `Use user style <name>.`                                                 |
-| Use no style for the next role only | Delete the sentence from the message. Your choice stays saved for later roles.                                                                       |
-| Use a style for one role only       | Say so, for example `Use user style alice for Architect only.` Your choice for the cycle doesn't change.                                             |
-| Stop using a style                  | Say `Use user style NONE.` This clears your choice for the cycle. It also clears the current role's own style, except Developer's once it is locked. |
+| To                             | Do this                                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use another style from now on  | Change the name in the message before you send it, or tell the current role `Use user style <name>.`                                                 |
+| Skip the style for one handoff | Delete the sentence from the message. Your choice stays saved for later roles.                                                                       |
+| Use a style for one role only  | Say so, for example `Use user style alice for Architect only.` Your choice for the cycle doesn't change.                                             |
+| Clear the cycle's style        | Say `Use user style NONE.` This clears your choice for the cycle. It also clears the current role's own style, except Developer's once it is locked. |
 
 If you choose a style for just one role in a starting or pending request, the
 agent saves that choice with the request. If you made the choice only in the
 current chat, repeat it when you invoke the role in a new chat.
 
-If the role you are talking to has no style with the name you give, it asks you
-what to do. You can tell it to keep the name for later roles.
+If the current role asks you to choose again because the name matches no file or
+more than one, you can tell it to keep the name for later handoffs.
 
-A role never applies the saved choice by itself. If you write an invocation
-yourself instead of copying the message, or resume Scoper, Architect, or Auditor
-in a new chat, include `Use user style <name>.`
+A role never applies the cycle's style on its own. If you write the message
+yourself, include `Use user style <name>.` to select it. When resuming Scoper,
+Architect, or Auditor in a new chat, add the sentence only if you want the style
+and the handoff doesn't already include it.
 
 If you invoke two roles in one instruction and the second starts right away in
 the same chat, there's no message to copy. The second role uses your choice for

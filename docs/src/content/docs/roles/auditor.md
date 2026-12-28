@@ -47,13 +47,15 @@ Its output is `.standards/CONTEXT.md`, following the
 roles enough information to work without repeating the investigation. Planned
 design stays separate from facts about what already exists.
 
-You can select a [user style](../../reference/runtime-files/#user-styles) you
-keep at `.standards/user-styles/auditor/<name>.md`. Auditor has no record for
-it, so the selection lasts for the current chat. Name it again if you resume
-Auditor in a new chat. Your choice is also saved for the cycle and
-[passed on to later roles](../../reference/runtime-files/#name-a-style-once-per-cycle)
-that have a style with that name. A style never changes the context's required
-shape or what counts as an established fact.
+You can select a [user style](../../reference/runtime-files/#user-styles) from
+`.standards/user-styles/auditor/<name>.md`. The agent saves your choice for
+[later handoffs](../../reference/runtime-files/#name-a-style-once-per-cycle)
+unless you limit it to Auditor. For example,
+`Use user style tony for Auditor only.` leaves the cycle's style unchanged.
+
+Auditor keeps no style record. If you want the same style in a new chat, name it
+again unless the handoff already includes it. A style never changes the
+context's required shape or what counts as an established fact.
 
 ## Modes
 

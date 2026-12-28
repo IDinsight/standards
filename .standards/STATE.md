@@ -63,9 +63,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
+`Kind`: `RESUME` `From`: `DOCUMENTING` `FailureType`: `NONE`
 `Reason`:
-`Repeat FINAL_DELIVERABLE review of the corrected AC-022 style guidance.`
+`Resume FINAL_DELIVERABLE review after AC-022 style guidance rework.`
 
 ## Recovery
 

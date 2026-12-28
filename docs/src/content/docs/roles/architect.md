@@ -54,13 +54,15 @@ cycle's acceptance conditions, Architect moves that coverage under a "Previous
 Cycles" heading at the end of the document, so an old ID is never read as
 current. Developer later writes the detailed implementation plan.
 
-You can select a [user style](../../reference/runtime-files/#user-styles) you
-keep at `.standards/user-styles/architect/<name>.md`. Architect has no record
-for it, so the selection lasts for the current chat. Name it again if you resume
-Architect in a new chat. Your choice is also saved for the cycle and
-[passed on to later roles](../../reference/runtime-files/#name-a-style-once-per-cycle)
-that have a style with that name. A style never changes the design's required
-shape or a technical decision.
+You can select a [user style](../../reference/runtime-files/#user-styles) from
+`.standards/user-styles/architect/<name>.md`. The agent saves your choice for
+[later handoffs](../../reference/runtime-files/#name-a-style-once-per-cycle)
+unless you limit it to Architect. For example,
+`Use user style tony for Architect only.` leaves the cycle's style unchanged.
+
+Architect keeps no style record. If you want the same style in a new chat, name
+it again unless the handoff already includes it. A style never changes the
+design's required shape or a technical decision.
 
 ## Modes
 

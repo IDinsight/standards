@@ -455,26 +455,31 @@ Expedited work has no IDs and is checked against your saved request instead. See
 
 ### Can I make a role follow my own preferences?
 
-Yes, with a **user style**: a Markdown file with your preferences for one role,
-such as how you like test names or docstrings written. Save it at
-`.standards/user-styles/<role>/<name>.md` and name it when you invoke the role,
-for example `$developer Use user style tony.` (`/developer` in Claude Code). A
-role never picks a style on its own.
+Yes. A **user style** is a Markdown file with your preferences for one role.
+Save it at `.standards/user-styles/<role>/<name>.md`. For example, to use
+Developer's `tony.md`, send `$developer Use user style tony.` in Codex or
+`/developer Use user style tony.` in Claude Code.
 
-You name the style once per cycle. The message for each later role ends with
-`Use user style tony.` when that role has a style with that name and doesn't
-already have its own. Before you send the message, you can delete the sentence
-to use no style for that role, or change the name to switch styles from then on.
-`Use user style NONE.` clears your choice, and so does the end of the cycle.
+Choose a style once for the cycle. A
+[handoff](../reference/runtime-files/#name-a-style-once-per-cycle) can offer it
+when the next role can select a file with the same name. The role keeps any
+style you chose for it or any choice it has locked. You can delete the style
+sentence to skip it for that handoff or edit the name to change your choice for
+the cycle. `Use user style NONE.` clears that choice, as does the end of the
+cycle.
 
-A style covers choices the role would otherwise make itself. It can't override
+Developer, Tester, Reviewer, Documenter, and Synchronizer reload their saved
+styles. Approving the first plan locks Developer's choice, even if you chose no
+style.
+
+Scoper, Architect, and Auditor don't reload a style in a new chat. If the
+handoff already names the style you want, send it as written. If you want to use
+`tony` again and the message omits it, add `Use user style tony.` Navigator gets
+no handoff, so name its style in each new chat where you want it.
+
+A style applies only to decisions the role can make itself. It can't override
 the workflow rules, your project's instructions or tooling, the agreed
-requirements and design, or correctness. Developer, Tester, Reviewer,
-Documenter, and Synchronizer save your choice and reload it when they resume.
-Developer keeps the same style for the whole cycle once you approve its plan.
-Scoper, Architect, Auditor, and Navigator don't reload it, so name the style
-again if you resume one of them in a new chat. See
-[User styles](../reference/runtime-files/#user-styles) for the rules and
+requirements and design, or correctness. See
 [Writing User Styles](../guides/writing-user-styles/) for examples.
 
 ### Can the roles use our team's own guides?

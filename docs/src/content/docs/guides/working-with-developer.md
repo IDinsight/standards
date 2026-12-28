@@ -33,17 +33,18 @@ when another approval is required.
 
 ## Choose a user style
 
-You may choose a [user style](../../reference/runtime-files/#user-styles) you
-keep at `.standards/user-styles/developer/<name>.md`, such as `tony`, before
-approving the first plan. If you already chose a style for the cycle and
-Developer has one with that name, the handoff message to Developer
-[ends with it](../../reference/runtime-files/#name-a-style-once-per-cycle). If
-you do not choose one, Developer records no user style; you do not need to edit
-a field or select `NONE` yourself. Check the style shown in the proposed plan
-before approving it. First approval locks that choice for the cycle, even if the
-plan is revised later. To use a different style for Developer, you would need to
-finish or cancel this cycle and start another. Developer handles the saved
-selection and lock.
+Before you approve the first plan, you can choose a
+[user style](../../reference/runtime-files/#user-styles) from
+`.standards/user-styles/developer/`. If you chose `tony` for the cycle, the
+[handoff to Developer](../../reference/runtime-files/#name-a-style-once-per-cycle)
+offers it only if Developer can select the file `tony.md` and you haven't
+already chosen a style for Developer.
+
+Check the style in the proposed plan. If you choose no style, Developer records
+`NONE`. Until you first approve the plan, a handoff can still offer the cycle's
+style. First approval locks Developer's choice, including `NONE`, even if the
+plan changes. You can still change the style for later handoffs. To change
+Developer's locked style, finish or cancel the cycle and start another.
 
 ## Choose how to work together
 

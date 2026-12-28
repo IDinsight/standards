@@ -258,12 +258,12 @@ exactly one cycle in `STATE.md`.
 A role applies a user style from `.standards/user-styles/<role>/` only when you
 select it by name, and loads a project reference from
 `.standards/project-references/<role>/` when the work matches the file's
-`Read when` line. You name a style once per cycle. The copyable message for each
-later role then ends with `Use user style <name>.` when that role has a style
-with that name. The sentence is left out, with a note that says why, when the
-role has no such style or already has its own. You can change or delete it
-before you send the message. `Use user style NONE.` clears your choice, and so
-do sign-off and cancellation. See
+`Read when` line. When you choose a style for the cycle, the agent adds
+`Use user style <name>.` to the end of each handoff message unless the next role
+can't select a file with that name, already has its own style, or has a locked
+choice. If the agent leaves out the sentence, it explains why. You can change or
+delete the sentence before you send the message. `Use user style NONE.` clears
+your choice, and so do sign-off and cancellation. See
 [Name a style once per cycle](docs/src/content/docs/reference/runtime-files.md#name-a-style-once-per-cycle).
 
 Role ownership, standard, expedited, and documentation forward transitions,
