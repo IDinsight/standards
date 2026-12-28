@@ -295,7 +295,7 @@ const FIELD_OR_COMMENT = new RegExp(
   `(\`[A-Za-z][A-Za-z ]*\`:)((?:\\s|${COMMENT.source})*)((\`+)(?!\`)[\\s\\S]*?(?<!\`)\\4(?!\`))|${COMMENT.source}`, 'g');
 export function withoutComments(text) {
   return text.replace(FIELD_OR_COMMENT, (match, label, gap, value) => (
-    label ? label + gap.replace(COMMENT, '') + value : ''));
+    label ? `${label} ${value}` : ''));
 }
 
 // A copy of the text, with the same length, that has spaces in place of every
