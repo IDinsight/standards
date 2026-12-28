@@ -81,6 +81,19 @@ starting. See
 [Finishing After Implementation Review](../finishing-after-implementation-review/)
 for examples and when you can change the choice later.
 
+## Choose a user style
+
+You can choose a style in your request or tell a workflow role earlier in the
+same chat while no cycle is active. For example, tell Auditor
+`Use user style tony.` If the request is blocked, the agent keeps your choice
+with the pending request.
+
+When the cycle starts, the agent saves your latest
+[style choice for the cycle](../../reference/runtime-files/#name-a-style-once-per-cycle).
+A style you limit to one role stays with that role. For example, a style in a
+[standalone documentation request](../updating-documentation/) applies only to
+Documenter.
+
 ## Resolve a blocked request
 
 If your chosen mode cannot handle the request, the agent keeps the request and
@@ -100,14 +113,13 @@ Before the first role begins its work, the agent:
 3. Generates a unique cycle ID with `node .standards/bin/cycle.mjs new`, which
    checks that no earlier cycle's records use it.
 4. Saves the request, mode, completion policy, ID, and initial workflow state in
-   `.standards/STATE.md`. If your request names a
-   [user style](../../reference/runtime-files/#name-a-style-once-per-cycle), it
-   saves that as your choice for the cycle.
+   `.standards/STATE.md`.
 
-Those are agent responsibilities, not manual steps for you. The agent asks when
-it needs a decision it cannot make from your request. Once a role finishes, you
-still invoke the next role from its handoff; changing the saved state does not
-run another role automatically.
+The agent asks when it needs a decision it cannot make from your request. Use
+the handoff to invoke the next role unless you already invoked it in the same
+instruction and it can start right away. Follow any
+[separate chat instructions](../../concepts/states-and-handoffs/#independent-assessment-chats)
+even if you asked for both roles together.
 
 If you are starting work after sign-off or a retained cancellation, the agent
 follows the

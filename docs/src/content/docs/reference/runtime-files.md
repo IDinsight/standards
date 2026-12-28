@@ -246,20 +246,28 @@ Developer locks its choice when you first approve its plan.
 
 ### Name a style once per cycle
 
-When you name a style in any role except Navigator, or in the request that
-starts a cycle, the agent also saves it in `STATE.md` as your choice for the
-cycle. The message that the agent gives you for each later role then ends with
-that style:
+To choose a style for the cycle, tell a workflow role which style to use.
 
 ```text
 Use user style tony.
 ```
 
-Each role has its own style files, so save the file under the same name in the
-folder of every role that should use it.
+When a cycle starts, the agent saves your latest choice for that cycle in
+`STATE.md`. You can make that choice in the starting request, in a saved pending
+request, or earlier in the same chat with a workflow role while no cycle was
+active. Without a choice, the cycle starts with `NONE`. The previous cycle's
+style never carries over.
 
-The message leaves the sentence out in these cases, and a short note beside the
-message gives the reason:
+A style you limit to one role leaves your choice for the cycle unchanged. A
+style in a
+[standalone documentation request](../../guides/updating-documentation/) applies
+only to Documenter. Asking for help or choosing a style in Navigator never
+changes your choice for the cycle.
+
+Each role has its own style files, so use the same filename in the folder of
+each role that should use your style. With a style saved, the agent adds
+`Use user style <name>.` to the end of the handoff message for the next role. It
+leaves the sentence out and explains why in these cases:
 
 - The next role has no usable style with that name. Your choice stays saved, and
   the sentence returns for the next role that has the style.
@@ -277,28 +285,32 @@ You can change what happens at any point in the cycle:
 | Use a style for one role only       | Say so, for example `Use user style alice for Architect only.` Your choice for the cycle doesn't change.                                             |
 | Stop using a style                  | Say `Use user style NONE.` This clears your choice for the cycle. It also clears the current role's own style, except Developer's once it is locked. |
 
-A style that you name for one later role is saved with the cycle only when it is
-in the request that starts the cycle. Otherwise, name it again when you invoke
-that role in a new chat.
+If you choose a style for just one role in a starting or pending request, the
+agent saves that choice with the request. If you made the choice only in the
+current chat, repeat it when you invoke the role in a new chat.
 
 If the role you are talking to has no style with the name you give, it asks you
 what to do. You can tell it to keep the name for later roles.
 
 A role never applies the saved choice by itself. If you write an invocation
 yourself instead of copying the message, or resume Scoper, Architect, or Auditor
-in a new chat, include `Use user style <name>.` When you ask for two roles in
-one instruction, no message is written between them, and the second role follows
-the same rules as if you had sent it.
+in a new chat, include `Use user style <name>.`
 
-After Developer's choice is locked, naming another style doesn't change
-Developer's. It is saved for the later roles.
+If you invoke two roles in one instruction and the second starts right away in
+the same chat, there's no message to copy. The second role uses your choice for
+the cycle only if the message would have included it. Otherwise, it keeps its
+own style, if any.
 
-Sign-off, cancellation, and `standards reset` clear your choice. A new cycle
-starts without one unless you name a style in the request that starts it. A
-choice you make in Navigator is never saved for the cycle, and a style you give
-with a [standalone documentation request](../../guides/updating-documentation/)
-applies only to Documenter.
+When Tester or Reviewer needs a
+[separate chat](../../concepts/states-and-handoffs/#independent-assessment-chats),
+you still get a handoff message with instructions for that chat. The same style
+rules apply. For example, even if you invoke Developer and Tester together,
+Tester can't assess the code in the chat where Developer wrote it.
 
+If you change your choice for the cycle after Developer's style is locked,
+Developer keeps its style. The agent saves your new choice for later roles.
+
+Sign-off, cancellation, and `standards reset` clear your choice for the cycle.
 Install and reset keep your style files. Uninstall deletes them with
 `.standards/`, and its preview warns how many it will delete. See the
 [style rules](../protocol/#user-styles).

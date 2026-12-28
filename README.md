@@ -108,11 +108,14 @@ for examples, restrictions, and how to return to the full workflow.
    state validates which workflow role may act; it does not auto-dispatch
    skills. Use `$skill-name` in Codex and `/skill-name` in Claude Code.
 7. When a handoff moves work to a different role, give the user a concise
-   copy/paste invocation for that role using the active client's syntax. The
-   invocation points the next role back to persisted state, and ends with the
-   user style chosen for the cycle when that role can use it. Alongside it, show
-   discovered user choices separately from state-selected or assessed behavior,
-   preserving saved choices and locks. The agent performs discovery internally.
+   copyable invocation in the active client's syntax. Omit it if the user
+   invoked both roles in the same instruction and the next role starts
+   immediately. For independent assessments, include the instructions for a
+   separate chat. The invocation points the next role back to persisted state
+   and ends with the user style chosen for the cycle when that role can use it.
+   Alongside it, show discovered user choices separately from state-selected or
+   assessed behavior, preserving saved choices and locks. The agent performs
+   discovery internally.
 8. In `STANDARD` and `DOCUMENTATION` cycles, give scope acceptance conditions
    stable identifiers and carry them through downstream design and evidence
    until every current condition is evidenced before user sign-off.

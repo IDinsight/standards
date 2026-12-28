@@ -11,7 +11,7 @@ Cycle: carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5
 
 ## Assessed Inputs and Boundary
 
-Assessed on 27 December 2026 on commit `6e481a0a` plus the uncommitted
+First assessed on 27 December 2026 on commit `6e481a0a` plus the uncommitted
 documentation edits listed below, on macOS 27.2.1 with Node.js 23.10.0. Content
 is identified by `git hash-object`.
 
@@ -46,6 +46,28 @@ is identified by `git hash-object`.
   `references/readme.md` was read for the inventory.
 - Project references loaded: `NONE`. The folder does not exist.
 
+### Recovery from synchronization
+
+Reopened at `3c26f3c3` on `tz6/feature-adds`. The index and working tree were
+clean. The range `edbfdf23..3c26f3c3` includes no moves or deletions of
+relevant documents. Since the first documentation pass (`b3834cac`, record
+`aff3779e0e30`), only the state, the
+[final review](../reviews/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5/final-deliverable.md)
+(`e24dd2c36a23`) and the
+[synchronization record](../synchronization/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md)
+(`a0cd022d9815`) changed. The scope, design, 24 current IDs, retired
+`AC-007`, upstream evidence and behavior sources are unchanged. The same
+target, collaboration and style apply. See `STATE.md` for the recovery route.
+This record and state updates are separate from the deliverable.
+
+The four revised files below are working-tree changes to `3c26f3c3`.
+Build inputs at that commit include `package.json` `cf030ebff3d4`,
+`pnpm-lock.yaml` `aa9e9ce2141f`, `docs/package.json` `21e11b7e1e57`,
+`docs/astro.config.mjs` `de43b55f4af9` and the scripts under `docs/scripts/`
+for generating references and checking links. The `justfile` supersedes the
+audit's Make commands. The installed framework and behavior sources are
+unchanged.
+
 ## Documentation Work and Evidence
 
 The audience is people who use STANDARDS in their projects. The behavior was
@@ -61,8 +83,8 @@ with `README.md`.
 
 | File                                               | What changed                                                                                                                                                                                                            |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reference/runtime-files.md` `d4c07b87b8`          | When the style is carried, when it is left out, and how to change, skip, limit, or clear it. When it is cleared automatically. The `Active Work.UserStyle` field. The old "name it again when you resume" text is gone. |
-| `README.md` `979d22d10c`                           | A short account of the same points with a link. Principle 7 says that the invocation can end with the user's style.                                                                                                     |
+| `reference/runtime-files.md` `6bf163514f`          | Which choices count at cycle start, how to change, limit, skip or clear a style, and when `Active Work.UserStyle` clears. How the rule applies with or without a handoff message.                                       |
+| `README.md` `0733491f5e`                           | Style selection, omission and clearing, with a link to the reference. Principle 7 distinguishes immediate continuation from an independent handoff.                                                                     |
 | `concepts/states-and-handoffs.md` `27ad67057a`     | The style sentence at the end of an invocation, and its removal when a cycle ends.                                                                                                                                      |
 | `faq.md` `08d2c6cd3e`                              | "Can I make a role follow my own preferences?" says that a style is named once per cycle.                                                                                                                               |
 | `guides/resuming-work.md` `4b374fafdc`             | Which roles still need the style named when they resume in a new chat, and that a copied handoff message may already have it.                                                                                           |
@@ -75,8 +97,8 @@ with `README.md`.
 | `roles/navigator.md` `6d3f01165e`                  | Navigator does not save the choice for the cycle.                                                                                                                                                                       |
 | `roles/documenter.md` `c487ca83f8`                 | A change of style also applies to later roles, unless the user limits it to Documenter.                                                                                                                                 |
 | `guides/updating-documentation.md` `480fc6dff0`    | A style in a standalone documentation request applies only to Documenter.                                                                                                                                               |
-| `guides/starting-a-cycle.md` `cf759dcd23`          | A style named in the starting request is saved for the cycle.                                                                                                                                                           |
-| `guides/cancelling-and-new-cycles.md` `7be5f5f217` | The choice does not carry over to the next cycle.                                                                                                                                                                       |
+| `guides/starting-a-cycle.md` `61c47f5549`          | Which choice the agent saves, including earlier and pending requests, and which styles apply to one role. When to use the next invocation.                                                                              |
+| `guides/cancelling-and-new-cycles.md` `141ca99b7c` | The previous choice clears. The guide links to the new cycle's style options without requiring the user to repeat a choice in the starting request.                                                                     |
 | `reference/glossary.md` `04898b94e0`               | **User style** mentions the message for later roles.                                                                                                                                                                    |
 
 ### `AC-022`: assessed, no change needed
@@ -112,10 +134,10 @@ the documentation describes the part that a user sees.
   The Navigator, Developer, and cycle guide pages cover their own cases.
 - `AC-008`, `AC-009`, `AC-010`, `AC-012`: `reference/runtime-files.md` says when
   the sentence is added and gives each reason for leaving it out.
-- `AC-011`: no separate statement is needed. A record with no style is the
-  ordinary case in which the sentence is added.
-- `AC-013`: the pages say "each later role" and name no exception, which is the
-  verified behavior.
+- `AC-011` needs no extra instruction. An unlocked record with no style
+  allows the usual offer. The reference distinguishes a locked Developer plan.
+- `AC-013` uses the same rule for every handoff that gives a message. No
+  separate instructions depend on the route or mode.
 - `AC-014`, `AC-015`: `concepts/states-and-handoffs.md` keeps its description of
   the message and the options, and adds only the sentence for a user who chose a
   style.
@@ -136,7 +158,11 @@ the documentation describes the part that a user sees.
 
 ## Checks and Applicability
 
-All commands ran from the repository root on the final content, unless stated.
+### First pass
+
+D1 to D6 describe the first pass saved in `b3834cac`. Commands ran from the
+repository root unless stated. The recovery checks below supersede D2 to D6
+for the four revised files.
 
 - **D1, behavior probe.** This checkout was installed into a temporary project
   with a `tony.md` for five roles, and `UserStyle` was set to `tony.md` in an
@@ -168,20 +194,115 @@ Limits: the pages describe what agents are told to do. How often agents follow
 those rules was sampled by Tester and not measured. The multi-version site build
 was not run, because this change does not affect it.
 
+### Recovery checks
+
+From the repository root on macOS 27.2.1, Node.js 23.10.0 and pnpm 10.34.5.
+The four files are the README, both cycle guides and the runtime reference
+identified above. All final checks below exited 0 or passed inspection.
+
+- I compared the saved text with the design's **Lifecycle of the field** and
+  **What the receiving role does**, source `protocol/user-decisions.md`
+  lines 33–39 and 120–138, and source `PROTOCOL.md` under **Saved Style
+  Choice**, **Handoff Rules** 7, **Next-Role Invocation Options** and
+  **Independent Assessment Sessions**. The two entries below give the cases.
+  I checked the matching style and lock decisions in `styleHandoff` and the
+  field rules in `savedUserStyle`. D1 and Tester's E3 and E6 still apply to
+  those inputs. No runtime, protocol, skill, template or test changed. E6
+  sampled Auditor and Scoper together. The other examples rely on the
+  written rules, without a new agent run.
+- `pnpm exec just docs-build` ran `pnpm run docs:build` and
+  `pnpm run docs:check-links`. The build regenerated 12 reference pages,
+  built 54 pages and indexed them. All local links and fragments resolved.
+  I also checked the README link against the reference heading. No external
+  link or version selector changed, so I did not check external sites or
+  rebuild archived versions.
+- `node_modules/.bin/prettier --check` on the four files initially flagged
+  wrapping in the reference. A piped diff could not use temporary storage.
+  I ran Prettier 3.10.3 with `--write` on that page only, inspected it and
+  repeated the check successfully. `node_modules/.bin/markdownlint-cli2` with
+  the same four paths included the configured globs and reported zero issues
+  in 382 files. `git diff --check` passed.
+- `node --test test/docs-versions.test.js test/protocol.test.js` passed all
+  12 tests. These check version navigation and protocol consistency. The
+  accuracy of the prose rests on the inspection above.
+- In `pnpm run docs:preview` I opened all three changed site pages at 1280
+  and 375 pixels. The initial headless captures were blank. The live browser
+  showed the new wording, readable code and table, and no horizontal page
+  overflow at either width. I checked the sidebar and section navigation,
+  followed the new-cycle link to **Choose a user style**, then the reference
+  and independent chat links. Searching for “choose a user style” opened the
+  new section. I stopped the preview after inspection.
+- An inline Node comparison used `git ls-tree` and `git hash-object` to
+  confirm all 22 prior page identities and the four replacements. All 271
+  files checked outside the four edits and workflow updates, including the
+  18 unchanged pages, match `3c26f3c3`. The sandbox initially blocked the
+  shell's temporary file. The comparison passed on retry and again against
+  the updated record. I compared the current IDs with the design,
+  verification, final review and documentation coverage. A search of 44
+  tracked Markdown files, including the README and handwritten pages, found
+  no remaining instance of the two superseded instructions. The standalone
+  example and the independent chat guidance match the corrections.
+- `node .standards/bin/check.mjs` passed at entry. An intermediate check
+  rejected two links that used rendered heading anchors. I replaced them with
+  the required record paths and entry IDs. The check passed on rerun.
+
 ## Discrepancies, Dependencies, and Remaining Work
 
-NONE. No defect was found in the behavior or in another role's record.
+### DOC-001 — Which style the agent saves at cycle start
 
-For the final review, not a defect: commit `e8c25b5c` changed `package.json`,
-`pnpm-lock.yaml`, and the CI files after Tester's last full run (E1) and release
-check (E5). No runtime, protocol, skill, template, or test file changed with it.
+`Status`: `RESOLVED` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
+
+`../synchronization/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md#D-001`
+affects `AC-022` through `AC-001`, `AC-004` and `AC-005`. The starting guide
+(`cf759dcd23bc`) treated even a style for one role as a choice for the cycle.
+The runtime reference (`d4c07b87b8a1`) excluded a choice made earlier in the
+chat.
+
+Verified in the two cycle guides and the runtime reference. A choice given
+to Auditor while no cycle is active still counts when the task follows in the
+same chat. A blocked request keeps the choice. The latest explicit choice for
+the cycle applies. A style limited to one role, such as `concise` in the
+standalone Documenter example, neither sets nor replaces it. With no choice,
+the new cycle starts with `NONE` even if the previous cycle used a style.
+
+### DOC-002 — When a handoff still needs a separate chat
+
+`Status`: `RESOLVED` `Owner`: `DOCUMENTER` `FailureType`: `DOCUMENTATION`
+
+`../synchronization/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md#D-002`
+affects `AC-022` through `AC-014` and `AC-019`. The runtime reference
+(`d4c07b87b8a1`) said invoking two roles together always skipped the message.
+That would leave users without instructions for an independent assessment.
+
+Verified in README principle 7, the starting guide and the runtime reference.
+An explicitly invoked second role that starts immediately uses the choice
+only when the message would have included it. For example, Scoper can
+follow Auditor in that chat. Tester needs a chat separate from Developer's
+implementation work. Reviewer needs a chat separate from the conversations
+that produced the work. The handoff includes chat instructions and the usual
+style decision even if the user invoked both roles together.
+
+### Prior tooling changes
+
+The final review's F1 and F4 postdate the tooling changes in `e8c25b5c`.
+These prose corrections do not change their test or release inputs.
 
 ## Resume and Conclusion
 
-- Next action: none in this phase. If an input above changes, recheck the pages
-  that describe it.
-- Blocking question: `NONE`.
-- The `ACTIVE_CHANGE` target and the full Documenter gate are both complete.
-  `AC-022` has its evidence. No recovery is active. The normal handoff is to
-  Reviewer for the `FINAL_DELIVERABLE` review. This is not cycle completion or
-  sign-off.
+The `ACTIVE_CHANGE` target and the full Documenter gate are complete under
+`STANDARD` with `FULL_DELIVERABLE`. DOC-001 and DOC-002 have verified
+corrections. The documentation evidence for `AC-022` covers the dependency
+in Tester's report and the implementation review. No documentation task,
+guided edit or owned obligation remains. Blocking question `NONE`.
+
+The corrections affect only user guidance. The behavior, contract and tests
+are unchanged, and implementation review left documentation for this phase.
+No upstream reassessment is required. Final Reviewer assessed the previous
+four file versions and record, so that conclusion needs reassessment.
+
+Keep the recovery frame in `STATE.md` and rerun `REVIEWING_FINAL` only.
+Reviewer should compare the saved files and this evidence with the source
+rules in an independent `FINAL_DELIVERABLE` review. On a pass, resume
+`SYNCHRONIZING` at the saved boundary. Both synchronization entries remain
+open for Synchronizer to reassess against the new review and current files.
+The cycle still needs that work before sign-off.
