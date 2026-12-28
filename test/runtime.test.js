@@ -12,7 +12,7 @@ import { stopMessage } from '../runtime/hook.mjs';
 import { runCheck } from '../runtime/check.mjs';
 import { resetProject } from '../lib/reset.js';
 import { uninstallProject } from '../lib/uninstaller.js';
-import { blankFieldValues, fieldPairs, withoutComments, writeNew } from '../runtime/lib/core.mjs';
+import { blankFieldValues, fieldPairs, fieldSpans, withoutComments, wrappedValue, writeNew } from '../runtime/lib/core.mjs';
 import { parseState } from '../runtime/lib/state.mjs';
 import {
   canRecordStyleName, fixedPath, isUnfilledHeaderValue, provenanceBlock, recordSection, scanArtifacts,
@@ -2282,6 +2282,15 @@ test('check reports unreadable workflow files instead of crashing', () => projec
 test('comment marks inside a style filename survive removal of surrounding comments', () => {
   const text = '<!-- `UserStyle`: `other.md` -->\n`UserStyle`: <!-- chosen file --> `tony<!--literal-->.md`';
   assert.deepEqual(fieldPairs(withoutComments(text)), [['UserStyle', 'tony<!--literal-->.md']]);
+});
+
+test('a wrapped filename keeps the space after a line break and drops the outer padding', () => {
+  const [[, code]] = fieldSpans('`UserStyle`: `` `title`\r\n draft.md\r\n``');
+  assert.equal(wrappedValue(code), '`title`  draft.md');
+});
+
+test('a blank line cannot join two paragraphs into a style filename', () => {
+  assert.match(wrappedValue('my\n  \nstyle.md'), /[\r\n]/);
 });
 
 test('a heading in a field value stays hidden without moving the next section', () => {
