@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -63,9 +63,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `IMPLEMENTATION`
-`Reason`:
-`A space after a line break can make a handoff offer the wrong style.`
+`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`A wrapped style name keeps the spaces next to a line break. Resume full verification.`
 
 ## Recovery
 
@@ -84,13 +83,6 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Style handoffs can select the wrong file or offer an unusable record name.`
 `ResumeAt`: `REVIEWING_FINAL` `RerunThrough`: `DOCUMENTING`
-
-### Frame 3
-
-`From`: `TESTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
-`Reason`:
-`A space after a line break can make a handoff offer the wrong style.`
-`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

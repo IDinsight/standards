@@ -48,7 +48,8 @@ value, and treats a missing field as `NONE`. New projects start with `NONE`.
 
 - A missing field, `NONE`, and a name such as `tony.md` or `my style.md` are
   accepted. A name that is wrapped at a space, also at the space next to its
-  backticks, is read as if it were on one line.
+  backticks or at one of several spaces in a row, is read as if it were on one
+  line.
 - A repeated field, a value without `.md`, a value with a slash or backslash,
   `NONE.md`, an empty value, and a value without backticks are errors that name
   `UserStyle`.
@@ -218,9 +219,68 @@ Results:
   saved state.
 - ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
 
-Limits: a space directly after a line break is read as indentation, as in
-Markdown, so it is not part of the name. A lone carriage return is not a line
-break here, and stays an error.
+Limit: a lone carriage return is not a line break here, and stays an error. This
+correction also read a space directly after a line break as indentation. That
+was wrong, and the next correction removes it.
+
+**Third correction, 27 December 2026**
+
+Corrects the defect under **Developer correction for the space after a line
+break** in
+`.standards/docs/verification/carry-the-user-s-selected-user-style-20261226T223041Z-7a8265c5.md`.
+
+- **Guarantee:** unchanged from the second correction. A line break in the value
+  stands for one space, and every other character belongs to the name.
+- **Cause:** `wrappedValue` replaced the break together with the spaces and tabs
+  after it. The second correction kept the spaces before the break, but took
+  those after it for indentation. Markdown keeps both.
+- **Why the earlier check missed it:** its script counted an indented next line
+  as a valid way to write the same name, so it expected the wrong result. The
+  expected results now come from two Markdown parsers and Prettier.
+- **Correction:** `wrappedValue` in `runtime/lib/core.mjs` replaces only the
+  line break. Removing the padding and rejecting a blank line work as before.
+- **Other readers of fields:** `wrappedValue` has one caller, `savedUserStyle`
+  in `runtime/lib/state.mjs`. No other function changed.
+
+Evidence, run from the repository root on commit `c8980bcc` plus uncommitted
+changes. Assessed content by `git hash-object`; `runtime/lib/state.mjs` is
+unchanged at `f1c0b9c3ff`, and this replaces the earlier identity:
+
+- `runtime/lib/core.mjs`: `46037be1d4`
+
+Results:
+
+- The Tester's three forms of `my  style.md` are all read as that name. Before
+  the change, the form with the break first gave `my style.md`.
+- A throwaway script put a line break in place of each space, and of each pair
+  of spaces that are not adjacent, in 27 names, with LF and CRLF. The names
+  include double, triple, and leading spaces, tabs, backticks, labels, headings,
+  comment marks, and `<...>`. All 796 forms were read back as the saved name.
+  The reader at `89d11b1b` returned another name for 186 of them.
+- In the 716 forms that markdown-it and micromark both see as one code span,
+  both give the same name. Of the wrapped forms, 614 were also formatted with
+  Prettier, and the name stayed the same.
+- 19 malformed values are errors, including four with a blank line inside the
+  backticks, a lone carriage return, and a space or line break after `.md`.
+- Old and new reader compared on 31 real states (the fixtures, the templates,
+  and each committed `STATE.md` of this branch), each as LF, CRLF, and BOM: equal
+  results.
+- A temporary project with `my style.md` and `my  style.md`, for all nine roles
+  and both clients: 16 wrapped forms gave the same helper output as the name on
+  one line, 288 results. A role that has only `my style.md` gets `unavailable`
+  for a saved `my  style.md`. `check` passed for every form, and the helper did
+  not change `STATE.md`.
+- `node scripts/check-release.mjs` in a temporary clone with its tags, this
+  change, and version `0.16.0`: the upgrade from `v0.15.2` passed for every
+  saved state.
+- ESLint on `bin lib runtime scripts test docs/scripts docs/src`: no problems.
+- Every test file in `test/`: 402 of 402 passed, including the Tester's test that
+  failed before. `packed-install` also passed in a separate run with access to
+  the npm registry.
+
+Limit: spaces that someone adds by hand to indent the next line become part of
+the name, as in Markdown. The name then matches no file, unless one with those
+spaces exists, and the handoff says that the style is not available.
 
 ### DEV-002 — The discovery helper says whether to carry the style
 
@@ -524,7 +584,8 @@ new text only adds that it saves the choice for later roles before it asks.
   `DEV-001` and `DEV-002`, and each step names its finding. The approved intent
   is unchanged, so no new approval is needed. `DEV-003` and `DEV-004` still
   hold. The finding about the resume guide belongs to Documenter.
-- Recovery frame 3 returned one defect from full verification. It reopens
+- Recovery frame 3 returned one defect from full verification, twice: first a
+  break next to the backticks, then a space after a break. Each reopened
   `DEV-001` only. The approved intent is unchanged, so no new approval is
   needed. No other finished work comes before `TESTING`, so there is no rerun,
   and the frame returns to Tester. Frame 2 still reruns the later phases.
@@ -532,8 +593,8 @@ new text only adds that it saves the choice for later roles before it asks.
   implementation review, and the documentation record all assessed the runtime
   files that changed. Synchronizer runs after final review under frame 1.
 - `test/runtime.test.js` covers the corrections of frame 2 at the level of the
-  shared functions. No automated test covers the correction of frame 3. The
-  tests belong to Tester.
+  shared functions, and the Tester's two later tests there cover a space after a
+  break and a blank line. The tests belong to Tester.
 - Documenter still has to correct the open finding about the resume guide and
   recheck the runtime reference against the corrected helper.
 - Project references loaded: `NONE`. The folder

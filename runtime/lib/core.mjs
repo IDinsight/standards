@@ -280,11 +280,11 @@ function withoutPadding(code) {
 }
 
 // The value of a code span that may continue on the next line. Markdown reads a
-// line break as one space and skips the indentation after it. The break can
-// stand for a padding space, so join the lines before removing the padding. A
-// blank line ends a code span, so a break before one stays in the value.
+// line break as one space and keeps the spaces on both sides of it. The break
+// can stand for a padding space, so join the lines before removing the padding.
+// A blank line ends a code span, so a break before one stays in the value.
 export function wrappedValue(code) {
-  return withoutPadding(code.replace(/\r?\n(?![ \t]*\r?\n)[ \t]*/g, ' '));
+  return withoutPadding(code.replace(/\r?\n(?![ \t]*\r?\n)/g, ' '));
 }
 
 // The text without its comments. Comment marks inside a field's value, as in
