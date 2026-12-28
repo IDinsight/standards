@@ -94,8 +94,11 @@ first plan approval, you can explicitly select a
 `.standards/user-styles/developer/<name>.md`, such as `tony`. The plan saves the
 selection, and Developer reloads it when it resumes. First approval locks the
 selection, including no user style, for the rest of the cycle. A different
-selection requires a new cycle. If a locked style's file goes missing, it must
-be restored before implementation continues.
+selection for Developer requires a new cycle. If you name another style after
+the lock, Developer keeps its own and saves the new one for
+[later roles](../../reference/runtime-files/#name-a-style-once-per-cycle). If a
+locked style's file goes missing, it must be restored before implementation
+continues.
 
 Developer also loads the technology styles for the code it changes: Python,
 TypeScript, React, Next.js, HTML, CSS, SQL, FastAPI, Android (Kotlin and Jetpack

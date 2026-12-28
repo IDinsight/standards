@@ -6,10 +6,10 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 
 export default defineConfig([
-  // Generated docs and results, plus the separately distributed eval archive
-  // and its local output (see evals/.gitignore).
+  // Generated docs, results, and local notes, plus the separately distributed
+  // eval archive and its local output (see evals/.gitignore).
   globalIgnores([
-    'docs/dist/', 'docs/.astro/', 'results/',
+    'docs/dist/', 'docs/.astro/', 'graveyard/', 'results/',
     'evals/catalog/', 'evals/cli.mjs', 'evals/fixtures/', 'evals/harness/', 'evals/references/',
     'evals/judge-checks/', 'evals/runs/',
   ]),

@@ -22,9 +22,16 @@ one and gives an example for each role that you can copy and change.
    Claude Code: /developer Use user style tony.
    ```
 
-A role never picks a style on its own. To see the styles a role can find,
-[ask it for help](../../roles/overview/#ask-a-role-for-help), for example with
-`/developer help`.
+To use `tony` with several roles, add `tony.md` to each role's folder. The files
+can contain different instructions. For example, Developer's file can cover code
+layout and Tester's can cover test names.
+
+Choose the style once for the cycle. The
+[handoff message](../../reference/runtime-files/#name-a-style-once-per-cycle)
+can offer it when the next role can select the file. Each role keeps its own
+saved style or locked choice. To check which names you can use,
+[ask the role for help](../../roles/overview/#ask-a-role-for-help), for example
+with `/developer help`. A role never picks a style on its own.
 
 ## What to put in a style
 

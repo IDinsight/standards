@@ -35,6 +35,8 @@ documentation request and any explicit target, editing boundary, collaboration
 choice, or user style in `PendingCycleRequest` when blocked, or
 `Active Work.Request` when starting. Recover that intent from the saved request
 on resumption even when the user invokes another role or only says to continue.
+A user style given with this request applies only to Documenter: it is a limited
+selection under **Saved Style Choice** and never sets `Active Work.UserStyle`.
 Only an explicit user decision to revise or withdraw standalone entry permits a
 different mode; preserve the documentation goal and other unchanged choices. A
 conflicting completion-policy choice alone does not withdraw that intent. Do not
@@ -115,10 +117,12 @@ it without asking the user to restate it, and let a revised request replace it.
    Apply the same rule to an incompatible completion-policy choice. Keep the
    standalone entry instruction, explicit mode and policy choices, and stated
    reasons in the saved request text so resumption does not lose them; there is
-   no separate pending completion-policy field. When the user explicitly revises
-   or withdraws standalone entry to use another mode, update that instruction in
-   the saved request before revalidating it. Merely resuming or clearing a
-   conflicting preference does not withdraw standalone intent.
+   no separate pending completion-policy field. Keep an explicit user-style
+   choice there too, and say whether it is for the cycle or for one role. When
+   the user explicitly revises or withdraws standalone entry to use another
+   mode, update that instruction in the saved request before revalidating it.
+   Merely resuming or clearing a conflicting preference does not withdraw
+   standalone intent.
 4. **Generate the ID** as **Cycle IDs** describes. If the tool refuses, leave
    the state unchanged and do not start the cycle.
 5. **Persist the cycle** in one state update:
@@ -126,6 +130,12 @@ it without asking the user to restate it, and let a revised request replace it.
      `Development`, `PromotionReason`, `AuditTarget`, and `BlockedOn` set to
      `NONE`; `PendingVerificationCadence: NONE`; and `BaselineReconciliation`
      from step 1.
+   - `Active Work.UserStyle`: `NONE`, unless the user made an open selection
+     under **Saved Style Choice** in the instruction that starts the cycle, in
+     the saved pending request, or to a workflow role earlier in this
+     conversation while no cycle was active. Then save the latest one, and leave
+     it out of `Active Work.Request`. Keep a limited selection in the request.
+     Never inherit the prior cycle's choice.
    - `Active Work.CompletionPolicy`: `NONE` for `EXPEDITED` or `DOCUMENTATION`;
      `FULL_DELIVERABLE` for `STANDARD` unless the user explicitly selected
      `IMPLEMENTATION_REVIEWED` for this request. Preserve any explicit choice
@@ -223,7 +233,8 @@ policy selection does not convert this cycle or omit its required phases.
    earlier policy instruction so the saved request and policy agree; do not
    treat this as a scope change or an acceptance waiver. Preserve cycle ID,
    mode, artifact references, evidence, blockers, pending verification cadence,
-   baseline reconciliation, recovery, and outstanding obligations.
+   saved style choice, baseline reconciliation, recovery, and outstanding
+   obligations.
 5. **Record routing only when the state changes.** For the two state-changing
    routes, set `WorkflowState` to the target and `Handoff.Kind` to
    `COMPLETION_CHANGE`, `From` to the source state, `FailureType: NONE`, and a
@@ -327,7 +338,8 @@ unchanged, applicable assessment does not require another review merely because
 the user is now accepting it. Then transition to `SIGNED_OFF`, set
 `CycleMode: UNSET`, leave all pending-cycle fields clear, record
 `Handoff.Kind: SIGNOFF`, `From: AWAITING_USER_SIGNOFF`, and `FailureType: NONE`,
-clear `Active Work.PendingVerificationCadence` to `NONE`, preserve
+clear `Active Work.PendingVerificationCadence` to `NONE`, clear
+`Active Work.UserStyle` to `NONE` when the field exists, preserve
 `Active Work.CompletionPolicy`, and clear recovery. The cycle is complete. A
 policy-selection instruction alone is not user sign-off.
 
@@ -339,10 +351,11 @@ policy-selection instruction alone is not user sign-off.
   `CycleMode: UNSET`, leave all pending-cycle fields clear, record
   `Handoff.Kind: CANCEL`, set `From` to the interrupted state,
   `FailureType: NONE`, preserve `Active Work` except for clearing
-  `PendingVerificationCadence` to `NONE`, and clear recovery plus outstanding
-  obligations. Preserve `Active Work.CompletionPolicy` as historical context.
-  Residual project-change provenance is handled through `BaselineReconciliation`
-  when a later cycle starts.
+  `PendingVerificationCadence` and, when the field exists, `UserStyle` to
+  `NONE`, and clear recovery plus outstanding obligations. Preserve
+  `Active Work.CompletionPolicy` as historical context. Residual project-change
+  provenance is handled through `BaselineReconciliation` when a later cycle
+  starts.
 
 Cancellation never reverts project artifacts and does not by itself establish
 cancelled-cycle project changes as baseline.

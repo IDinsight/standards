@@ -114,13 +114,14 @@ and Verification Recovery Gates**. State and routing remain canonical in
   verification cadence** in `.standards/protocol/user-decisions.md` before
   changing the effective setting or scheduling. Tester's report owns assessment
   conclusions; record implementation readiness in this plan.
-- Set `User Style` only from an explicit user selection or a previously
-  persisted selection for this development plan, under the protocol's **User
-  Styles**. Store an unambiguous accepted selector for the direct child file in
-  `.standards/user-styles/developer/`. For a new selection, prefer its stem only
-  when unique and usable as a record header value under **User Styles**;
-  otherwise use a unique, usable full filename. With only `tony.md` present,
-  both `tony` and `tony.md` persist as `tony`. With both `tony.md` and
+- Set `User Style` only from an explicit user selection, including a style
+  sentence in the invocation, or a previously persisted selection for this
+  development plan, under the protocol's **User Styles**. Never set it from
+  `Active Work.UserStyle`. Store an unambiguous accepted selector for the direct
+  child file in `.standards/user-styles/developer/`. For a new selection, prefer
+  its stem only when unique and usable as a record header value under **User
+  Styles**; otherwise use a unique, usable full filename. With only `tony.md`
+  present, both `tony` and `tony.md` persist as `tony`. With both `tony.md` and
   `tony.md.md` present, the second file persists as `tony.md.md`; its display
   identifier `tony.md` is ambiguous as a selector. `<formal>.md` persists as
   `<formal>.md`, since `<formal>` is a placeholder. Neither name for

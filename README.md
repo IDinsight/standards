@@ -108,10 +108,14 @@ for examples, restrictions, and how to return to the full workflow.
    state validates which workflow role may act; it does not auto-dispatch
    skills. Use `$skill-name` in Codex and `/skill-name` in Claude Code.
 7. When a handoff moves work to a different role, give the user a concise
-   copy/paste invocation for that role using the active client's syntax. The
-   invocation points the next role back to persisted state. Alongside it, show
-   discovered user choices separately from state-selected or assessed behavior,
-   preserving saved choices and locks. The agent performs discovery internally.
+   copyable invocation in the active client's syntax. Omit it if the user
+   invoked both roles in the same instruction and the next role starts
+   immediately. For independent assessments, include the instructions for a
+   separate chat. The invocation points the next role back to persisted state
+   and ends with the user style chosen for the cycle when that role can use it.
+   Alongside it, show discovered user choices separately from state-selected or
+   assessed behavior, preserving saved choices and locks. The agent performs
+   discovery internally.
 8. In `STANDARD` and `DOCUMENTATION` cycles, give scope acceptance conditions
    stable identifiers and carry them through downstream design and evidence
    until every current condition is evidenced before user sign-off.
@@ -130,17 +134,18 @@ See [`PROTOCOL.md`](PROTOCOL.md) for the authoritative workflow contract.
 
 ## Repository Development
 
-The repository uses a root pnpm workspace. Use Node.js 22.12 or newer and pnpm
-10.34.5:
+The repository uses a root pnpm workspace and a `justfile` for its commands. Use
+Node.js 22.13 or newer, pnpm 10.34.5, and [just](https://just.systems/):
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run docs:dev
+just install  # install the workspace and the git hooks
+just docs     # preview the documentation
 ```
 
-Run `pnpm run docs:build` and `pnpm run docs:check-links` to validate the
-documentation. See [the documentation README](docs/README.md) for preview and
-reference-generation commands.
+Run `just` to list every command, including `just lint`, `just test`, and
+`just docs-build`. See
+[Local Development](docs/src/content/docs/contributing/local-development.md) for
+the checks, the git hooks, and how releases reach npm.
 
 ## Install, Reset, and Uninstall
 
@@ -248,13 +253,22 @@ STANDARDS installed, run `standards reset` on a branch before merging so main
 keeps a fresh installation. If main has no installation, uninstall STANDARDS on
 the feature branch before merging. If you merge branches whose `.standards/`
 files both changed without a reset, resolve the merge conflict by keeping
-exactly one cycle in `STATE.md`. A role applies a user style from
-`.standards/user-styles/<role>/` only when you select it by name, and loads a
-project reference from `.standards/project-references/<role>/` when the work
-matches the file's `Read when` line. Role ownership, standard, expedited, and
-documentation forward transitions, promotion, recovery, user intervention,
-project-mode changes, cancellation/reset behavior, project context, user styles,
-and project references are defined only in [`PROTOCOL.md`](PROTOCOL.md) and its
-chapters in [`protocol/`](protocol/), and installation ownership checks and
-client-setting preservation only in [`INSTALLER.md`](INSTALLER.md); they are
-intentionally not restated here.
+exactly one cycle in `STATE.md`.
+
+A role applies a user style from `.standards/user-styles/<role>/` only when you
+select it by name, and loads a project reference from
+`.standards/project-references/<role>/` when the work matches the file's
+`Read when` line. When you choose a style for the cycle, the agent adds
+`Use user style <name>.` to the end of each handoff message unless the next role
+can't select a file with that name, already has its own style, or has a locked
+choice. If the agent leaves out the sentence, it explains why. You can change or
+delete the sentence before you send the message. `Use user style NONE.` clears
+your choice, and so do sign-off and cancellation. See
+[Name a style once per cycle](docs/src/content/docs/reference/runtime-files.md#name-a-style-once-per-cycle).
+
+Role ownership, standard, expedited, and documentation forward transitions,
+promotion, recovery, user intervention, project-mode changes, cancellation/reset
+behavior, project context, user styles, and project references are defined only
+in [`PROTOCOL.md`](PROTOCOL.md) and its chapters in [`protocol/`](protocol/),
+and installation ownership checks and client-setting preservation only in
+[`INSTALLER.md`](INSTALLER.md); they are intentionally not restated here.

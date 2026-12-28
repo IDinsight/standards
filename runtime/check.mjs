@@ -10,7 +10,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
-import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, acceptanceNumber, bareIds, developmentSteps, fixedPath, fixedRecords, greaterIdentifierNumber, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles } from './lib/records.mjs';
+import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, acceptanceNumber, bareIds, developmentSteps, fixedPath, fixedRecords, greaterIdentifierNumber, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles, withoutStyleName } from './lib/records.mjs';
 import { modeFromFile, parseState, validateState } from './lib/state.mjs';
 import { checkVerificationWorkflow } from './lib/verification.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, completionChangeRoute, omittedDocumentationRecord, requiredCompletionPhases } from './lib/completion.mjs';
@@ -56,6 +56,10 @@ const DEFINE_CONDITION = 'Each condition must be a list item that starts with it
 
 const within = (file) => (message) => message.replace(` in ${file}`, '');
 const ownersOf = (failureType) => FAILURE_OWNER[failureType] ?? [];
+// The text of a record or design in which identifiers count as references or
+// coverage. Only the records with a header store the name of a user style.
+const referenceText = ({ text, provenance }) => (
+  HEADER_RECORDS.has(provenance?.artifact) ? withoutStyleName(text) : text);
 
 function checkState(state, { committed, mode, report }) {
   const problem = (message) => report(STATE_FILE, message);
@@ -442,7 +446,7 @@ async function checkAcceptance(root, context) {
   }
   for (const artifact of referencing) {
     if (artifact.path === scopePath) continue;
-    const references = artifact.path === architecturePath ? withoutPreviousCycles(artifact.text) : artifact.text;
+    const references = artifact.path === architecturePath ? withoutPreviousCycles(artifact.text) : referenceText(artifact);
     for (const id of bareIds(references, ['AC'])) {
       if (known.has(id)) continue;
       report(artifact.path, inScope.has(id)
@@ -515,8 +519,9 @@ async function checkAcceptance(root, context) {
     if (!phase || !((fields.Status === 'COMPLETE' && held(phase)) || partialAssessment)) continue;
     // Increment history and suspended assignments do not establish current
     // acceptance coverage, whether the assessment is partial or full.
-    const coverage = phase === 'TESTING' ? recordSection(artifact.text, 'Acceptance Evidence')
-      : state.CycleMode === 'DOCUMENTATION' ? withoutPreviousCycles(artifact.text) : artifact.text;
+    const evidence = referenceText(artifact);
+    const coverage = phase === 'TESTING' ? recordSection(evidence, 'Acceptance Evidence')
+      : state.CycleMode === 'DOCUMENTATION' ? withoutPreviousCycles(evidence) : evidence;
     for (const id of missing(coverage)) {
       report(artifact.path, `${partialAssessment ? 'the partial assessment' : 'is COMPLETE but'} does not account for ${id}.`);
     }
@@ -536,8 +541,9 @@ function referencedRecord(byPath, from, file) {
 
 function checkReferences(artifact, { byPath, planIds, report }) {
   const own = LOCAL_PREFIX[artifact.provenance.artifact];
+  const text = referenceText(artifact);
   // Entry headings define identifiers; they are not mentions of them.
-  const body = withoutLinkLabels(artifact.text).replace(/^###\s+(?:F|D|DOC|DEV)-\d{3,}\b.*$/gm, '');
+  const body = withoutLinkLabels(text).replace(/^###\s+(?:F|D|DOC|DEV)-\d{3,}\b.*$/gm, '');
   for (const id of bareIds(body, QUALIFIED_PREFIXES.filter((prefix) => prefix !== own))) {
     const example = EXAMPLE_RECORD[id.replace(/-\d+$/, '')];
     report(artifact.path, `mentions ${id} without naming its record. Write it as <path>#${id}, e.g. ${example}#${id}.`);
@@ -557,7 +563,7 @@ function checkReferences(artifact, { byPath, planIds, report }) {
       if (!planIds.has(id)) report(artifact.path, `mentions ${id}, which is not a step in the development plan.`);
     }
   }
-  for (const reference of qualifiedReferences(artifact.text)) {
+  for (const reference of qualifiedReferences(text)) {
     const target = referencedRecord(byPath, artifact.path, reference.file);
     const prefix = reference.id.replace(/-\d+$/, '');
     if (!target) report(artifact.path, `refers to ${reference.file}#${reference.id}, but ${reference.file} is not a STANDARDS record.`);
@@ -854,7 +860,7 @@ async function checkActiveCycle(root, state, mode, artifacts, report, { atTurnEn
   }
   if (state.CycleMode === 'EXPEDITED') {
     for (const artifact of mine) {
-      const used = bareIds(artifact.text, ['AC']);
+      const used = bareIds(referenceText(artifact), ['AC']);
       if (used.length) report(artifact.path, `uses acceptance IDs (${used.join(', ')}), but EXPEDITED cycles have none.`);
     }
   }

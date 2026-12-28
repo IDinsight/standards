@@ -110,9 +110,16 @@ Python docstrings, Documenter applies it to the docstrings it writes or
 substantially updates, not to unrelated guides. The record saves the selection,
 and Documenter reloads it when it resumes.
 
-You may change or clear Documenter's user style during the cycle. The choice is
-separate from Developer's locked coding style and cannot override correctness or
-project requirements.
+You can change or clear Documenter's style during the cycle. If you change it,
+the agent can offer the new style in
+[later handoffs](../../reference/runtime-files/#name-a-style-once-per-cycle). If
+you clear it, the agent stops offering a style. Other roles keep their saved
+choices, including Developer's locked choice.
+
+To leave the cycle's style unchanged, say the change is for Documenter only. A
+style you name in a
+[standalone documentation request](../../guides/updating-documentation/) applies
+only to Documenter. No style can override correctness or project requirements.
 
 ## Completion and recovery
 

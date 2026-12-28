@@ -35,6 +35,11 @@ function selectionText(selection) {
     + (selection.reason ? ' (' + selection.reason + ')' : '');
 }
 
+function handoffText(handoff) {
+  return 'Handoff message, saved style ' + (handoff.saved ?? 'not readable') + ': '
+    + (handoff.sentence ? 'add "' + handoff.sentence + '"' : 'leave out, ' + handoff.status + ' (' + handoff.reason + ')');
+}
+
 export function formatInvocation(result) {
   const lines = [result.role + (result.client ? ' (' + result.client + ')' : '')];
   for (const group of result.groups) {
@@ -54,6 +59,7 @@ export function formatInvocation(result) {
     lines.push('', 'User styles (' + styles.status + ' inventory): '
       + (styles.options.map(styleText).join(', ') || 'none discovered'),
     'Selected style: ' + selectionText(styles.selected), 'Style lock: ' + styles.locked);
+    if (styles.handoff.status !== 'none') lines.push(handoffText(styles.handoff));
   }
   if (result.diagnostics.length) {
     lines.push('', 'Unresolved discovery:');

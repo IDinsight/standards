@@ -1,25 +1,75 @@
+# Git hooks, run by prek (`just install` installs them; `pnpm exec prek run --all-files`
+# runs them by hand). prek reads this pre-commit-format file; Dependabot and zizmor
+# read it too.
+#
+# Hooks that can rewrite files must not touch STANDARDS as installed in this
+# repository, so each of them excludes the paths below. Prettier leaves the same
+# Markdown out through .prettierignore. Read-only checks still scan these files.
+#   ^(\.standards/|\.agents/|\.claude/skills/|\.claude/settings\.json$|
+#     \.codex/hooks\.json$|AGENTS\.md$|CLAUDE\.md$)
 repos:
-# Generic file checks
-- repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v6.0.0  # Use the revision sha / tag you want to point at
-  hooks:
-    - id: check-yaml
-      args: [ "--unsafe" ]
-    - id: end-of-file-fixer
-    - id: trailing-whitespace
+  # Generic file checks, in alphabetical order. The three that rewrite files are
+  # end-of-file-fixer, mixed-line-ending, and trailing-whitespace.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Newly added files over 500 KB, such as a stray PDF.
+      - id: check-added-large-files
+      # File names that differ only in case, which break on macOS and Windows.
+      - id: check-case-conflict
+      # Leftover `<<<<<<<` / `>>>>>>>` merge markers.
+      - id: check-merge-conflict
+      - id: check-yaml
+        args: ["--unsafe"]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(\.standards/|\.agents/|\.claude/skills/|\.claude/settings\.json$|\.codex/hooks\.json$|AGENTS\.md$|CLAUDE\.md$)
+      - id: mixed-line-ending
+        exclude: ^(\.standards/|\.agents/|\.claude/skills/|\.claude/settings\.json$|\.codex/hooks\.json$|AGENTS\.md$|CLAUDE\.md$)
+      - id: trailing-whitespace
+        exclude: ^(\.standards/|\.agents/|\.claude/skills/|\.claude/settings\.json$|\.codex/hooks\.json$|AGENTS\.md$|CLAUDE\.md$)
 
-# Detect secrets
--   repo: https://github.com/Yelp/detect-secrets
+  # Secrets: compare against the committed baseline. To refresh it after reviewing a
+  # finding, run `uvx detect-secrets@1.5.0 scan --baseline .secrets.baseline`.
+  - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0
     hooks:
-    -   id: detect-secrets
-        args: ['--baseline', '.secrets.baseline']
-        exclude: '((^|/)pnpm-lock\.yaml$|\.template\.env$)'
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+        # The lock file's package checksums look like secrets to the entropy checks.
+        exclude: ((^|/)pnpm-lock\.yaml$|\.template\.env$)
 
-# Markdown style checks
-- repo: https://github.com/DavidAnson/markdownlint-cli2
-  rev: v0.23.2
-  hooks:
-    - id: markdownlint-cli2
-      language_version: "24.15.0"
-      exclude: '^CHANGELOG\.md$'
+  # GitHub Actions: zizmor audits the workflows, this file and the Dependabot config.
+  # It runs offline unless a GitHub token is set (CI sets one), and with the strictest
+  # persona, so no finding is hidden.
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: ["--no-progress", "--persona=auditor", "."]
+        pass_filenames: false
+
+  # Local hooks. They run the tools pinned in package.json and pnpm-lock.yaml, so
+  # hooks, just recipes and CI share one set of versions.
+  - repo: local
+    hooks:
+      # Format before linting.
+      - id: prettier-markdown
+        name: prettier (Markdown)
+        entry: pnpm exec prettier --write --log-level warn
+        language: system
+        types: [markdown]
+
+      # Lints every Markdown file (see .markdownlint-cli2.yaml), whichever changed.
+      - id: markdownlint-cli2
+        name: markdownlint-cli2
+        entry: pnpm exec markdownlint-cli2
+        language: system
+        types: [markdown]
+        pass_filenames: false
+
+      - id: eslint
+        name: eslint
+        entry: pnpm exec eslint --fix
+        language: system
+        types: [javascript]

@@ -110,7 +110,8 @@ Navigator creates no saved report or score and needs no fresh assessment
 session. If you select a
 [user style](../../reference/runtime-files/#user-styles) from
 `.standards/user-styles/navigator/`, Navigator applies it for the rest of the
-conversation; name it again in a new chat. For example, if help lists `alice`,
+conversation; name it again in a new chat. Navigator doesn't save the choice for
+the cycle, so it doesn't affect other roles. For example, if help lists `alice`,
 append `Use user style alice.` to your request. Use `Use user style NONE.` to
 clear a selection. Merely listing a style does not select or apply it.
 

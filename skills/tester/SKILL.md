@@ -148,8 +148,9 @@ an LLM or embedding provider API, read
 references from `.standards/project-references/tester/` as the protocol's
 **Project References** defines, not by that rule. No reference, shipped or
 project, expands the test budget or overrides the contract. Apply a user style
-only as the protocol's **User Styles** defines: the user explicitly selects
-`.standards/user-styles/tester/<identifier>.md`, and the report persists its
+only as the protocol's **User Styles** and **Saved Style Choice** define: the
+user explicitly selects `.standards/user-styles/tester/<identifier>.md`,
+including with a style sentence in the invocation, and the report persists its
 identifier as `User Style`, `NONE` by default, and reloads it on resume. The
 user may change it during the cycle. Repository-enforced tooling and established
 conventions guide test implementation; styles do not override the contract or

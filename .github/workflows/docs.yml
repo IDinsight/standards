@@ -1,63 +1,85 @@
-name: Documentation
+name: Docs
 
+# Builds the docs site for every released version and checks its internal links. The site
+# is published to GitHub Pages from main and from release tags, only when the package
+# version on main has its release tag, so unreleased work is never published as a
+# release.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
+# A newer push to a pull request cancels its run still going. Runs that can publish
+# queue up instead, so a publish is never cut off partway.
 concurrency:
   group: docs-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: Build documentation
+    name: Build the docs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     outputs:
-      publish-ready: ${{ steps.release.outputs.ready }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Every tag and its history, for the versioned build.
           fetch-depth: 0
-          # Use current shared rendering tools for tag-triggered builds.
+          persist-credentials: false
+          # A tag push builds from main, so every version gets the current shared
+          # rendering tools.
           ref: ${{ startsWith(github.ref, 'refs/tags/') && 'main' || '' }}
-      - name: Check release tag before publishing
-        id: release
+
+      - name: Choose whether to publish
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          if git show-ref --verify --quiet "refs/tags/v$version"; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Docs publication deferred until v$version exists."
+          version="$(node -p "require('./package.json').version")"
+          publish=false
+          if [[ "$EVENT" != "pull_request" && ( "$REF" == "refs/heads/main" || "$REF" == refs/tags/* ) ]]; then
+            if git rev-parse --verify --quiet "refs/tags/v$version" > /dev/null; then
+              publish=true
+            else
+              echo "::notice::The docs site is published once v$version exists."
+            fi
           fi
-      - name: Build, check, and upload documentation
-        uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Build, check the links and package the site
+        uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
         with:
-          path: .
-          node-version: 24
-          cache: false
-          out-dir: docs/dist
           build-cmd: pnpm run docs:build:versions && pnpm run docs:check-links
+          # No Astro cache, so built assets are made fresh each run.
+          cache: false
+          node-version: 24
+          out-dir: docs/dist
+          path: .
 
   deploy:
-    name: Deploy to GitHub Pages
-    if: needs.build.outputs.publish-ready == 'true' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    name: Publish to GitHub Pages
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
+      id-token: write # lets GitHub Pages confirm the site comes from this workflow
+      pages: write # publishes the site to GitHub Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy documentation
+      - name: Publish the packaged site
         id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

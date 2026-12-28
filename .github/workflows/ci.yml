@@ -1,0 +1,180 @@
+name: CI
+
+# Runs the same commands that are run locally: every git hook, every lint recipe and
+# the tests on Node.js 24, the tests on the oldest supported Node.js, the release
+# checks, and the package build with its install test on Linux and macOS. The "Lint and
+# test" job passes only when all of them pass. Pull requests to main include
+# Dependabot's. Run the workflow by hand to test a branch with no pull request.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the run still going for it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A branch ruleset can require this one check instead of naming every job.
+  gate:
+    name: Lint and test
+    needs: [lint-and-test, test-oldest-node, release-checks, package]
+    # Without this the job is skipped when a needed job fails, and a ruleset counts a
+    # skipped check as passed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every needed job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Needed jobs ended with: $RESULTS"
+          for result in $RESULTS; do
+            if [[ "$result" != "success" ]]; then
+              echo "::error::A needed job ended with '$result'."
+              exit 1
+            fi
+          done
+
+  lint-and-test:
+    name: Lint and test (Node.js 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from packageManager in package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version: 24
+
+      # prek's hook environments (pre-commit-hooks, detect-secrets, zizmor) are rebuilt
+      # only when the hook config or the locked prek version changes.
+      - name: Cache prek hook environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/prek
+          key: prek-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'pnpm-lock.yaml') }}
+
+      - name: Install the workspace
+        run: pnpm install --frozen-lockfile
+
+      # Hooks run before the lint recipes, which write fixes, so unformatted files fail
+      # here instead of being fixed silently. The zizmor hook uses the token for its
+      # online audits.
+      - name: Run every git hook
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm exec prek run --all-files --show-diff-on-failure
+
+      - name: Run every lint recipe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm exec just lint
+
+      - name: Fail if the lint recipes changed any file
+        run: git diff --exit-code
+
+      - name: Run the tests
+        run: pnpm exec just test
+
+  test-oldest-node:
+    name: Test (Node.js 22.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          # Kept by hand: the oldest version that `engines` in package.json allows.
+          node-version: "22.12"
+
+      - name: Install the workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the tests
+        run: pnpm exec just test
+
+  # Does real work only when package.json's version differs from the latest release tag,
+  # as on a release-please pull request.
+  release-checks:
+    name: Release checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every tag and its history, to compare with the previous release.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version: 24
+
+      - name: Install the workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Check roles and upgrades against the previous release
+        run: pnpm exec just check-release
+
+  package:
+    name: Package install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      # Each system's result matters, so one failure does not cancel the others.
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version: 24
+
+      - name: Install the workspace
+        run: pnpm install --frozen-lockfile
+
+      # The release workflow builds the published package with the same recipe.
+      - name: Pack the package and test installing it
+        run: pnpm exec just build

@@ -69,7 +69,7 @@ Their content comes from those files; the introductory text comes from
 run:
 
 ```sh
-pnpm run docs:sync-reference
+just docs-reference
 ```
 
 The command also runs automatically before development and production builds. If

@@ -371,7 +371,7 @@ different state from chat history or artifact presence.
 `docs/specs/add-user-search.md` `Development`:
 `.standards/docs/development/add-user-search-by-name-and-email-20260923T150000Z-a7f3c2e9.md`
 `PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
-`PendingVerificationCadence`: `NONE`
+`PendingVerificationCadence`: `NONE` `UserStyle`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 
@@ -475,8 +475,8 @@ Options** afresh, with the role's skill identifier and the active client
 user-style files appear on the next call. Read the result as that section
 describes, including that exit status 0 does not establish complete discovery,
 and apply its rules for saved values, defaults, selectors, and locks. Its
-handoff summary does not apply; summarize the options by kind instead, omitting
-empty kinds:
+handoff summary and `userStyles.handoff` do not apply; summarize the options by
+kind instead, omitting empty kinds:
 
 - **You can choose:** options whose `selectability` is `user` or
   `assessment-required`, each with its description and a short example request
@@ -835,9 +835,10 @@ This topology is valid only for `ProjectMode: BROWNFIELD` with
 7. After a legal transition to a different workflow role, provide a concise
    copy/paste invocation for that role with **Next-Role Invocation Options**,
    unless the same user instruction already explicitly invoked it and it will
-   continue immediately. Do not emit one when the workflow remains with the same
-   role, a blocking question is unresolved, the result is
-   `AWAITING_USER_SIGNOFF`, `SIGNED_OFF`, or `CANCELLED`, or Navigator is used.
+   continue immediately; that section also says how the saved style choice then
+   applies. Do not emit one when the workflow remains with the same role, a
+   blocking question is unresolved, the result is `AWAITING_USER_SIGNOFF`,
+   `SIGNED_OFF`, or `CANCELLED`, or Navigator is used.
 8. The invocation is convenience only; `STATE.md` and role-owned artifacts
    remain authoritative. Use the active client's syntax and avoid duplicating
    authoritative workflow content unless needed for disambiguation:
@@ -879,16 +880,18 @@ mode/style catalog, infer styles from identity, or load unselected style
 contents.
 
 Read the JSON dispositions, including `catalogStatus`, group selections, option
-`selectability`, saved values/arguments, style inventory and lock, and
-diagnostics. Exit status 0 does not establish that every option is selectable or
-that a workflow gate passed. Read a referenced `selectionRules` section only
-when needed to explain an option's restrictions; this does not invoke the next
-role or authorize performing its assessment or procedure. The detailed output
-contract is in `.standards/bin/schemas/invocation-metadata.md`.
+`selectability`, saved values/arguments, style inventory and lock,
+`userStyles.handoff`, and diagnostics. Exit status 0 does not establish that
+every option is selectable or that a workflow gate passed. Read a referenced
+`selectionRules` section only when needed to explain an option's restrictions;
+this does not invoke the next role or authorize performing its assessment or
+procedure. The detailed output contract is in
+`.standards/bin/schemas/invocation-metadata.md`.
 
 Keep the base invocation from **Handoff Rules** unchanged, including its
 persisted-input directions, recovery wording, and any independent-session prefix
-and review kind. Put a compact summary beside it, separating:
+and review kind. The style sentence described below is the only addition. Put a
+compact summary beside it, separating:
 
 - **You can choose:** options whose `selectability` is `user`, with a short
   description and optional text the user can append to the invocation. Name the
@@ -918,10 +921,35 @@ helper's non-null `selector` for copy/paste examples such as
 `Use user style NONE.`. An entry with a null `selector` is inventory information
 only, not a confirmed selectable choice; use `selectorReason` to distinguish
 ambiguous names, record-syntax restrictions, and an unverified inventory. Style
-files are role-specific; never carry a style from the current role into the next
-role automatically. For conversation bindings, use only an explicit choice for
-that role still present in the conversation; a different conversation needs the
-user to name it again.
+files are role-specific: carry only the user's choice under **Saved Style
+Choice**, never a style because the current role or its record uses it.
+
+The saved choice reaches the next role as a style sentence,
+`Use user style <name>.`, at the end of the invocation. When
+`userStyles.handoff.status` is `none`, there is no saved choice, and the
+invocation and its options need no change. Otherwise, first check for a limited
+selection, which the helper cannot see: if the next role has no record yet, or
+keeps none, look in `Active Work.Request` and the current conversation for a
+selection that the user limited to that role. If there is one, leave the
+sentence out and name that selection in a short note; if only the conversation
+holds it, add that the user must repeat it in a new one. If there is none,
+follow the status:
+
+- `add`: put `sentence` at the very end of the copyable invocation, on the same
+  line, after one space.
+- `kept`, `unavailable`, or `unknown`: leave the sentence out and add one short
+  note beside the invocation. It names the style the role keeps, including a
+  locked `NONE`; or says that the role has no usable style with that name; or
+  says that the style could not be verified. For `kept`, the style is in
+  `savedValue` and the lock in `locked`.
+
+The saved choice stays in `STATE.md` in every case, so a later role can still
+receive it. When the same user instruction already invoked the next role and no
+invocation is written, still run the helper and make the same checks. Treat
+`add` as if the user had typed the sentence. Otherwise the next role uses only a
+selection limited to it or the style it already keeps, and an `unavailable`
+style does not stop its work. Ignore the result for Navigator, which receives no
+handoff.
 
 If a style is locked, report the retained identifier, including `NONE`, and omit
 change/clear suggestions. Developer's style stays locked after first plan
@@ -929,8 +957,10 @@ approval even during recovery or a revised plan; collaboration modes remain
 separately selectable. If a lock is unknown, report that change eligibility is
 unresolved. Discovered filenames may be named as inventory information, but not
 as confirmed selectable styles. Only the receiving role can establish that a
-missing record belongs to genuinely new work. A missing locked style requires
-restoration under **User Styles**, not substitution or clearing.
+missing record belongs to genuinely new work. This does not affect an `add`
+result, which already allows for a plan that Developer has not started. A
+missing locked style requires restoration under **User Styles**, not
+substitution or clearing.
 
 Omit empty categories and irrelevant alternatives. Keep small groups of
 selectable choices complete; for a long inventory, label the displayed choices
@@ -942,12 +972,14 @@ already-authorized immediate continuation to solicit choices; **Independent
 Assessment Sessions** still takes precedence.
 
 If the helper cannot run or its catalog is unavailable, provide the normal
-invocation with a brief note that optional choices could not be verified. Do not
-invent an option list or ask the user to run the helper. With a complete catalog
-but unresolved context, present only independently verified choices and qualify
-the affected values; `complete: false` need not hide usable parts of the result.
-Genuine workflow blockers still follow their existing rules. Discovery neither
-repairs framework files nor changes a selection.
+invocation with a brief note that optional choices could not be verified. Leave
+the style sentence out and, when `Active Work.UserStyle` holds a style, say that
+it could not be verified. Do not invent an option list or ask the user to run
+the helper. With a complete catalog but unresolved context, present only
+independently verified choices and qualify the affected values;
+`complete: false` need not hide usable parts of the result. Genuine workflow
+blockers still follow their existing rules. Discovery neither repairs framework
+files nor changes a selection.
 
 ### Independent Assessment Sessions
 
@@ -1713,6 +1745,12 @@ Promotion** adds entries. When it is active, read **Outstanding Obligations** in
   or repeated value is an inconsistency. Initialize and clear it under the cycle
   lifecycle rules; never carry it into a new cycle. Documentation cycles keep it
   `NONE` because they schedule no implementation or Tester assessments.
+- `UserStyle`: the user's style choice for the cycle, as a style filename such
+  as `tony.md`, or `NONE`. Set, keep, and clear it only under **Saved Style
+  Choice**. This is the only optional field. A missing field means `NONE`, so a
+  `STATE.md` from an earlier release stays valid; add the field when there is a
+  choice to save. A repeated, empty, or invalid value, or a style while no cycle
+  is active, is an inconsistency.
 
 Installation initializes `Id` and `Request` as `UNSET`; **Start a cycle** (in
 `.standards/protocol/user-decisions.md`) sets them for every cycle.
@@ -1790,7 +1828,8 @@ the frame.
    `PendingCycleMode: UNSET`, `PendingCycleRequest: UNSET`,
    `PendingCycleBlockedOn: NONE`, `Handoff.Kind: INITIAL`, unset active work,
    `Active Work.CompletionPolicy: NONE`,
-   `Active Work.PendingVerificationCadence: NONE`, and inactive recovery.
+   `Active Work.PendingVerificationCadence: NONE`,
+   `Active Work.UserStyle: NONE`, and inactive recovery.
 2. Every legal state-changing transition updates all applicable fields as
    **Handoff Rules** requires; failure and recovery, promotion, and user-control
    transitions follow their canonical sections.
@@ -1809,6 +1848,9 @@ the frame.
    `.standards/protocol/user-decisions.md` for permitted boundaries,
    preservation of assignments and obligations, and state-changing handoffs.
    Role-owned closure assessment and user sign-off remain separate actions.
+6. Saving or clearing the user's style choice under **Saved Style Choice** is a
+   coordination update, not a failure or `USER_REWORK`. It changes only
+   `Active Work.UserStyle`.
 
 `STATE.md` coordinates the workflow; it does not replace role-owned artifacts.
 Role-owned artifacts remain authoritative for their own content.
@@ -1930,11 +1972,11 @@ artifacts. A role or user may change them only through **Project Reset** (in
 `.standards/protocol/installation.md`), a legal protocol transition, or a
 protocol-required coordination update, including initializing `Active Work`,
 recording artifact paths, selecting or promoting `CycleMode`, and setting or
-clearing `PromotionReason`, `BaselineReconciliation`, `AuditTarget`, or
-`BlockedOn`. `.standards/PROTOCOL.md`, its chapters in `.standards/protocol/`,
-`.standards/bin/`, `.standards/VERSION.json`, and `.standards/INSTALLATION.json`
-are framework-owned and may be changed only by framework installation or
-upgrade.
+clearing `PromotionReason`, `BaselineReconciliation`, `AuditTarget`,
+`BlockedOn`, or `UserStyle`. `.standards/PROTOCOL.md`, its chapters in
+`.standards/protocol/`, `.standards/bin/`, `.standards/VERSION.json`, and
+`.standards/INSTALLATION.json` are framework-owned and may be changed only by
+framework installation or upgrade.
 
 ## User Styles
 
@@ -1965,8 +2007,11 @@ A role uses a user style only when the user explicitly selects one:
   do not rename user files or rewrite locked selections to work around a
   limitation. Conversation-only styles do not have record-field syntax
   restrictions.
+- A style sentence in the role's invocation, `Use user style <name>.`, is an
+  explicit selection for that role, whoever sends the message.
 - Never infer a style from the user's identity, repository ownership, prior
-  usage, another role's selection, or the mere presence of a file.
+  usage, another role's selection, `Active Work.UserStyle`, or the mere presence
+  of a file.
 - If a selection does not resolve to exactly one available file, stop and ask
   the user to choose an available style or clear the selection; never substitute
   another.
@@ -1984,11 +2029,46 @@ record and reload it on resume: Developer's development plan, Tester's
 verification report, Reviewer's review reports, Documenter's documentation
 record, and Synchronizer's synchronization record. Scoper, Architect, Auditor,
 and Navigator have no record for it, so their selection lasts only for the
-current conversation and the user names it again when resuming. The user may
-change or clear a selection at any time, except that Developer locks its
-selection when the user first approves the development plan. If a persisted
-selection's file is missing on resume, stop and ask the user to restore it or,
-when the selection is not locked, to choose another or clear it.
+current conversation. When the same role resumes in a new conversation without a
+style sentence, the user names the style again. The user may change or clear a
+selection at any time, except that Developer locks its selection when the user
+first approves the development plan. If a persisted selection's file is missing
+on resume, stop and ask the user to restore it or, when the selection is not
+locked, to choose another or clear it.
+
+### Saved Style Choice
+
+`Active Work.UserStyle` holds the user's style choice for the cycle, so the user
+names a style once and **Next-Role Invocation Options** offers it to each later
+role. An **open selection** is an explicit choice that the user does not limit
+to one role, such as `Use user style tony.` or a style sentence. A **limited
+selection** names one role or says that it is only for the current one.
+
+While a cycle is active, any invoked workflow role saves an open selection
+before its other work, even when another role owns the current state:
+
+- **A style:** apply it as above and set `UserStyle` to the filename of the one
+  matching file in the role's own folder, such as `tony.md`.
+- **`NONE`:** set `UserStyle` to `NONE`, and clear the role's own selection
+  unless it is locked.
+- **Developer's style is locked:** keep the locked style, say so, and still save
+  the open selection, including `NONE`, for later roles.
+- **Not exactly one matching file:** stop and ask as above, and leave
+  `UserStyle` unchanged. If the user's answer keeps the name for the cycle, save
+  it as typed, adding `.md` when it is missing.
+
+Nothing else changes the field during a cycle. A limited selection applies only
+to its role and stays in that role's record or conversation, or in the saved
+request. Help, a choice made in Navigator, a style reloaded from a record, a
+style file that exists, and a style sentence that the user deleted all leave the
+field unchanged. So do handoffs, failure, recovery, rework, promotion, and a
+completion-policy change. **Start a cycle** sets the field, and **Sign off** and
+**Cancel an active cycle** clear it (all in
+`.standards/protocol/user-decisions.md`).
+
+A role never applies `UserStyle` to its own work. Without a selection in its
+invocation, conversation, or record, or one limited to it in the saved request
+or scope, it uses no user style and does not mention the field.
 
 ## Project References
 
@@ -2049,8 +2129,8 @@ Auditor, and Navigator keep no such list.
 Use these terms consistently across all skills, and likewise the names defined
 in other sections, such as the handoff kinds (failure, forward, resume, and
 promotion handoffs), expedited cycle, recovery frame, outstanding obligation,
-active work, cycle mode, user style, project reference, runtime tools, and
-project reset:
+active work, cycle mode, user style, saved style choice, project reference,
+runtime tools, and project reset:
 
 - **completed scope**: scope artifact that passed Scoper's completion gate; it
   does not imply separate user approval unless the project adds such a gate.

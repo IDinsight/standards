@@ -56,8 +56,9 @@ cycle.
    standard guarantee is now required. Persist the same reason in
    `Active Work.PromotionReason`.
 3. Preserve cycle `Id`, the current `Request` (including a change made by the
-   rework that authorized promotion), and role-owned artifacts. Do not fabricate
-   `Scope` or `Architecture`.
+   rework that authorized promotion), the saved style choice in
+   `Active Work.UserStyle`, and role-owned artifacts. Do not fabricate `Scope`
+   or `Architecture`.
 4. Auditor establishes or refreshes context without laundering tentative
    expedited work into pre-existing baseline. It distinguishes pre-cycle
    baseline from active-cycle changes using authoritative evidence, and material

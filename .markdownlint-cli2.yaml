@@ -1,0 +1,36 @@
+# markdownlint-cli2 settings: one config for every Markdown file.
+
+# Lint every Markdown file git tracks or would track. The hook passes no file names
+# (`pass_filenames: false`), so files not yet added to git are linted too.
+gitignore: true
+globs:
+  - "**/*.md"
+
+# release-please writes CHANGELOG.md with blank lines markdownlint rejects, and
+# would undo any fix at the next release.
+ignores:
+  - CHANGELOG.md
+
+# Never rewrite files; formatting is Prettier's job.
+fix: false
+
+config:
+  default: true
+
+  # Line length: 80 columns, except in tables, which cannot be wrapped.
+  MD013:
+    tables: false
+
+  # Single top-level heading: skill templates show the record's own top-level
+  # heading below the template's title.
+  MD025: false
+
+  # Trailing punctuation in headings: allowed, as in `# S.T.A.N.D.A.R.D.S.`.
+  MD026: false
+
+  # Emphasis used as a heading: records and templates use bold lines as field labels.
+  MD036: false
+
+  # First line is a top-level heading: files that start with a managed block or are
+  # fragments (CLAUDE.md, AGENTS.md, the pull request template) do not.
+  MD041: false

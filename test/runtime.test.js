@@ -12,9 +12,11 @@ import { stopMessage } from '../runtime/hook.mjs';
 import { runCheck } from '../runtime/check.mjs';
 import { resetProject } from '../lib/reset.js';
 import { uninstallProject } from '../lib/uninstaller.js';
-import { writeNew } from '../runtime/lib/core.mjs';
+import { blankFieldValues, fieldPairs, fieldSpans, withoutComments, wrappedValue, writeNew } from '../runtime/lib/core.mjs';
 import { parseState } from '../runtime/lib/state.mjs';
-import { fixedPath, provenanceBlock, recordSection, scanArtifacts } from '../runtime/lib/records.mjs';
+import {
+  canRecordStyleName, fixedPath, isUnfilledHeaderValue, provenanceBlock, recordSection, scanArtifacts,
+} from '../runtime/lib/records.mjs';
 
 const read = (root, relative) => readFile(path.join(root, relative), 'utf8');
 async function write(root, relative, value) {
@@ -327,6 +329,18 @@ test('documentation acceptance coverage is checked by each included evidence own
     hasProblem(hook, /is COMPLETE but does not account for AC-002/);
     await write(root, file, complete);
   }
+}));
+
+test('a saved style name cannot supply missing acceptance evidence', () => project(async (root) => {
+  const { DOCUMENTING: file } = await documentationCycle(root, 'DOCUMENTING');
+  await fillHeader(root, file, { 'User Style': 'AC-002' });
+  const record = await read(root, file);
+  assert.match(record, /`User Style`:\s*`AC-002`/);
+  await write(root, file, record.replace(/^AC-002: .*$/m, ''));
+
+  const result = await check(root);
+  assert.equal(result.code, 1);
+  assert.deepEqual(messages(result), [`${file}: is COMPLETE but does not account for AC-002.`]);
 }));
 
 test('documentation acceptance preserves identity and demands architecture coverage', () => project(async (root) => {
@@ -1102,6 +1116,19 @@ test('id next counts current, retired, and last-committed identifiers', () => pr
   await write(root, scope, `${base}\n- \`AC-001\`: One.\n`);
   assert.equal((await tool(root, 'id', 'next', 'AC', scope)).stdout.trim(), 'AC-007');
 }, { withGit: true }));
+
+test('id next ignores the number in a saved style name', () => project(async (root) => {
+  await startCycle(root, { state: 'DOCUMENTING' });
+  const file = await init(root, 'DOCUMENTATION');
+  await fillHeader(root, file, { 'User Style': 'DOC-100' });
+  const record = await read(root, file);
+  assert.match(record, /`User Style`:\s*`DOC-100`/);
+  await write(root, file, `${record}\n## Discrepancies\n\n### DOC-001 — Missing example\n`);
+
+  const next = await tool(root, 'id', 'next', 'DOC', file);
+  assert.equal(next.code, 0, next.stderr);
+  assert.equal(next.stdout.trim(), 'DOC-002');
+}));
 
 test('id next ignores references into other records and checks the record type', () => project(async (root) => {
   const id = await startCycle(root, { state: 'REVIEWING_IMPLEMENTATION' });
@@ -2277,6 +2304,27 @@ test('check reports unreadable workflow files instead of crashing', () => projec
   assert.ok(result.notes.some((note) => note.includes('Could not read notes/private.md')), result.notes.join('\n'));
 }));
 
+test('comment marks inside a style filename survive removal of surrounding comments', () => {
+  const text = '<!-- `UserStyle`: `other.md` -->\n`UserStyle`: <!-- chosen file --> `tony<!--literal-->.md`';
+  assert.deepEqual(fieldPairs(withoutComments(text)), [['UserStyle', 'tony<!--literal-->.md']]);
+});
+
+test('a wrapped filename keeps the space after a line break and drops the outer padding', () => {
+  const [[, code]] = fieldSpans('`UserStyle`: `` `title`\r\n draft.md\r\n``');
+  assert.equal(wrappedValue(code), '`title`  draft.md');
+});
+
+test('a blank line cannot join two paragraphs into a style filename', () => {
+  assert.match(wrappedValue('my\n  \nstyle.md'), /[\r\n]/);
+});
+
+test('a heading in a field value stays hidden without moving the next section', () => {
+  const text = '`UserStyle`: `x ## Handoff.md`\n\n## Handoff\n';
+  const outline = blankFieldValues(text);
+  assert.equal(outline.indexOf('## Handoff'), text.lastIndexOf('## Handoff'));
+  assert.ok(outline.startsWith('`UserStyle`:'));
+});
+
 test('STATE.md accepts backticks in values, a byte order mark, and fields in any order', () => project(async (root) => {
   await standardCycle(root);
   await editState(root, (text) => `\uFEFF${text
@@ -2890,6 +2938,16 @@ test('a merge conflict in a cycle record stops the check with its own message', 
   await git(root, 'merge', '-q', 'other');
   assert.deepEqual(messages(await check(root)), [`${report}: has an unresolved merge conflict. Stop and ask the user to resolve it.`]);
 }, { withGit: true }));
+
+test('a bar without spaces is readable in an existing header and forbidden in a new style name', () => {
+  assert.equal(isUnfilledHeaderValue('team|compact'), false);
+  assert.equal(canRecordStyleName('team|compact'), false);
+});
+
+test('a style with an angle-bracket placeholder as its stem can use its full filename', () => {
+  assert.equal(canRecordStyleName('<formal>'), false);
+  assert.equal(canRecordStyleName('<formal>.md'), true);
+});
 
 test('completion policy, verification scheduling, and assessment fields are required, unique, and concrete', () => project(async (root) => {
   const { plan, report } = await standardCycle(root);

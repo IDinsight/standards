@@ -263,9 +263,59 @@ export async function committedText(root, relative, maxBytes) {
 // Every `Name`: `value` pair in a piece of Markdown, in order. Each value is a
 // Markdown code span, so it may use more backticks to hold a backtick, as in
 // `Request`: ``Add a `--json` flag``.
+const FIELD_PAIR = /`([A-Za-z][A-Za-z ]*)`:\s*(`+)(?!`)([\s\S]*?)(?<!`)\2(?!`)/g;
 export function fieldPairs(text) {
-  return [...text.matchAll(/`([A-Za-z][A-Za-z ]*)`:\s*(`+)(?!`)([\s\S]*?)(?<!`)\2(?!`)/g)]
-    .map((match) => [match[1], /^ [\s\S]*\S[\s\S]* $/.test(match[3]) ? match[3].slice(1, -1) : match[3]]);
+  return fieldSpans(text).map(([name, code]) => [name, withoutPadding(code)]);
+}
+
+// The same pairs, with everything between the backticks of each value.
+export function fieldSpans(text) {
+  return [...text.matchAll(FIELD_PAIR)].map((match) => [match[1], match[3]]);
+}
+
+// A code span may have one space of padding on each side, which separates a
+// backtick in the value from the backticks around it.
+function withoutPadding(code) {
+  return /^ [\s\S]*\S[\s\S]* $/.test(code) ? code.slice(1, -1) : code;
+}
+
+// The value of a code span that may continue on the next line. Markdown reads a
+// line break as one space and keeps the spaces on both sides of it. The break
+// can stand for a padding space, so join the lines before removing the padding.
+// A blank line ends a code span, so a break before one stays in the value.
+export function wrappedValue(code) {
+  return withoutPadding(code.replace(/\r?\n(?![ \t]*\r?\n)/g, ' '));
+}
+
+// The text without its comments. Comment marks inside a field's value, as in
+// `tony<!--draft-->.md`, belong to the value and stay. A field is therefore
+// matched whole, including any comments between its label and its value.
+const COMMENT = /<!--(?:(?!-->)[\s\S])*-->/g;
+const FIELD_OR_COMMENT = new RegExp(
+  `(\`[A-Za-z][A-Za-z ]*\`:)((?:\\s|${COMMENT.source})*)((\`+)(?!\`)[\\s\\S]*?(?<!\`)\\4(?!\`))|${COMMENT.source}`, 'g');
+export function withoutComments(text) {
+  return text.replace(FIELD_OR_COMMENT, (match, label, gap, value) => (
+    label ? `${label} ${value}` : ''));
+}
+
+// A copy of the text, with the same length, that has spaces in place of every
+// value fieldPairs reads. Search it for headings, labels, and list items, which
+// a value may also contain, then use the positions found in the original text.
+// With a field name, only the values of that field become spaces.
+export function blankFieldValues(text, field) {
+  return text.replace(FIELD_PAIR, (match, name) => (
+    field === undefined || name === field ? `\`${name}\`:`.padEnd(match.length) : match));
+}
+
+// The text left after removing every pair that fieldPairs reads. A label still
+// present here has no readable value: it is empty or not in backticks.
+export function withoutFieldPairs(text) {
+  return text.replace(FIELD_PAIR, '\n');
+}
+
+// Whether a user-style file name without its `.md` can identify a style.
+export function validStyleId(id) {
+  return Boolean(id) && !['.', '..', 'NONE'].includes(id) && !/[/\\\r\n\0]/.test(id);
 }
 
 // Remove a UTF-8 byte order mark, which some editors add.

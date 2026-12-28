@@ -126,6 +126,12 @@ locks at first plan approval, even though its collaboration mode can still
 change. If options cannot be verified, the handoff says so and keeps the normal
 invocation.
 
+If you chose a user style for the cycle, the invocation ends with a sentence
+such as `Use user style tony.` You can change or delete it before you send the
+invocation. When the next role can't use that style or already has its own, the
+handoff leaves the sentence out and says why. See
+[Name a style once per cycle](../../reference/runtime-files/#name-a-style-once-per-cycle).
+
 ### Independent assessment chats
 
 Handoffs to Tester and Reviewer require separate conversations:
@@ -171,9 +177,9 @@ conclusions still apply.
 
 Sign-off ends the cycle in `SIGNED_OFF`. Retained cancellation ends it in
 `CANCELLED`. Both leave the previous active-work record available and reset
-cycle mode to `UNSET`. The previous completion policy stays with that record.
-New work starts a new cycle, with a fresh policy choice, rather than reopening
-the old one.
+cycle mode to `UNSET`. The previous completion policy stays with that record,
+and your user style choice for the cycle is cleared. New work starts a new
+cycle, with a fresh policy choice, rather than reopening the old one.
 
 Greenfield cancellation can instead reset the workflow if no implementation has
 been created. The agent previews `standards reset` and waits for your explicit

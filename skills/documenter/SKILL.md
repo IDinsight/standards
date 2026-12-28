@@ -164,8 +164,9 @@ persisted progress.
 ## Documentation Styles
 
 Always load [`styles/universal.md`](styles/universal.md). Apply a user style
-only as the protocol's **User Styles** defines: the user explicitly selects
-`.standards/user-styles/documenter/<identifier>.md`, and the record persists its
+only as the protocol's **User Styles** and **Saved Style Choice** define: the
+user explicitly selects `.standards/user-styles/documenter/<identifier>.md`,
+including with a style sentence in the invocation, and the record persists its
 identifier as `User Style`, `NONE` by default, and reloads it on resume. If a
 selection is invalid or unavailable, persist the blocker and ask for an
 available selection, restoration, or explicit clearing to `NONE`. The user may

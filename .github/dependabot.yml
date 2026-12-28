@@ -1,26 +1,50 @@
+# Dependabot keeps the repo's pinned versions current: the workspace's packages and
+# tools in package.json, docs/package.json and pnpm-lock.yaml (npm), the remote hook
+# revs in .pre-commit-config.yaml (pre-commit) and the action SHAs in the workflows
+# (github-actions). Pins it cannot update carry a "Kept by hand" comment where they are
+# set.
+#
+# Each ecosystem is checked monthly and its updates arrive as one pull request. A new
+# release waits 7 days (the minimum zizmor accepts) before Dependabot proposes it.
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    # One pull request for all action updates.
+  - package-ecosystem: github-actions
+    commit-message:
+      prefix: ci(deps)
+    cooldown:
+      default-days: 7
+    directory: /
     groups:
       github-actions:
         patterns: ["*"]
-
-  - package-ecosystem: "npm"
-    directory: "/"
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    # One pull request for minor and patch updates. Major updates stay separate.
+      interval: monthly
+
+  - package-ecosystem: npm
+    commit-message:
+      prefix: build(deps)
+    cooldown:
+      default-days: 7
+    directory: /
     groups:
-      npm-minor-patch:
-        update-types: ["minor", "patch"]
-    # The eval harness's judge calls go through the Anthropic SDK, so it is
-    # updated by hand between eval suites, after `pnpm evals selftest` and
-    # `pnpm evals preflight --execute`.
+      npm:
+        patterns: ["*"]
     ignore:
+      # The eval harness's judge calls go through the Anthropic SDK, so it is updated by
+      # hand between eval suites, after `pnpm evals selftest` and
+      # `pnpm evals preflight --execute`.
       - dependency-name: "@anthropic-ai/sdk"
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: pre-commit
+    commit-message:
+      prefix: build(deps)
+    cooldown:
+      default-days: 7
+    directory: /
+    groups:
+      pre-commit:
+        patterns: ["*"]
+    schedule:
+      interval: monthly

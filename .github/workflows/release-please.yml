@@ -1,34 +1,41 @@
 name: Release Please
 
+# Keeps a release pull request open with the next version and its CHANGELOG.md entry,
+# worked out from the Conventional Commit messages that reach main. Merging it bumps the
+# version in package.json, tags vX.Y.Z and creates the GitHub release, which starts the
+# Release workflow.
+#
+# Settings are in release-please-config.json; .release-please-manifest.json holds the
+# version of the latest release.
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+# The job token is not used: release-please works through the token below.
+permissions: {}
 
+# Runs queue up instead of cancelling each other, since a cancelled run could leave
+# the release pull request half updated.
 concurrency:
-  # One queue per workflow+branch. On this workflow that's always
-  # "Release Please-refs/heads/main", so pushes to main serialize.
   group: ${{ github.workflow }}-${{ github.ref }}
-
-  # false = let an in-flight run finish before the next starts.
-  # true would cancel it mid-run and risk a half-updated release PR.
   cancel-in-progress: false
 
 jobs:
   release-please:
+    name: Release Please
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
+    # Holds the token below, so that only main can use it.
+    environment: release-please
     steps:
       - name: Run Release Please
-        id: release
-        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
+          # A fine-grained personal access token for this repo with read and write
+          # access to contents, issues (for labels) and pull requests. Pull requests
+          # and releases made with the job token start no workflows, so neither CI on
+          # the release pull request nor the npm release would run.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN_STANDARDS }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

@@ -279,9 +279,12 @@ development steps and revisit previously tested work. See
 ## User style
 
 A Markdown file of your personal preferences for one role, kept at
-`.standards/user-styles/<role>/<name>.md`. A role applies it only when you
-select it by name, and only to discretionary choices. See
-[user styles](../runtime-files/#user-styles).
+`.standards/user-styles/<role>/<name>.md`. Select it by name to guide decisions
+the role can make itself. A
+[handoff](../runtime-files/#name-a-style-once-per-cycle) can offer the style you
+chose for the cycle if the next role can select a file with the same name. The
+role keeps any style you already chose for it. Developer also keeps a locked
+`NONE`.
 
 ## Verification cadence
 

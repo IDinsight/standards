@@ -1,3 +1,17 @@
+# Files Prettier leaves as they are.
+
+# Written by release-please, which would undo any formatting at the next release.
+CHANGELOG.md
+
+# STANDARDS as installed in this repository: copies of the framework, plus the
+# workflow state and records that the roles write. Their sources in protocol/,
+# runtime/, skills/, and templates/ are formatted.
+/.agents/
+/.claude/skills/
+/.standards/
+/AGENTS.md
+/CLAUDE.md
+
 # The eval archive's folders (see evals/README.md), which git does not track:
 # never reformat them. A fixture runs only if it builds byte for byte as
 # reviewed, and the judge prompts reach the judge word for word.
@@ -5,6 +19,7 @@ evals/catalog/
 evals/fixtures/
 evals/harness/
 evals/references/
+
 # Local eval output, ignored only by evals/.gitignore (which prettier does not
 # read): saved run records, never reformatted.
 evals/runs/

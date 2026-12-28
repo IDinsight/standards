@@ -107,10 +107,12 @@ Load project references from `.standards/project-references/architect/` as the
 protocol's **Project References** defines, and name in the design any project
 reference that a downstream role should load.
 
-Apply a user style only as the protocol's **User Styles** defines: the user
-explicitly selects `.standards/user-styles/architect/<identifier>.md`. Architect
-has no record for the selection, so it lasts for the current conversation, and
-the user names it again when resuming. A style never changes the template's
+Apply a user style only as the protocol's **User Styles** and **Saved Style
+Choice** define: the user explicitly selects
+`.standards/user-styles/architect/<identifier>.md`, including with a style
+sentence in the invocation. Architect has no record for the selection, so it
+lasts for the current conversation. When Architect resumes in a new one without
+a style sentence, the user names it again. A style never changes the template's
 required shape or a technical decision.
 
 ## Mode Selection

@@ -8,6 +8,7 @@
 `CompletionPolicy`: `NONE` `Id`: `UNSET` `Request`: `UNSET` `Scope`: `NONE`
 `Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`: `NONE`
+`UserStyle`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 

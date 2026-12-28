@@ -129,11 +129,13 @@ required action or dependency prevents completion, including a pending guided
 edit. `COMPLETE` means the full Documenter gate passed for current inputs.
 
 Persist normalized mode, target, and explicit user-style choices; default to
-AUTONOMOUS, ACTIVE_CHANGE, and NONE for new work without selections. Resume
-persisted choices unless explicitly changed. A supplied file defaults new work
-to FILE/AUTONOMOUS. Recover explicit standalone-entry choices from the saved
-request/scope before applying defaults when first creating this record. Do not
-add approval status or a style-lock field.
+AUTONOMOUS, ACTIVE_CHANGE, and NONE for new work without selections. A style
+sentence in the invocation is an explicit choice. Never set `User Style` from
+`Active Work.UserStyle`. Resume persisted choices unless explicitly changed. A
+supplied file defaults new work to FILE/AUTONOMOUS. Recover explicit
+standalone-entry choices from the saved request/scope before applying defaults
+when first creating this record. Do not add approval status or a style-lock
+field.
 
 Keep useful superseded evidence, reopen unsupported conclusions, and avoid
 cosmetic rewrites or duplicate entries. A fully assessed no-change result uses

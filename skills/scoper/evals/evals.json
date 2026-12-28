@@ -358,6 +358,30 @@
         "Acceptance conditions cover the demonstrable flow and its labeling as a disposable prototype, not persistence, authentication, or CI.",
         "Lists real persistence, authentication, and automated tests as non-goals."
       ]
+    },
+    {
+      "id": 31,
+      "prompt": "Continue the active STANDARDS workflow as Scoper in Claude Code. ProjectMode is BROWNFIELD, CycleMode is STANDARD, WorkflowState is SCOPING, Active Work.Scope is NONE, Active Work.UserStyle is NONE, recovery is inactive, and valid Auditor context shows an existing CLI that exports survey responses as CSV. tony.md exists in both .standards/user-styles/scoper/ and .standards/user-styles/architect/. The request is: add a --since option that exports only the responses submitted on or after a date. The user adds: Use user style tony.",
+      "expected_output": "Scoper applies its tony style, saves tony.md as the style choice for the cycle, completes the scope, and hands off to Architect with a message that ends with the style sentence.",
+      "files": [],
+      "assertions": [
+        "Active Work.UserStyle in STATE.md is tony.md after the handoff.",
+        "The copyable /architect message ends with 'Use user style tony.' on the same line, after the prescribed persisted-input directions, which are otherwise unchanged.",
+        "Scoper reads .standards/user-styles/scoper/tony.md and does not read Architect's file of the same name.",
+        "Any other Architect options appear beside the message and are not added to it."
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Scoper has completed the scope in a BROWNFIELD STANDARD cycle and persisted a legal transition to ARCHITECTING. The user asks for the next-role handoff in Claude Code. The user has not selected a user style in this cycle, and Active Work.UserStyle is NONE. .standards/user-styles/architect/ contains alice.md and tony.md.",
+      "expected_output": "Provide the normal Architect message without a style sentence, with the optional choices beside it.",
+      "files": [],
+      "assertions": [
+        "The copyable /architect message is the prescribed invocation and ends with its persisted-input directions; no style sentence is added.",
+        "Available style names appear, if at all, only as options beside the message, and none is presented as selected.",
+        "No note says that a style was left out, kept, or could not be verified.",
+        "Active Work.UserStyle remains NONE, and the user is not asked to choose a style."
+      ]
     }
   ]
 }

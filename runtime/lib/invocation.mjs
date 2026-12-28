@@ -4,9 +4,9 @@ import { access, lstat, readFile, readdir, realpath, stat } from 'node:fs/promis
 import { constants } from 'node:fs';
 import path from 'node:path';
 
-import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, withoutBom } from './core.mjs';
+import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, exists, validStyleId, withoutBom } from './core.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, omittedDocumentationRecord, requiredCompletionPhases } from './completion.mjs';
-import { fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
+import { canRecordStyleName, fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
 import { field, modeFromFile, parseState, stateSection, validateState } from './state.mjs';
 import { compileInvocationSchema } from './invocation-schema.mjs';
 
@@ -243,15 +243,22 @@ function oneHeader(pairs, name) {
 
 function contextReader(root, report, resolveGroup, catalog) {
   const catalogs = new Map([[catalog.role, Promise.resolve(catalog)]]);
+  let stateFilePromise;
   let statePromise;
   let modePromise;
   const records = new Map();
-  async function state() {
-    statePromise ??= (async () => {
+  // STATE.md with only its structure checked. state() adds the workflow rules.
+  async function stateFile() {
+    stateFilePromise ??= (async () => {
       const text = await boundedFile(root, '.standards/STATE.md');
       if (/^(<<<<<<< |>>>>>>> )/m.test(text)) throw new Error('STATE.md has merge conflicts');
-      const result = validateState(text);
-      const parsed = parseState(text);
+      return { text, result: validateState(text), parsed: parseState(text) };
+    })();
+    return stateFilePromise;
+  }
+  async function state() {
+    statePromise ??= (async () => {
+      const { text, result, parsed } = await stateFile();
       const kind = field(stateSection(text, 'Handoff'), 'Kind', '.standards/STATE.md');
       if (!HANDOFF_KINDS.has(kind)) throw new Error('Invalid Handoff.Kind');
       const terminal = TERMINAL_STATES.has(result.workflowState);
@@ -284,7 +291,8 @@ function contextReader(root, report, resolveGroup, catalog) {
     });
     return modePromise;
   }
-  async function record(binding) {
+  // The active cycle's fixed path for a record. The file may not exist yet.
+  async function recordPath(binding) {
     const current = await state();
     if (current.id === 'UNSET' || current.terminal) throw new Error('No active cycle record');
     let kind = binding.reviewKind ?? null;
@@ -302,6 +310,10 @@ function contextReader(root, report, resolveGroup, catalog) {
       // Match the checker's POSIX path semantics; still read only the fixed record.
       if (reference !== 'NONE' && path.posix.normalize(reference) !== file) throw new Error('Active Work.Development does not match the current-cycle path');
     }
+    return { current, kind, file };
+  }
+  async function record(binding) {
+    const { current, kind, file } = await recordPath(binding);
     if (!records.has(file)) records.set(file, (async () => {
       const text = await boundedFile(root, file);
       if (/^(<<<<<<< |>>>>>>> )/m.test(text)) throw new Error(file + ': unresolved merge conflicts');
@@ -370,15 +382,37 @@ function contextReader(root, report, resolveGroup, catalog) {
       return unresolved('unknown', reason);
     }
   }
-  return (binding) => {
+  const fact = (binding) => {
     const key = JSON.stringify(binding);
     if (!cache.has(key)) cache.set(key, read(binding));
     return cache.get(key);
   };
-}
-
-function validStyleId(id) {
-  return Boolean(id) && !['.', '..', 'NONE'].includes(id) && !/[/\\\r\n\0]/.test(id);
+  // The style file the user chose for the cycle. The next two functions report
+  // no diagnostic, because they affect only the handoff result.
+  async function savedStyle() {
+    try {
+      if (!await exists(root, '.standards/STATE.md')) return unresolved('none', 'No saved workflow state');
+      const { parsed } = await stateFile();
+      // validateState accepts a style only while a cycle is active. Stop here
+      // when there is none, so a damaged MODE.md changes nothing for the user.
+      if (parsed.active.userStyle === 'NONE') return unresolved('none', 'No style saved for the cycle');
+      await state();
+      return known(parsed.active.userStyle, '.standards/STATE.md');
+    } catch (error) {
+      return unresolved('unknown', message(error));
+    }
+  }
+  // Whether the role has started its record. A plan path in STATE.md without a
+  // file is a lost plan, which is different from a plan that was never started.
+  async function recordStarted(binding) {
+    const { current, file } = await recordPath(binding);
+    if (await exists(root, file)) return true;
+    if (binding.artifact === 'DEVELOPMENT' && current.parsed.active.development !== 'NONE') {
+      throw new Error('Active Work.Development names a missing file: ' + file);
+    }
+    return false;
+  }
+  return { fact, savedStyle, recordStarted };
 }
 
 function matchingStyles(options, value) {
@@ -424,6 +458,35 @@ async function styleInventory(root, role, report, persisted) {
   return result;
 }
 
+// Whether the message that hands work to this role carries the style the user
+// chose for the cycle. The first matching case decides. PROTOCOL.md says how an
+// agent uses the result.
+async function styleHandoff({ context, binding, styles, savedValue, locked }) {
+  const saved = await context.savedStyle();
+  const result = (status, reason = null, sentence = null) => ({ status, saved: saved.value, sentence, reason });
+  if (saved.status === 'none') return result('none');
+  if (saved.status !== 'known') return result('unknown', saved.reason);
+  if (binding.kind === 'record') {
+    let started;
+    try { started = await context.recordStarted(binding); } catch (error) { return result('unknown', message(error)); }
+    if (started) {
+      if (savedValue.status !== 'known') return result('unknown', savedValue.reason);
+      if (locked === 'unknown') return result('unknown', 'The style lock in the record cannot be read');
+      if (locked === 'true') return result('kept', 'The style in the record is locked: ' + savedValue.value);
+      if (savedValue.value !== 'NONE') return result('kept', 'The record already has a style: ' + savedValue.value);
+    }
+  }
+  if (styles.status !== 'complete') return result('unknown', 'The available styles cannot be fully read');
+  // Compare whole file names. A typed name matches more loosely, so `tony.md`
+  // could also find `tony.md.md`.
+  const option = styles.options.find((item) => item.id + '.md' === saved.value);
+  if (!option) return result('unavailable', 'No ' + saved.value + ' in ' + styles.directory);
+  let problem = option.selectorReason;
+  if (!problem && binding.kind === 'record' && !canRecordStyleName(option.selector)) problem = 'no record-compatible name';
+  if (problem) return result('unavailable', saved.value + ' cannot be selected: ' + problem);
+  return result('add', null, 'Use user style ' + option.selector + '.');
+}
+
 function selectability(option, condition, lock, stateSelection) {
   if (condition === 'false') return 'unavailable';
   if (condition === 'unknown') return 'unknown';
@@ -464,7 +527,8 @@ export async function discoverInvocation(root, role, options = {}) {
       })());
       return stateCache.get(id);
     }
-    const fact = contextReader(root, report, resolveState, catalog);
+    const context = contextReader(root, report, resolveState, catalog);
+    const { fact } = context;
     for (const group of catalog.groups) {
       const { savedValue: binding, savedArgument: argumentBinding, lockedWhen, options: choices, ...definition } = group;
       const stateSelection = await resolveState(group.id);
@@ -518,7 +582,8 @@ export async function discoverInvocation(root, role, options = {}) {
         report('invalid-saved-style', styles.directory, selected.reason);
       } else selected = { ...savedValue, value: candidates[0].id };
     }
-    result.userStyles = { ...styles, savedValue, selected, locked };
+    const handoff = await styleHandoff({ context, binding: catalog.userStyles.savedValue, styles, savedValue, locked });
+    result.userStyles = { ...styles, savedValue, selected, locked, handoff };
     result.complete = diagnostics.length === 0;
   } catch (error) {
     report('catalog-error', role, message(error));

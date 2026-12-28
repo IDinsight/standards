@@ -26,10 +26,11 @@ $documenter Create docs/usage.md for analysts. Use GUIDED mode and user style
 concise. Edit only that guide and describe the current CLI behavior.
 ```
 
-The agent saves those choices and initializes the cycle in `AUDITING`. It gives
-you the Auditor invocation before any documentation edits. Follow each handoff;
-starting a cycle does not automatically run the roles. A bare invocation without
-an assignment does not invent work.
+The agent saves those choices and initializes the cycle in `AUDITING`. The user
+style applies only to Documenter, not to the other roles in the cycle. The agent
+gives you the Auditor invocation before any documentation edits. Follow each
+handoff; starting a cycle does not automatically run the roles. A bare
+invocation without an assignment does not invent work.
 
 ## Follow the documentation route
 

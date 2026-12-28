@@ -12,7 +12,9 @@ ENV/
 env.bak/
 venv.bak/
 
-# JavaScript dependencies
+# JavaScript dependencies, packed package and tool caches
+.eslintcache
+dist/
 node_modules/
 
 # MacOS system files

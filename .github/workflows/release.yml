@@ -1,0 +1,95 @@
+name: Release
+
+# Publishes the package to npm when release-please publishes a GitHub release. The build
+# job checks that the release tag matches the package version, packs the package and
+# tests installing it. The publish job then waits for approval, because the `npm`
+# environment in the repository's settings requires a reviewer. It uploads the packed
+# file with npm trusted publishing, so no npm token is stored anywhere. npm trusts this
+# workflow only in the `npm` environment.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+# A release is never canceled partway; a second run for the same tag waits instead.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # A release event checks out the commit of the release's tag.
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # No cache: a release never reuses files that other workflow runs wrote.
+          package-manager-cache: false
+
+      - name: Check that the tag is v plus the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::Release tag $TAG does not match the package version $version (expected v$version)."
+            exit 1
+          fi
+
+      - name: Install the workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Pack the package and test installing it
+        run: pnpm exec just build
+
+      - name: Keep the packed package for the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: dist
+          path: dist/
+          # Longer than the 30 days that GitHub waits for an approval.
+          retention-days: 35
+
+  publish:
+    name: Publish to npm
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@idinsight/standards
+    permissions:
+      id-token: write # lets npm confirm that this workflow is the trusted publisher
+    steps:
+      - name: Get the packed package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      # Trusted publishing needs npm 11.5.1 or newer, which Node.js 24 includes.
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # npm adds a provenance statement on its own for a public repository.
+      - name: Publish to npm
+        run: npm publish ./dist/*.tgz
