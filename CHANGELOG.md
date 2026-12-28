@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/IDinsight/standards/compare/v0.15.2...v0.16.0) (2026-12-28)
+
+
+### Features
+
+* carry the selected user style across role handoffs ([#115](https://github.com/IDinsight/standards/issues/115)) ([9edcb44](https://github.com/IDinsight/standards/commit/9edcb446831a9ba5bf9460c9837bba1fad5d2acd))
+
 ## [0.15.2](https://github.com/IDinsight/standards/compare/v0.15.1...v0.15.2) (2026-12-04)
 
 
