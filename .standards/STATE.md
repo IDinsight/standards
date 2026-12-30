@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -53,7 +53,9 @@ separately from project memory in the acceptance criteria, implementation plan
 and verification evidence.`
 `Scope`:
 `.standards/docs/scope/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
-`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
+`Architecture`:
+`.standards/docs/specs/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
+`Development`: `NONE` `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
 `NONE` `UserStyle`: `tony.md`
 
@@ -67,8 +69,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`The scope is complete for both parts of the request; ready for technical design.`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Project memory and the separate discovery limit are ready for development.`
 
 ## Recovery
 
