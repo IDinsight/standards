@@ -1,7 +1,7 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
-`PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
 
@@ -51,9 +51,11 @@ cycle's own state and records. Nobody uses an older version of this feature, so
 do not add code for backward compatibility. Track the discovery limit change
 separately from project memory in the acceptance criteria, implementation plan
 and verification evidence.`
-`Scope`: `NONE` `Architecture`: `NONE` `Development`: `NONE` `PromotionReason`:
-`NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
-`NONE` `UserStyle`: `NONE`
+`Scope`:
+`.standards/docs/scope/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
+`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
+`NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
 
@@ -65,8 +67,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `AUDITING` `FailureType`: `NONE` `Reason`:
-`Project context is established for both parts of the request; ready for scope.`
+`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`The scope is complete for both parts of the request; ready for technical design.`
 
 ## Recovery
 
