@@ -24,8 +24,10 @@ to the project or returning to it. This mode writes nothing.
    request, read all of them. If there are too many to read, start with the most
    recent, and say which ones you did not read.
 2. Lead with the answer. For a general request, give a short account of the main
-   work in the order it happened, using the dates in the file names. Then offer
-   to go deeper into one part.
+   work in the order it happened, using the dates in the file names. In a note
+   with a `Source` line, that date shows only when the note was saved. Place its
+   content in time only by dates that the note itself gives. Then offer to go
+   deeper into one part.
 3. Cover what was done, why, what still applies, and what was rejected and why.
    Add what was learned or left for later when it helps. Leave out a part that
    the entries do not cover, and say so when the user asked about it.

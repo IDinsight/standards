@@ -33,7 +33,8 @@ relevant. If the request conflicts with an item that is not marked as replaced,
 give the user the path of the entry and the item, and ask before you continue.
 
 When the user asks to add something to project memory, in any wording, follow
-the **Project Memory** section of `.standards/PROTOCOL.md`. If you are not sure
-that they want it saved, ask first. This needs no other section and changes no
-workflow state.
+the **Project Memory** section of `.standards/PROTOCOL.md`. This includes a
+request to write project memory from existing files that they name. If you are
+not sure that they want it saved, ask first. This needs no other section and
+changes no workflow state.
 <!-- standards:end -->

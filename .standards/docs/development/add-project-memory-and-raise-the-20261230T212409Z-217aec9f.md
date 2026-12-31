@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `IN_PROGRESS` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -879,7 +879,7 @@ Result, on the working tree after `32e8ced5`, with SHA-256 prefixes
 
 ### DEV-011 — Any chat writes memory from files the user names
 
-`Status`: `PENDING` `Depends On`: `DEV-002, DEV-004, DEV-010` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-002, DEV-004, DEV-010` `Acceptance`:
 `AC-005, AC-009, AC-012, AC-013, AC-021, AC-044, AC-045, AC-046, AC-047, AC-048,
 AC-049`
 
@@ -935,6 +935,37 @@ To see the behavior, open Claude Code or Codex in the sample project without a
 role, and ask it to write project memory from two files that you name. That uses
 model requests, and their cost has not been measured. Whether agents follow the
 text is Tester's live trial (AC-042), which needs the user's approval.
+
+Result, on the working tree after `ae6e6140`, with SHA-256 prefixes
+`0547305b16e7` (`PROTOCOL.md`), `8d9127ff25d6` (`templates/common/AGENTS.md`),
+`54b8a5f659e3` (`skills/navigator/SKILL.md`) and `36426b3d0457`
+(`skills/navigator/modes/catch-up.md`):
+
+- The protocol and installer tests passed (42), and the discovery tests passed
+  (80). Prettier and markdownlint reported no issues.
+- In a throwaway installation, the protocol and Navigator's files for both
+  clients are identical to the source, and `AGENTS.md` holds the new sentence.
+  Discovery still lists `CATCH_UP`, with `complete: true`.
+- During an active cycle with a draft, two notes were written by following the
+  procedure by hand. Their files held a rule without a reason, a rule marked as
+  out of date, a repeated fact, a file name with underscores and an unrelated
+  sentence. The command in **Checking Memory** printed the current rules and the
+  rejected idea. With the change that the procedure describes, it printed the
+  items under all six labels, with the same output in `sh`, `bash`, `zsh` and
+  `dash`. The cycle's entry, `STATE.md` and the two source files did not change,
+  and `check` passed.
+- After that trial, one sentence was added about facts that only a draft holds.
+  The protocol and installer tests and Prettier ran again after it.
+- Whether agents follow the text is not tested here.
+
+**Implementation Notes**
+
+- The procedure is the subsection **Memory from Existing Files** under **Adding
+  to Memory**. The row in the tools table did not need a change.
+- Two details in the text are not spelled out in the design. A fact that only a
+  draft holds is still saved, because the user can skip the draft. Navigator
+  sends the user to another chat for corrections, because it never rewrites
+  saved lines.
 
 ## Plan Notes
 
