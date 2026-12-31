@@ -519,15 +519,22 @@ test('both clients receive instructions for writing memory from existing files',
   assert.match(procedure, /all six labels.*ask before you save either side.*memory\.mjs new --title "[^"]+" --note/i);
   assert.match(procedure, /leave out a fact that memory already holds\. [^.]*includes [^.]*draft [^.]*whether or not the user has accepted the draft/i,
     'A draft fact must count as saved even in a chat that has no record of acceptance.');
-  assert.match(procedure, /draft holds it[^.]*outside the draft[^.]*End-of-Cycle Draft/i,
-    'Facts omitted from a note because they are in the draft must survive a skip.');
-  assert.match(draft, /Navigator [^.]*outside the draft/i,
-    'Navigator must also protect the requested fact without rewriting the draft.');
+  assert.match(procedure, /leave the draft as it is[^.]*do not copy or move the fact/i,
+    'Importing a matching fact must leave its only copy in the draft.');
+  assert.match(procedure, /skips the draft[^.]*fact is removed with it\. [^.]*every chat, including Navigator/i,
+    'A skip must remove the matched fact regardless of which chat imported the file.');
+  assert.doesNotMatch(procedure, /draft holds it[^.]*saved outside the draft/i);
+  assert.doesNotMatch(draft, /draft holds one of its facts|Navigator [^.]*outside the draft/i,
+    'The draft instructions must not require a second copy after an import.');
+  assert.match(draft, /skipping it removes the two comments and the text between them[^.]*\. [^.]*added outside the comments stays/i,
+    'A separate addition must survive a skip.');
   assert.match(procedure, /add `Source`.*Never change, move, or delete a named file/);
   const guide = await instructions('.standards/bin/project-memory.md');
   assert.match(guide, /--note.*Source: `[^`]+`/);
   assert.match(guide, /do not write it in a note, even if nobody has accepted the proposal/i,
     'The project memory guide must also exclude draft facts from new notes.');
+  assert.match(guide, /leave the proposal as it is\. [^.]*proposal is removed[^.]*fact goes with it/i);
+  assert.match(guide, /do not create a note for a file with nothing to save/i);
   for (const base of ['.agents/skills', '.claude/skills']) {
     assert.match(await instructions(`${base}/navigator/SKILL.md`), /writing notes.*Memory from Existing Files/);
     assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /`Source`.*when the note was saved/);
