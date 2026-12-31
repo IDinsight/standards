@@ -59,7 +59,7 @@ and verification evidence.`
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-008, the 4 MiB discovery read limit?`
+`Continue with DEV-009, the full checks of the combined change?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`

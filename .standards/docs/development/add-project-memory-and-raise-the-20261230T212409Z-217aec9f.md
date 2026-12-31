@@ -449,7 +449,7 @@ Result, on the working tree after `12efcc72`:
 
 ### DEV-008 — Discovery reads files up to 4 MiB
 
-`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`:
+`Status`: `DONE` `Depends On`: `NONE` `Acceptance`:
 `AC-033, AC-034, AC-035, AC-037`
 
 **Goal**
@@ -477,6 +477,30 @@ exactly 4,194,304 bytes and one of 4,194,305 bytes:
 `node /tmp/memory-demo/.standards/bin/invocation.mjs developer --client claude --json`.
 The first two report the saved mode, style and lock. The third reports them as
 unknown. Then `node --test test/invocation.test.js`. No model requests.
+
+Result, on the working tree after `b8c7fc9b`:
+
+- In a throwaway installation with a development plan that sets `STEPWISE`, a
+  user style and a style lock, the helper and the checker gave these results:
+
+  | Plan size in bytes | Before      | After       | Checker |
+  | ------------------ | ----------- | ----------- | ------- |
+  | 577                | Read        | Read        | Accepts |
+  | 3,145,728          | Unavailable | Read        | Accepts |
+  | 4,194,304          | Unavailable | Read        | Accepts |
+  | 4,194,305          | Unavailable | Unavailable | Refuses |
+
+  "Read" means that the mode, style and lock matched the plan, with
+  `complete: true`. "Unavailable" means that all three were unknown, with
+  `complete: false` and a message that names the file and the limit.
+- The helper took less than 0.1 seconds at every size.
+- `node --test test/invocation.test.js`: 74 passed and 1 failed, which is the
+  expected mode count. ESLint, Prettier and markdownlint reported no issues.
+
+**Implementation Notes**
+
+- The other checks in `boundedFile` are unchanged. No other source file or
+  documentation page mentions the 2 MiB limit.
 
 ### DEV-009 — Both parts work in the packed package
 

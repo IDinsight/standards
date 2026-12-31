@@ -4,7 +4,7 @@ import { access, lstat, readFile, readdir, realpath, stat } from 'node:fs/promis
 import { constants } from 'node:fs';
 import path from 'node:path';
 
-import { GENERATED_CYCLE_ID, HANDOFF_KINDS, TERMINAL_STATES, exists, validStyleId, withoutBom } from './core.mjs';
+import { GENERATED_CYCLE_ID, HANDOFF_KINDS, MAX_WORKFLOW_BYTES, TERMINAL_STATES, exists, validStyleId, withoutBom } from './core.mjs';
 import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, omittedDocumentationRecord, requiredCompletionPhases } from './completion.mjs';
 import { canRecordStyleName, fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
 import { field, modeFromFile, parseState, stateSection, validateState } from './state.mjs';
@@ -47,7 +47,11 @@ async function boundedFile(root, relative, boundary = root, read = true) {
     await access(resolved, constants.R_OK);
     return null;
   }
-  if (info.size > 2 * 1024 * 1024) throw new Error(relative + ' exceeds the 2 MiB discovery limit');
+  // The same limit as the workflow checker, so discovery can read the saved
+  // settings of every record that the checker accepts.
+  if (info.size > MAX_WORKFLOW_BYTES) {
+    throw new Error(relative + ` exceeds the ${MAX_WORKFLOW_BYTES / (1024 * 1024)} MiB discovery limit`);
+  }
   return withoutBom(await readFile(resolved, 'utf8')).replace(/\r\n/g, '\n');
 }
 
