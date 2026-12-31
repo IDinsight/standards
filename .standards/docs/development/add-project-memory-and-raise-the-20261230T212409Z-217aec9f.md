@@ -1,0 +1,354 @@
+<!-- STANDARDS
+Artifact: DEVELOPMENT
+Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
+-->
+
+# Development Plan
+
+`Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
+`STEPWISE` `User Style`: `tony` `User Style Locked`: `false` `Status`:
+`PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
+`NONE`
+
+## Implementation Contract
+
+- `Scope`:
+  `.standards/docs/scope/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
+- `Architecture`:
+  `.standards/docs/specs/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
+- `Request`: `Add project memory (part 1), and separately raise the discovery
+  read limit from 2 MiB to 4 MiB (part 2).`
+
+DEV-001 to DEV-007 are part 1. DEV-008 is part 2. DEV-009 checks both together.
+
+Commands under **Self-Check** run from the repository root. "The sample project"
+is a throwaway folder outside this repository, made with:
+
+```bash
+mkdir -p /tmp/memory-demo
+node bin/standards.js install --project /tmp/memory-demo --yes
+```
+
+## Build Steps
+
+### DEV-001 — A tool creates memory files
+
+`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`:
+`AC-001, AC-002, AC-003, AC-004, AC-005`
+
+**Goal**
+
+`memory.mjs new --title "<title>"` creates or finds the right file in
+`standards-memory/` and prints its path.
+
+**Affected Area**
+
+- Create `runtime/memory.mjs`, and `runtime/project-memory.md` as the source of
+  the folder's `README.md`.
+- Change `slugFor` in `runtime/cycle.mjs` to accept the word it falls back to,
+  so a title with no Latin letters gives `note` and not `cycle`.
+
+**Expected Outcome**
+
+- With no active cycle, each call creates a new file in `notes/`, with `-2`,
+  `-3` and so on when the name is taken. With an active cycle, or with
+  `--cycle <id>` for a past one, it creates one file in `cycles/`, and later
+  calls print `existing <path>` and change nothing.
+- The first call also creates the marked `README.md`. It explains the format,
+  how to add an entry with and without the tool, the ban on secrets and personal
+  data, and what ignoring the folder in Git means.
+- It writes nothing and exits with an error when the `README.md` or its marker
+  is missing, when a path is a symlink or another unsafe file, when the cycle
+  file belongs to another cycle, or when `STATE.md` cannot be trusted.
+
+**Self-Check**
+
+For the sample project, from a different working directory:
+
+```bash
+node /tmp/memory-demo/.standards/bin/memory.mjs new --title "Keep numbers"
+```
+
+Run it twice, then with an active cycle, with `--cycle`, and for each refusal
+above. Run Prettier on a created entry and confirm that the tool still
+recognizes it. Then `pnpm run test:runtime`. No model requests.
+
+### DEV-002 — Any chat can use project memory
+
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
+AC-018, AC-019, AC-020`
+
+**Goal**
+
+One set of shared rules for reading and adding to memory, and an instruction
+that reaches every chat.
+
+**Affected Area**
+
+- `PROTOCOL.md`: a new **Project Memory** section (permissions, format, check,
+  conflicts, additions, drafts), a `memory.mjs` row under **Runtime Tools and
+  Hooks**, and short references in **Documentation Cycle Contract**, **Sign-off
+  Readiness and Freshness** and **State-update rules**.
+- `templates/common/AGENTS.md`: the instruction for every chat, based on the
+  tested wording in the design.
+
+**Expected Outcome**
+
+- Every chat is told to read the Still applies and Rejected items before it
+  plans or changes anything, including in files that Git ignores, and to name
+  the entry and ask when a request conflicts with one.
+- "Add X to project memory" works with any role or none. The agent asks first
+  when it is unclear whether the user wants that.
+- A memory-only change never affects workflow state or an earlier assessment.
+- A project without the folder sees no question, error or new file.
+
+**Self-Check**
+
+`node --test test/protocol.test.js test/installer.test.js`, then reinstall into
+the sample project and read the installed text:
+`grep -n "Project Memory" /tmp/memory-demo/AGENTS.md /tmp/memory-demo/.standards/PROTOCOL.md`.
+No model requests. To see the behavior, open Claude Code or Codex in the sample
+project without a role and ask it to add a fact to project memory. That uses
+model requests, and their cost has not been measured.
+
+### DEV-003 — Auditor and expedited Developer check the entries
+
+`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`: `AC-015, AC-016`
+
+**Goal**
+
+The two roles that establish what a cycle must respect check memory as part of
+their own procedure.
+
+**Affected Area**
+
+`skills/auditor/SKILL.md`, `skills/developer/SKILL.md` and
+`protocol/expedited.md`.
+
+**Expected Outcome**
+
+- Every audit records each relevant line in `.standards/CONTEXT.md` under
+  **Conventions and Constraints**, with the path of its entry, and states any
+  conflict with the request.
+- Developer checks the entries when an expedited cycle starts and when it
+  resumes, before planning or editing.
+
+**Self-Check**
+
+`node --test test/protocol.test.js`, and a read of the three installed files in
+the sample project. No model requests. To see the behavior, save a rule as in
+DEV-002, then give `/auditor` a request that breaks it. That uses model
+requests.
+
+### DEV-004 — Navigator adds on request and explains past work
+
+`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
+`AC-013, AC-021, AC-022`
+
+**Goal**
+
+Navigator gains the `CATCH_UP` mode and its only write: adding to project memory
+when the user asks.
+
+**Affected Area**
+
+- Create `skills/navigator/modes/catch-up.md`.
+- Change `skills/navigator/SKILL.md` and `modes/assess.md`, and in `PROTOCOL.md`
+  the **Roles** and **Navigator Boundary** sections and the sentence on the
+  tools Navigator may run.
+
+**Expected Outcome**
+
+- Discovery lists `CATCH_UP` for both clients, and `EXPLAIN` stays the default.
+- `CATCH_UP` explains what was done, why, what still applies and what was
+  rejected, names the entries it used, presents replaced lines as history, and
+  says when memory does not hold the answer. The mode writes nothing.
+- No protocol or skill text still says that Navigator never writes.
+
+**Self-Check**
+
+`node /tmp/memory-demo/.standards/bin/invocation.mjs navigator --client claude`,
+and again with `--client codex`. Search the sources for remaining statements
+that Navigator never writes. No model requests. To see the mode, run
+`/navigator Use CATCH_UP mode.` in the sample project. That uses model requests.
+
+`pnpm run test:runtime` will have one expected failure from this step on:
+`test/invocation.test.js` expects 24 modes and there will be 25. Tester updates
+that number and Navigator's evaluation cases.
+
+### DEV-005 — The last role drafts the cycle's entry
+
+`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`: `AC-006, AC-007, AC-008`
+
+**Goal**
+
+The reasons behind a cycle are drafted before sign-off, and the user's answer is
+carried out.
+
+**Affected Area**
+
+`skills/synchronizer/SKILL.md`, `skills/reviewer/SKILL.md`, and **Sign off** in
+`protocol/user-decisions.md`.
+
+**Expected Outcome**
+
+- Synchronizer, or the implementation Reviewer on the shorter routes, saves a
+  draft as it hands off for sign-off, shows it, and says that the user can
+  correct, accept or skip it and that signing off without an answer keeps it.
+- Skipping removes only the draft. Anything the user asked to add stays.
+- If the work changes after the draft, the draft is updated. At sign-off the
+  entry records how the cycle ended.
+- Reviewer and Synchronizer leave `standards-memory/` out of what they assess.
+
+**Self-Check**
+
+`node --test test/protocol.test.js`, and a read of the installed text for each
+route in the design's table. No model requests. This step cannot be run on its
+own without a cycle. Its effect shows when an expedited cycle in the sample
+project reaches the end of Reviewer's work, which uses model requests, and later
+in Tester's live trial.
+
+### DEV-006 — The CLI keeps memory and says so
+
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`AC-023, AC-024, AC-026, AC-027`
+
+**Goal**
+
+`standards` commands leave memory alone, and the user is told what will be lost
+and what stays.
+
+**Affected Area**
+
+`lib/installer.js` (`inferMode`), `lib/reset.js`, `lib/uninstaller.js`, and the
+output and help text in `lib/cli.js`.
+
+**Expected Outcome**
+
+- A project that holds only memory and metadata is inferred `GREENFIELD`.
+- When a reset or uninstall will delete cycle records, one extra warning says
+  that anything not saved in project memory is lost with them. It appears once
+  per command: in the preview when the command is interactive, otherwise in the
+  output.
+- When `standards-memory/` exists, uninstall prints where the entries are and
+  the instruction text from the design for `AGENTS.md` (Codex) and `CLAUDE.md`
+  (Claude Code). It changes neither file for this.
+
+**Self-Check**
+
+In the sample project, with and without a cycle record and a memory folder:
+`node bin/standards.js reset --project /tmp/memory-demo --dry-run` and
+`node bin/standards.js uninstall --project /tmp/memory-demo --dry-run`, then the
+real commands. Compare checksums of `standards-memory/` before and after
+install, reinstall, reset and uninstall. Then `pnpm run test:installer` and
+`pnpm run test:cli`. No model requests.
+
+### DEV-007 — One offer to save before a cancellation, reset or uninstall
+
+`Status`: `PENDING` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
+`AC-008, AC-023, AC-025`
+
+**Goal**
+
+An agent that leads one of these actions gives the user one chance to save what
+is not yet written down.
+
+**Affected Area**
+
+**Cancel an active cycle** and **Greenfield Bootstrap Cancellation** in
+`protocol/user-decisions.md`, and **Running the CLI**, **Project Reset** and
+**Project Uninstallation** in `protocol/installation.md`.
+
+**Expected Outcome**
+
+- The agent offers once, before it acts. A cancellation that also runs a reset
+  gives one offer in total. The action goes ahead if the user declines or does
+  not answer the offer.
+- A kept entry describes only what happened and records the real ending, after
+  the action succeeds.
+- The installation chapter says that no command changes `standards-memory/`.
+- The approval and preview rules for reset and uninstall stay as they are.
+
+**Self-Check**
+
+`node --test test/protocol.test.js`, and a read of the installed chapters. No
+model requests. This step only changes what agents say and do. To see it, ask an
+agent in the sample project to uninstall STANDARDS, which uses model requests.
+
+### DEV-008 — Discovery reads files up to 4 MiB
+
+`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`:
+`AC-033, AC-034, AC-035, AC-037`
+
+**Goal**
+
+Discovery reports the saved settings of every development plan that the checker
+accepts.
+
+**Affected Area**
+
+`boundedFile` in `runtime/lib/invocation.mjs`, and
+`runtime/schemas/invocation-metadata.md`.
+
+**Expected Outcome**
+
+- The limit is `MAX_WORKFLOW_BYTES`, and the number in the message comes from
+  the same constant. A file of exactly 4 MiB is read. A file one byte larger is
+  unavailable, with a message that names the file and the limit.
+- The other file checks in `boundedFile` do not change.
+- The specification states the 4 MiB limit.
+
+**Self-Check**
+
+In the sample project, with an approved development plan of about 3 MiB, one of
+exactly 4,194,304 bytes and one of 4,194,305 bytes:
+`node /tmp/memory-demo/.standards/bin/invocation.mjs developer --client claude --json`.
+The first two report the saved mode, style and lock. The third reports them as
+unknown. Then `node --test test/invocation.test.js`. No model requests.
+
+### DEV-009 — Both parts work in the packed package
+
+`Status`: `PENDING` `Depends On`:
+`DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
+`Acceptance`: `AC-039, AC-040`
+
+**Goal**
+
+The combined change installs from the real package and stays inside its boundary.
+
+**Affected Area**
+
+No new area. Corrections found here go to the files of the earlier steps.
+
+**Expected Outcome**
+
+- The packed package installs the new tool, README source and mode.
+- All existing tests and linters pass, except the mode count that Tester
+  updates.
+- `.standards/`, `.claude/` and `.agents/` differ from `ede3490f` only in this
+  cycle's state and records, and no committed file links to the design.
+
+**Self-Check**
+
+`just lint`, `just test`, `just build`, and
+`git diff --stat ede3490f -- .standards .claude .agents`. No model requests.
+
+## Plan Notes
+
+- Project references loaded: `NONE`.
+- Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
+  the live trial that needs the user's approval. Documenter owns AC-031, AC-032
+  and AC-038, including `README.md` and `INSTALLER.md`.
+- Local choices within the design:
+  - `Cycle`, `Links` and `Ended` are separate paragraphs in an entry. On
+    consecutive lines, a Markdown formatter that wraps text joins them into one
+    line, and the tool could no longer recognize the file.
+  - `Ended` uses `signed off` or `canceled` and a date such as `2026-12-30`.
+  - The new CLI warning is kept apart from the existing warnings, so that the
+    interactive result can leave it out after the preview has shown it.
+- The user style's rule against workflow terms in shipped files is applied to
+  this cycle's own terms and IDs. Role names, cycles and workflow states are the
+  subject of this product, so its protocol, skills and CLI text keep them.
+- Baseline before any source change, at `f67fd51b`:
+  `node --test "test/*.test.js"` from the repository root passed all 404 tests.

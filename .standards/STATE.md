@@ -55,8 +55,12 @@ and verification evidence.`
 `.standards/docs/scope/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `Architecture`:
 `.standards/docs/specs/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
-`Development`: `NONE` `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
+`Development`:
+`.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
+`PromotionReason`: `NONE`
+`AuditTarget`: `NONE` `BlockedOn`:
+`Approve the proposed development plan, including user style tony, or say what
+to change.` `PendingVerificationCadence`:
 `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
