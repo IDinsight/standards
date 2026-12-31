@@ -3445,3 +3445,64 @@ test('memory refuses conflicting cycle headers even when the second has extra sp
   assert.ok(result.stderr.includes(memoryEntry));
   assert.equal(result.stdout, '');
 }));
+
+test('memory --note creates a separate file beside a draft awaiting sign-off', () => project(async (root) => {
+  await documentationCycle(root);
+  const state = await read(root, '.standards/STATE.md');
+  const entry = await tool(root, 'memory', 'new', '--title', 'Greeting guide');
+  assert.equal(entry.code, 0, entry.stderr);
+  assert.match(entry.stdout, /^created standards-memory\/cycles\/[^/]+\.md\n$/);
+  const file = entry.stdout.trim().slice('created '.length);
+  const draft = await read(root, file) + '\n<!-- standards:memory-draft -->\n\n**Done:**\n\n'
+    + '- Documented the greeting.\n\n<!-- standards:memory-draft-end -->\n';
+  await write(root, file, draft);
+
+  const result = await tool(root, 'memory', 'new', '--title', 'Print layout', '--note');
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.match(result.stdout, /^created standards-memory\/notes\/\d{4}-\d{2}-\d{2}-print-layout\.md\n$/);
+  const note = result.stdout.trim().slice('created '.length);
+  assert.equal(await read(root, note), '# Print layout\n');
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/notes')), [path.basename(note)]);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(file)]);
+  assert.equal(await read(root, file), draft);
+  assert.equal(await read(root, '.standards/STATE.md'), state);
+}));
+
+test('memory --note refuses a simultaneous request for a historical entry', () => project(async (root) => {
+  const result = await tool(root, 'memory', 'new', '--note', '--title', 'Labels', '--cycle', memoryId);
+  assert.notEqual(result.code, 0);
+  assert.doesNotMatch(result.stderr, /^Usage:/);
+  assert.match(result.stderr, /--cycle/);
+  assert.match(result.stderr, /--note/);
+  assert.equal(result.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+}));
+
+test('memory --note still checks for an incomplete cycle handoff before writing', () => project(async (root) => {
+  await editStateFields(root, { Kind: 'NEW_CYCLE', From: 'SIGNED_OFF', Reason: 'Start the shelf label change.' });
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--note');
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /STATE\.md/);
+  assert.match(result.stderr, /Handoff\.Kind|NEW_CYCLE/);
+  assert.equal(result.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+}));
+
+test('memory --note cannot write through a linked notes folder', () => project(async (root) => {
+  const guide = '<!-- standards:project-memory -->\n';
+  await write(root, 'standards-memory/README.md', guide);
+  const target = path.join(root, 'guides');
+  await mkdir(target);
+  const notes = path.join(root, 'standards-memory/notes');
+  await symlink(target, notes, process.platform === 'win32' ? 'junction' : 'dir');
+
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--note');
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /notes/);
+  assert.equal(result.stdout, '');
+  assert.equal(await realpath(notes), target);
+  assert.deepEqual(await readdir(target), []);
+  assert.equal(await read(root, 'standards-memory/README.md'), guide);
+  assert.deepEqual((await readdir(path.join(root, 'standards-memory'))).sort(), ['README.md', 'notes']);
+}));

@@ -508,3 +508,20 @@ test('both clients receive the shared memory rules and the instructions for each
     }
   }
 }));
+
+test('both clients receive instructions for writing memory from existing files', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const instructions = async (file) => (await read(root, file)).replace(/\s+/g, ' ');
+  assert.match(await instructions('AGENTS.md'), /project memory from existing files that they name/);
+  const protocol = await instructions('.standards/PROTOCOL.md');
+  const procedure = protocol.split('#### Memory from Existing Files ')[1]?.split('### End-of-Cycle Draft')[0];
+  assert.ok(procedure, 'Missing instructions for existing files');
+  assert.match(procedure, /all six labels.*ask before you save either side.*memory\.mjs new --title "[^"]+" --note/i);
+  assert.match(procedure, /add `Source`.*Never change, move, or delete a named file/);
+  const guide = await instructions('.standards/bin/project-memory.md');
+  assert.match(guide, /--note.*Source: `[^`]+`/);
+  for (const base of ['.agents/skills', '.claude/skills']) {
+    assert.match(await instructions(`${base}/navigator/SKILL.md`), /writing notes.*Memory from Existing Files/);
+    assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /`Source`.*when the note was saved/);
+  }
+}));
