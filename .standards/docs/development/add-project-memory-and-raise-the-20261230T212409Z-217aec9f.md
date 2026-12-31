@@ -349,7 +349,7 @@ Result, on the working tree after `4df50d6f`:
 
 ### DEV-005 — The last role drafts the cycle's entry
 
-`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
 `AC-006, AC-007, AC-008`
 
 **Goal**
@@ -413,6 +413,24 @@ Reopened by recovery frame 1 (AC-007, AC-008).
 - Correction: **End-of-Cycle Draft** applies the DEV-002 rule to each of them. A
   correction or skip works on the current file, so a fact added after the draft
   was shown stays.
+
+Result, on the working tree after `36f7dff2`, with SHA-256 prefix `d6aa9cc23edb`
+(`PROTOCOL.md`):
+
+- **End-of-Cycle Draft** applies **Changing Memory Files** to every change of a
+  draft, and defines the draft as the text between the comments in the file at
+  the time of the edit. Reviewer, Synchronizer and the chapters refer to this
+  section, so their text did not change.
+- In a throwaway expedited project, a fact was added to an entry after its draft
+  was written. Skipping the draft kept the fact. Correcting and finishing the
+  entry also kept it, added `Ended` and removed the comments. The tool still
+  found both results, and Prettier left the finished entry unchanged. These edits
+  were made by a script that follows the text, not by an agent.
+- After an uninstall, the safety command refused to clear the entry while it had
+  a second hard link, and cleared it once the link was gone.
+- Tests: protocol and installer 42 passed, review and completion 27 passed,
+  the 5 memory tests and the package test passed. No failures. Prettier and
+  markdownlint reported no issues.
 
 ### DEV-006 — The CLI keeps memory and says so
 
@@ -664,7 +682,7 @@ Reopened because it checks the steps above. Repeat its self-check after them.
   Each has a **Correction** section, and its earlier results describe the source
   before the correction. DEV-003, DEV-004, DEV-006 and DEV-008 stay `DONE`:
   Auditor, expedited Developer and Navigator use the shared rules by reference.
-  DEV-001 and DEV-002 are corrected. DEV-005 is next.
+  DEV-001, DEV-002 and DEV-005 are corrected. DEV-007 is next.
 - Project references loaded: `NONE`.
 - Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
   the live trial that needs the user's approval. Documenter owns AC-031, AC-032

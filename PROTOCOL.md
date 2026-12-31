@@ -2343,26 +2343,36 @@ Show the draft with the sign-off choices. Say that the user can correct, accept,
 or skip it, and that signing off without an answer keeps it. Accepting the draft
 is not sign-off. If the draft cannot be saved, show it in the chat and say why.
 
-- A correction changes the draft. Accepting it leaves it as it is.
+Every change below follows **Changing Memory Files**, including the checks and
+the new read of the file right before each edit. The draft is the text that is
+between the comments in the file at that moment. It can differ from the text you
+showed or read earlier, because another chat or the user can change the file.
+
+- A correction changes only the draft, and only the part that the user
+  corrected. Accepting it leaves it as it is.
 - Skipping it removes the two comments and the text between them, and nothing
-  else. Delete the file only when just its title and header are left. Do not
-  draft the entry again at sign-off.
+  else. A fact that was added outside the comments stays, also when it was added
+  after you showed the draft. Delete the file only when just its title and
+  header are left. Do not draft the entry again at sign-off.
 - A cycle has one draft. If the work or the completion policy changes before the
   cycle ends, the last role that makes it ready for sign-off again updates the
   existing draft to match the final work and shows it. If recovery returns
   directly to `AWAITING_USER_SIGNOFF`, the returning role updates a draft that
-  exists and does not start a new one. Keep the user's corrections.
+  exists and does not start a new one. Keep the user's corrections, including
+  ones that are in the file and not in your chat.
 - The agent that carries out the sign-off, cancellation, reset, or uninstall
   applies the user's answer. After that action succeeds, it corrects the draft
   if it no longer describes what happened, adds the `Ended` line, and removes
   the two comments. Edit the cycle's existing file for this, because the tool
   creates a note once the cycle is over. The agent also adds `Ended` to an entry
-  that holds only what the user asked to add. It does not create or finish
-  entries for other cycles.
+  that holds only what the user asked to add. If the cycle has no entry, it does
+  not create one to finish. It does not create or finish entries for other
+  cycles.
 
 If the comments are missing, repeated, or out of order where a draft is
 expected, do not guess what belongs to the draft. Leave the file unchanged and
-tell the user.
+tell the user. If this, or a failed check, leaves the entry of an ended cycle
+unfinished, also say what is still missing from it.
 
 ## Canonical Terms
 
