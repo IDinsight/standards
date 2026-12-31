@@ -59,7 +59,7 @@ and verification evidence.`
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-002, the shared rules that let any chat use project memory?`
+`Continue with DEV-003, the memory check in Auditor and expedited Developer?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`

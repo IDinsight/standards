@@ -20,4 +20,18 @@ a cycle; or resetting or uninstalling STANDARDS), read all of
 and each chapter in `.standards/protocol/` that its reading guide names for the
 current state or request, and follow them. Otherwise, do not change STANDARDS
 workflow state or records.
+
+Project memory in `standards-memory/` records what was done in this project,
+why, and what must stay true. This applies to every chat, with or without a
+role. Before you plan or make a change, list the Markdown files in
+`standards-memory/cycles/` and `standards-memory/notes/`, if they exist. Include
+hidden files and files that Git ignores, because an ordinary search can miss
+them. Read the **Still applies** and **Rejected** lines of every file. If the
+request conflicts with one that is not marked as replaced, tell the user which
+entry it is and ask before you continue.
+
+When the user asks to add something to project memory, in any wording, follow
+the **Project Memory** section of `.standards/PROTOCOL.md`. If you are not sure
+that they want it saved, ask first. This needs no other section and changes no
+workflow state.
 <!-- standards:end -->

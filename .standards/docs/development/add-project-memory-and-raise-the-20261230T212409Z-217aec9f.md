@@ -101,7 +101,7 @@ from this source and called from `/`:
 
 ### DEV-002 — Any chat can use project memory
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
 AC-018, AC-019, AC-020`
 
@@ -137,6 +137,31 @@ the sample project and read the installed text:
 No model requests. To see the behavior, open Claude Code or Codex in the sample
 project without a role and ask it to add a fact to project memory. That uses
 model requests, and their cost has not been measured.
+
+Result, on the working tree after `d8d00696`:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 41 passed.
+  `node --test test/uninstaller.test.js test/reset.test.js test/cli.test.js`: 57
+  passed. No failures. Prettier and markdownlint reported no issues, and
+  `pnpm run docs:sync-reference` generated its 12 pages.
+- A throwaway installation over an existing `AGENTS.md` kept its text and added
+  the instruction once, also after a second installation. It created no
+  `standards-memory/`. The installed protocol is identical to the source.
+- With `standards-memory/` in `.gitignore`, `git ls-files` and `git grep` found
+  no entry and a plain listing found it, which is why the check lists the files.
+- The section labels, draft comments and marker are spelled the same in the
+  protocol, the README source and the tool.
+- Whether agents follow the text is not tested here.
+
+**Implementation Notes**
+
+- **Navigator Boundary** and **Roles** still say that Navigator never writes,
+  which contradicts the new section until DEV-004.
+- Three details in the new section are not in the design: an agent follows an
+  answer that the cycle's records already hold instead of asking again, it asks
+  about marking an old item when a new fact contradicts it, and it finishes the
+  cycle's existing file directly at the end, because the tool then creates a
+  note.
 
 ### DEV-003 — Auditor and expedited Developer check the entries
 
