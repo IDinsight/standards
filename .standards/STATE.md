@@ -59,7 +59,7 @@ and verification evidence.`
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-004, Navigator's additions and its CATCH_UP mode?`
+`Continue with DEV-005, the entry that the last role drafts before sign-off?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`

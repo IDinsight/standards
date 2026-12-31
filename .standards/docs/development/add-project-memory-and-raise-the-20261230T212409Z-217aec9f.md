@@ -211,7 +211,7 @@ Result, on the working tree after `645eafc5`:
 
 ### DEV-004 — Navigator adds on request and explains past work
 
-`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
 `AC-013, AC-021, AC-022`
 
 **Goal**
@@ -244,6 +244,30 @@ that Navigator never writes. No model requests. To see the mode, run
 `pnpm run test:runtime` will have one expected failure from this step on:
 `test/invocation.test.js` expects 24 modes and there will be 25. Tester updates
 that number and Navigator's evaluation cases.
+
+Result, on the working tree after `4df50d6f`:
+
+- In a throwaway installation, discovery lists `ASSESS`, `CATCH_UP`, `EXPLAIN`,
+  `GRILL_ME` and `INVESTIGATE` for `claude` and `codex`, with `EXPLAIN` as the
+  default, `complete: true` and no diagnostics. It created no
+  `standards-memory/`.
+- `node --test test/protocol.test.js test/installer.test.js`: 41 passed, 0
+  failed. `node --test test/invocation.test.js`: 74 passed and 1 failed, which is
+  the expected mode count (`actual: 25`, `expected: 24`, line 92). Prettier and
+  markdownlint reported no issues.
+- A search of the protocol, its chapters, the templates, the runtime and
+  Navigator's own files found no statement that Navigator never writes. The
+  remaining matches limit diagnostics, assessments and everything other than
+  memory.
+- Whether Navigator follows the text is not tested here.
+
+**Implementation Notes**
+
+- Statements that Navigator changes nothing remain in files that other roles
+  own. Documenter: `README.md` line 105, and in `docs/src/content/docs/` the
+  pages `concepts/ownership.md`, `faq.md` and `roles/navigator.md`. Tester:
+  `skills/navigator/evals/evals.json` line 662. The dated reports in `evals/`
+  describe earlier versions and stay as they are.
 
 ### DEV-005 — The last role drafts the cycle's entry
 

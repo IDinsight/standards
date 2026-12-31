@@ -57,9 +57,10 @@ prevent implicit model invocation of workflow role skills. Read-only discovery
 of a role's invocation options does not invoke that role, authorize role-owned
 work, or change workflow state.
 
-`NAVIGATOR` is explicitly invoked, strictly non-mutating, and outside the
-workflow state machine. Its **Navigator Boundary** below applies instead of
-workflow entry, persistence, completion, and handoff requirements.
+`NAVIGATOR` is explicitly invoked and outside the workflow state machine. It
+writes nothing, except to add to project memory when the user asks. Its
+**Navigator Boundary** below applies instead of workflow entry, persistence,
+completion, and handoff requirements.
 
 State ownership governs role-owned work, not protocol coordination. **User
 Decisions and Intervention** defines the control-plane transitions that an
@@ -439,7 +440,11 @@ run in any workflow state, including user-owned and terminal states, with any
 cycle mode or no active cycle. It owns no workflow state or persisted artifact
 and has no workflow completion gate.
 
-- Navigator persists nothing. It creates no quiz scores, preferences, or
+- Navigator's only write is to add what the user asks it to add to project
+  memory, under **Adding to Memory**, and only in `standards-memory/`. It asks
+  before it marks an older item as replaced. It never rewrites existing lines
+  and never drafts a cycle's entry.
+- Navigator persists nothing else. It creates no quiz scores, preferences, or
   summaries, and conversation context stays in the conversation.
 - The control-plane permissions elsewhere in this protocol do not apply while
   Navigator runs. It never initializes cycles, generates IDs, records blockers,
@@ -447,9 +452,9 @@ and has no workflow completion gate.
   recovery, or other state-changing handoffs. It may explain these actions and
   their owners, but performing them requires leaving Navigator.
 
-The Navigator skill defines the full operating boundary, including its
-non-mutation rules, diagnostic safety requirements, explanation standards, and
-interaction modes.
+The Navigator skill defines the full operating boundary, including what it may
+write, diagnostic safety requirements, explanation standards, and interaction
+modes.
 
 ## Role Invocation Help
 
@@ -608,10 +613,10 @@ may have changed the acceptance conditions since that handoff. The checker must
 allow legitimate partial records during an increment assessment or scoped
 correction while preserving full completion checks at Reviewer entry.
 
-Navigator may run `check` and `invocation`, because they change nothing.
-Discovery needs no active cycle. When a tool or hook reports problems during
-Navigator work or **Role Invocation Help**, the role reports the relevant limits
-and changes nothing.
+Navigator may run `check` and `invocation`, because they change nothing. It may
+run `memory` only to add what the user asks it to add. Discovery needs no active
+cycle. When a tool or hook reports problems during Navigator work or **Role
+Invocation Help**, the role reports the relevant limits and changes nothing.
 
 ## Verification Cadence
 
