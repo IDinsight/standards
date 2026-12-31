@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `IN_PROGRESS` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -799,6 +799,35 @@ Result, at `7b0697e4`, with no source change in this step:
 
 Reopened because DEV-010 and DEV-011 change shipped files. Repeat the self-check
 after them. The results above describe the source before those steps.
+
+Result, on the source that is now committed at `da1183d7`, with no source
+change in this step:
+
+- All 418 tests passed: 184 in `test/runtime.test.js`, 233 in the other files,
+  and the package test.
+- The packed files match the source and installed in a throwaway project. With an
+  active cycle, `--note` created two notes there, and the call without it created
+  and then found the cycle's entry. `--note` with `--cycle`, and a damaged
+  `STATE.md`, were refused with exit status 1. The refusals and an uninstall left
+  the four memory files unchanged.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Shipped files changed since Tester's last pass at `4a8f28ea`, with SHA-256
+  prefixes:
+  - `PROTOCOL.md`: `0547305b16e7`
+  - `runtime/check.mjs`: `52d777a773be`
+  - `runtime/memory.mjs`: `c91747ad1da8`
+  - `runtime/project-memory.md`: `7fea84d660dc`
+  - `skills/navigator/SKILL.md`: `54b8a5f659e3`
+  - `skills/navigator/modes/catch-up.md`: `36426b3d0457`
+  - `templates/common/AGENTS.md`: `8d9127ff25d6`
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -974,7 +1003,14 @@ Result, on the working tree after `ae6e6140`, with SHA-256 prefixes
   Developer reruns before the return to Tester. DEV-010 and DEV-011 are new.
   DEV-009 is reopened. The order is DEV-010, DEV-011, DEV-009. The other steps
   stay `DONE`, because the design keeps their outcomes. The user approved this
-  revision on 2026-12-31.
+  revision on 2026-12-31. All three steps are done, so Developer's rerun is
+  complete and the work returns to Tester.
+- For Tester, about this return: the earlier return, for the missing cycle ID and
+  the conflicting headers, was not assessed before the user added this request.
+  Both changes are ready for assessment. The sections **Adding to Memory** and
+  **Entry Format**, the managed block and two Navigator files changed after the
+  live trials. Nothing covers `--note` or the new procedure yet, apart from
+  Developer's own checks. Part 2 did not change.
 - Scope replaced AC-002 with AC-041. DEV-001 now refers to AC-041 for a cycle's
   entry and for notes without a cycle, and DEV-010 covers notes from files. The
   correction sections of DEV-001 keep the old identifier as history.
