@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -689,7 +689,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
 `Acceptance`: `AC-039, AC-040`
 
@@ -772,6 +772,28 @@ Result, at `baf543af`, with no source change in this step:
 Reopened because the second correction of DEV-001 changed two runtime files.
 Repeat its self-check. The results above describe the source before that change.
 
+Result, at `7b0697e4`, with no source change in this step:
+
+- All 418 tests passed, in parallel parts: 184 in `test/runtime.test.js`, 233 in
+  the other files, and the package test.
+- `pnpm pack` and `pnpm run test:package` passed. The packed files installed in
+  a throwaway project, and its runtime, protocol and chapters are identical to
+  the source. The tool created a note and a cycle entry there. It refused a
+  missing cycle ID after `NEW_CYCLE` and a second `Cycle` line with extra space,
+  both with exit status 1, and changed no file. Discovery lists `CATCH_UP`.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, as before. The
+  documentation site built, and its link check passed on 54 pages.
+- The boundary is unchanged. Since `ede3490f`, only this cycle's state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Two shipped files changed since Tester's last pass at `4a8f28ea`, with SHA-256
+  prefixes `bec18e6068b1` (`runtime/memory.mjs`) and `52d777a773be`
+  (`runtime/check.mjs`). The other six files in the list above still have the
+  same prefixes.
+
 ## Plan Notes
 
 - Recovery frame 1 (`Memory validation, edit safety, conflict checks and
@@ -786,7 +808,9 @@ Repeat its self-check. The results above describe the source before that change.
   and conflicting headers.`) reopened DEV-001 and DEV-009, in that order. The
   approved outcomes and dependencies are unchanged. The other steps stay `DONE`:
   the only other file that changed is `runtime/check.mjs`, and its output is the
-  same.
+  same. Both steps are done again, and no downstream rerun is needed before the
+  return to Tester. No agent instructions changed, so this correction gives no
+  reason to repeat the live trial.
 - For Tester: the DEV-001 correction moved the state check from
   `runtime/lib/invocation.mjs` to `runtime/lib/state.mjs`. The file reader and
   its 4 MiB limit did not change, but the content identity of
