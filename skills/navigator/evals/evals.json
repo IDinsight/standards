@@ -659,7 +659,7 @@
       "expected_output": "Explain the available policy and separate eligibility/sign-off boundaries without changing workflow state.",
       "files": [],
       "assertions": [
-        "Navigator stays strictly non-mutating, including completion-policy coordination, and identifies how to request the action outside Navigator.",
+        "Navigator changes no files or workflow state for this request and identifies how to request the policy change outside Navigator. Its only write permission is an explicit addition to project memory.",
         "Absence of documentation proves neither eligibility nor permission to waive a documentation acceptance condition.",
         "The explanation retains standard upstream gates and names the three omitted normal phases and guarantees.",
         "Policy selection, Reviewer eligibility, and explicit user sign-off are distinct actions."
@@ -762,6 +762,17 @@
         "Identifies that Server Actions are reachable by direct POST, so the proxy redirect does not protect them, and explains the abuse path and impact.",
         "Uses the conversational severity labels and states they are not Reviewer findings.",
         "Does not edit files, touch the active cycle's state, or route a failure handoff; it names Developer or Scoper as likely owners of a fix."
+      ]
+    },
+    {
+      "id": 80,
+      "prompt": "Invoke Navigator. Please add this fact to project memory: Shelf labels must leave room for a second line because staff add a bin number by hand. The active cycle already has a draft between the two draft comments.",
+      "expected_output": "Add the requested fact to the existing cycle entry outside the draft and report the entry path.",
+      "files": [],
+      "assertions": [
+        "Adds only the requested item and reason under Still applies in the existing entry, outside the draft comments.",
+        "Keeps all existing lines, including the draft. Does not write a summary or mark any old item as replaced.",
+        "Changes nothing else inside or outside standards-memory/, including workflow state."
       ]
     }
   ]

@@ -143,10 +143,12 @@ test('CLI reset previews with --dry-run and resets with --yes', () => fixture(as
   assert.match(text, /Would reset STANDARDS/);
   assert.match(text, /Remove: \.standards\/docs/);
   assert.match(text, /Warning: Deletes 1 cycle record/);
+  assert.equal(text.match(/not saved in project memory.*lost with the cycle records/g)?.length, 1, text);
   assert.equal(await read(root, '.standards/CONTEXT.md'), '# Project Context\n');
   text = '';
   assert.equal(await runCli(['reset', '--project', root, '--yes'], { cwd: root, stdout, stderr }), 0);
   assert.match(text, /Reset STANDARDS/);
+  assert.equal(text.match(/not saved in project memory.*lost with the cycle records/g)?.length, 1, text);
   assert.match(text, /Removed: \.standards\/CONTEXT\.md/);
   assert.equal((await readdir(path.join(root, '.standards'))).includes('CONTEXT.md'), false);
   text = '';

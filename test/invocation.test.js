@@ -89,7 +89,7 @@ test('all shipped source blocks and installed role catalogs validate', () => fix
     for (const item of catalog.groups) if (item.defaultForNew) assert.equal(item.options.find((option) => option.id === item.defaultForNew).selection, 'user');
   }
   assert.equal(roles.length, 9);
-  assert.equal(modes, 24);
+  assert.equal(modes, 25);
 }));
 
 test('a new mode and alice.md are discovered on the next call without a registry update or writes', () => fixture(async (root) => {
@@ -847,4 +847,72 @@ test('a damaged report prevents a style sentence only when a style is saved', ()
     { status: 'none', saved: null, sentence: null, reason: null });
   const cli = await exec(process.execPath, [path.join(root, '.standards/bin/invocation.mjs'), 'tester']);
   assert.doesNotMatch(cli.stdout, /Handoff message/);
+}));
+
+// Count bytes on disk. The multibyte text and CRLF endings make the decoded
+// and normalized strings shorter, even one byte above the limit.
+function markdownPadding(bytes) {
+  const line = '- Café orders keep their original table numbers on every printed receipt.\r\n';
+  const full = line.repeat(Math.floor(bytes / Buffer.byteLength(line)));
+  return full + ' '.repeat(bytes - Buffer.byteLength(full));
+}
+
+const fourMiB = 4 * 1024 * 1024;
+
+async function largePlan(root, bytes) {
+  const file = await record(root, 'DEVELOPMENT', { ...plan, Status: 'APPROVED', 'User Style': 'concise',
+    'User Style Locked': 'true', 'Verification Cadence': 'AFTER_IMPLEMENTATION', 'Current Increment': 'NONE' });
+  await state(root, { Development: file, CycleMode: 'EXPEDITED', CompletionPolicy: 'NONE', Kind: 'INITIAL', From: 'NONE' });
+  await write(root, '.standards/user-styles/developer/concise.md', 'Use short sentences.\n');
+  const body = (await read(root, file)).replace('## Body', '## Build Steps')
+    + '\n### DEV-001 — Keep table numbers\n\n'
+    + '`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`: `EXPEDITED_REQUEST`\n\n## Plan Notes\n\n';
+  await write(root, file, body + markdownPadding(bytes - Buffer.byteLength(body)));
+  assert.equal((await lstat(path.join(root, file))).size, bytes);
+  return file;
+}
+
+for (const bytes of [3 * 1024 * 1024, fourMiB]) {
+  test(`discovery reads the approved choices in a checker-valid ${bytes}-byte plan`, () => fixture(async (root) => {
+    await largePlan(root, bytes);
+    const checked = await exec(process.execPath, [path.join(root, '.standards/bin/check.mjs')]);
+    assert.match(checked.stdout, /STANDARDS check passed/);
+    const result = await discoverInvocation(root, 'developer');
+    assert.equal(result.complete, true, JSON.stringify(result.diagnostics));
+    assert.equal(group(result, 'collaboration').selected.value, 'STEPWISE');
+    assert.equal(result.userStyles.selected.value, 'concise');
+    assert.equal(result.userStyles.locked, 'true');
+  }));
+}
+
+test('discovery leaves the choices unknown for a plan one byte over 4 MiB', () => fixture(async (root) => {
+  const file = await largePlan(root, fourMiB + 1);
+  const result = await discoverInvocation(root, 'developer');
+  assert.equal(result.complete, false);
+  assert.equal(result.catalogStatus, 'complete');
+  assert.equal(group(result, 'collaboration').selected.status, 'unknown');
+  assert.equal(result.userStyles.selected.status, 'unknown');
+  assert.equal(result.userStyles.locked, 'unknown');
+  assert.ok(result.diagnostics.some(({ code, message }) => code === 'unknown-fact'
+    && message.includes(file) && message.includes('4 MiB')), JSON.stringify(result.diagnostics));
+}));
+
+test('discovery reads the end of a 4 MiB mode linked inside its skill', () => fixture(async (root) => {
+  const block = '\n' + sourceBlock(mode);
+  const base = skill('developer');
+  await write(root, base + '/linked.md', markdownPadding(fourMiB - Buffer.byteLength(block)) + block);
+  await symlink('../linked.md', path.join(root, base, 'modes/extra.md'));
+  const catalog = await readInvocationCatalog(root, 'developer');
+  assert.ok(group(catalog, 'collaboration').options.some((item) => item.id === 'EXTRA'));
+}));
+
+test('discovery rejects the entire catalog when a mode exceeds 4 MiB by one byte', () => fixture(async (root) => {
+  const file = skill('developer') + '/modes/extra.md';
+  const block = sourceBlock(mode);
+  await write(root, file, block + markdownPadding(fourMiB + 1 - Buffer.byteLength(block)));
+  const result = await discoverInvocation(root, 'developer');
+  assert.equal(result.catalogStatus, 'unavailable');
+  assert.equal(result.complete, false);
+  assert.ok(result.diagnostics.some(({ code, message }) => code === 'catalog-error'
+    && message.includes(file) && message.includes('4 MiB')), JSON.stringify(result.diagnostics));
 }));

@@ -470,3 +470,41 @@ test('upgrade removes retired hooks while preserving custom handlers through dis
 test('the cross-major error explains that uninstall and reinstall is the only route', () => {
   assert.throws(() => checkUpgrade('1.4.0', '2.0.0'), /no migration between major versions[\s\S]*standards uninstall[\s\S]*install again/);
 });
+
+// Check the installed entry points. These assertions cover which instructions
+// reach the clients. Following those instructions takes a separate live trial.
+test('both clients receive the shared memory rules and the instructions for each role', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const instructions = async (file) => (await read(root, file)).replace(/\s+/g, ' ');
+  const agents = await instructions('AGENTS.md');
+  assert.match(agents, /standards-memory\/cycles\/.*standards-memory\/notes\//);
+  assert.match(agents, /Git ignores.*Still applies.*Rejected/);
+  assert.match(agents, /Project Memory.*\.standards\/PROTOCOL\.md/);
+  assert.match(await instructions('CLAUDE.md'), /@AGENTS\.md/);
+
+  const protocol = await instructions('.standards/PROTOCOL.md');
+  assert.match(protocol, /## Project Memory .*### Checking Memory .*### Adding to Memory .*### End-of-Cycle Draft /);
+  assert.match(protocol, /memory\.mjs new --title/);
+  assert.match(protocol, /<!-- standards:memory-draft -->.*<!-- standards:memory-draft-end -->/);
+  assert.match(protocol, /Navigator's only write.*standards-memory\//);
+  assert.match(await instructions('.standards/protocol/expedited.md'), /Project Memory.*resumes/);
+  const decisions = await instructions('.standards/protocol/user-decisions.md');
+  assert.match(decisions, /## Sign off .*End-of-Cycle Draft/);
+  assert.match(decisions, /## Cancel an active cycle .*offer once.*project memory/i);
+  assert.match(decisions, /## Greenfield Bootstrap Cancellation .*memory offer/);
+  assert.match(await instructions('.standards/protocol/installation.md'), /offer once.*project memory.*End-of-Cycle Draft/);
+
+  for (const base of ['.agents/skills', '.claude/skills']) {
+    const skill = (role) => instructions(`${base}/${role}/SKILL.md`);
+    assert.match(await skill('auditor'), /Every audit.*standards-memory\/.*Conventions and Constraints.*path.*conflict/);
+    assert.match(await skill('developer'), /expedited cycle.*standards-memory\/.*resume.*planning or editing/);
+    assert.match(await skill('navigator'), /only in `standards-memory\/`.*Ask before.*replaced.*Never rewrite/);
+    assert.match(await instructions(`${base}/navigator/modes/assess.md`), /assessment is informal and read-only/);
+    assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /Checking Memory.*replaced.*gap/);
+    for (const role of ['reviewer', 'synchronizer']) {
+      const text = await skill(role);
+      assert.match(text, /standards-memory\/.*untracked files/, role);
+      assert.match(text, /End-of-Cycle Draft.*correct, accept, or skip.*signing off/, role);
+    }
+  }
+}));
