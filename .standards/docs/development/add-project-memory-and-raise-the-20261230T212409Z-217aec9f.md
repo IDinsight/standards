@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1175,7 +1175,84 @@ from the repository root:
   whether agents follow the text is not tested here. That is Tester's live
   trial, which needs the user's approval again.
 
+**Third Correction**
+
+Reopened by recovery frame 1, about a fact that is lost when the user skips a
+draft after an import in Navigator (AC-007, AC-044).
+
+- Cause: an import counted a fact in a draft as saved, although a draft can be
+  removed. Other chats then moved the item out of the draft. Navigator may not
+  remove saved lines, so it only gave a warning. A direct addition in Navigator
+  did not have this gap, because it always goes outside the draft.
+- What must hold: when an import ends, every fact that the user asked for is
+  saved outside a draft, in every chat. If that save fails, the user is told.
+- Correction in **Memory from Existing Files** and **End-of-Cycle Draft**: the
+  item is first added outside the draft, in the same entry and with the same
+  words. Then it is taken out of the draft. Navigator does only the first part.
+  This replaces the rule for Navigator in the second correction.
+- Until another chat takes the item out, the draft repeats it. Two rules cover
+  that time. A correction changes the item outside the draft and removes the
+  copy. A changed rule is marked as replaced in both places, so that no copy
+  stays in force (**Checking Memory**).
+- Other ways considered: moving the item in Navigator breaks its rule against
+  changing saved lines (AC-013). A mark inside the draft that a skip must respect
+  breaks the design, which keeps requested facts outside the comments and lets
+  only the comments decide what a skip removes. A note for the fact fails AC-048.
+- The README source, Navigator's skill and the tool did not change. The README's
+  rule for moving an item still holds for a person or an agent outside Navigator.
+
+Result, on the working tree after `0e1a9414`, with SHA-256 prefix `778c85bb5c7e`
+(`PROTOCOL.md`), from the repository root on macOS with Node 23.10.0:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 43 passed.
+  `node --test test/invocation.test.js`: 80 passed. The 11 memory tests in
+  `test/runtime.test.js` passed. No failures. Prettier on the changed file and
+  markdownlint reported no issues.
+- A throwaway script made the edits that the text describes, in 14 throwaway
+  installations with an active expedited cycle and a draft. The named file held
+  only a rule that the draft also had. The script counted the copies in force
+  with the installed command from **Checking Memory**:
+
+  | Actions in order                       | Copies in force |
+  | -------------------------------------- | --------------- |
+  | Before: Navigator, skipped             | 0               |
+  | Navigator, skipped                     | 1               |
+  | Navigator twice, skipped               | 1               |
+  | Navigator, kept at the end             | 1               |
+  | Navigator, draft not changed yet       | 2               |
+  | Navigator, then other chat             | 1               |
+  | Navigator, other chat, skipped         | 1               |
+  | Other chat, Navigator, skipped         | 1               |
+  | Other chat twice, skipped              | 1               |
+  | Other chat, kept at the end            | 1               |
+  | Navigator, corrected, skipped          | 1               |
+  | Navigator, corrected, kept             | 1               |
+  | Navigator, rule replaced               | 0               |
+  | Navigator, rule replaced, skipped      | 0               |
+
+  The first row shows the defect. In the last two rows, 0 is the expected
+  result, because the old rule is history.
+- In each case Navigator only inserted lines, and its repeat changed nothing. No
+  note was created. The named file, `STATE.md` and a fact that the user had added
+  stayed the same, and `check` passed. The tool still found the entry, and
+  Prettier left it unchanged. The command gave the same count in `sh`, `bash`,
+  `zsh` and `dash`.
+- Limits: between an import in Navigator and the next change to the draft, the
+  same item is in the entry twice. A script made these edits, so whether agents
+  follow the text is not tested here. That is Tester's live trial, which needs
+  the user's approval again.
+
 ## Plan Notes
+
+- Recovery frame 1 (`Skipping a draft loses a fact requested through a Navigator
+  import.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes
+  and dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
+  outcomes, although its section **End-of-Cycle Draft** changed again. DEV-011 is
+  done again, and DEV-009 is next. No scope, design or context changed, so no
+  other rerun is needed before the return to Tester.
+- For Tester, about this return: one sentence in **Checking Memory** changed, for
+  a rule that a draft repeats. The live trial cases for conflicts had no repeated
+  rule. No test covers the save outside the draft in Navigator.
 
 - Recovery frame 1 (`Repeat imports can save an accepted draft fact again in a
   fresh chat.`) reopened DEV-011 and DEV-009, in that order. The approved
