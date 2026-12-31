@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -640,7 +640,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
 `Acceptance`: `AC-039, AC-040`
 
@@ -691,6 +691,33 @@ Result, on the working tree after `6144db4f`:
 
 Reopened because it checks the steps above. Repeat its self-check after them.
 
+Result, at `baf543af`, with no source change in this step:
+
+- All 416 tests passed, in parallel parts: 182 in `test/runtime.test.js`, 233 in
+  the other files, and the package test.
+- `pnpm pack` and `pnpm run test:package` passed. The packed files installed in
+  a throwaway project. The tool created a note there, refused with exit status 1
+  when `STATE.md` was damaged, and wrote nothing. The installed protocol,
+  chapters and `project-memory.md` are identical to the source, and discovery
+  lists `CATCH_UP`.
+- ESLint, markdownlint and zizmor reported no issues. Prettier reported only the
+  12 generated documentation pages that Git ignores. The documentation site
+  built, and its link check passed on 54 pages.
+- `zizmor` 1.33.1 ran directly from the hook cache, offline, because the sandbox
+  does not let the hook runner lock its cache.
+- Since `ede3490f`, only this cycle's state and records changed under
+  `.standards/`, and nothing under `.claude/`, `.agents/` or `.codex/`. Only the
+  saved request in `STATE.md` names the local design file. This repository has no
+  `standards-memory/`, and no commit closes issue 88.
+- Files changed since Tester's commit `1788b12b`, with SHA-256 prefixes:
+  - `PROTOCOL.md`: `d6aa9cc23edb`
+  - `protocol/user-decisions.md`: `25e44e1df083`
+  - `runtime/lib/invocation.mjs`: `a7351950f58e`
+  - `runtime/lib/state.mjs`: `90a99d86cb99`
+  - `runtime/memory.mjs`: `524a997dbe40`
+  - `runtime/project-memory.md`: `86fa9281ac26`
+  - `templates/common/AGENTS.md`: `b43c374eda55`
+
 ## Plan Notes
 
 - Recovery frame 1 (`Memory validation, edit safety, conflict checks and
@@ -699,7 +726,14 @@ Reopened because it checks the steps above. Repeat its self-check after them.
   Each has a **Correction** section, and its earlier results describe the source
   before the correction. DEV-003, DEV-004, DEV-006 and DEV-008 stay `DONE`:
   Auditor, expedited Developer and Navigator use the shared rules by reference.
-  DEV-001, DEV-002, DEV-005 and DEV-007 are corrected. DEV-009 is next.
+  All five are done again, and no downstream rerun is needed before the return
+  to Tester.
+- For Tester: the DEV-001 correction moved the state check from
+  `runtime/lib/invocation.mjs` to `runtime/lib/state.mjs`. The file reader and
+  its 4 MiB limit did not change, but the content identity of
+  `runtime/lib/invocation.mjs` did, so the part 2 evidence needs to be
+  reconciled. The changed agent instructions have only been read and tried by
+  hand. A live trial needs the user's approval.
 - Project references loaded: `NONE`.
 - Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
   the live trial that needs the user's approval. Documenter owns AC-031, AC-032
