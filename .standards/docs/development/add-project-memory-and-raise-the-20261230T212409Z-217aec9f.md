@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -991,13 +991,70 @@ Result, on the working tree after `ae6e6140`, with SHA-256 prefixes
 
 - The procedure is the subsection **Memory from Existing Files** under **Adding
   to Memory**. The row in the tools table did not need a change.
-- Two details in the text are not spelled out in the design. A fact that only a
-  draft holds is still saved, because the user can skip the draft. Navigator
-  sends the user to another chat for corrections, because it never rewrites
-  saved lines.
+- Two details in the text are not spelled out in the design. One is how a fact
+  that only a draft holds is treated, which the correction below replaces. The
+  other is that Navigator sends the user to another chat for corrections, because
+  it never rewrites saved lines.
+
+**Correction**
+
+Reopened by recovery frame 1, about duplicate rules from an accepted draft
+(AC-047, AC-042).
+
+- Cause: the procedure saved every fact that only a draft holds, whether or not
+  the user had accepted the draft. No rule removed the second copy later. The
+  same gap existed in the other order, because the role that writes a draft was
+  not told to leave out what a note already holds.
+- What must hold: memory keeps one current copy of a fact, and skipping a draft
+  that is still open does not remove a fact that the user asked to save.
+- Correction in **Memory from Existing Files**: a fact in an accepted draft, or
+  in the entry of a cycle that is over, counts as saved and is left out. The
+  report names it and says that a later skip would remove it. If the user has not
+  accepted the draft, or the agent does not know, the fact goes into the file's
+  note and is then taken out of the draft. Navigator does not change the draft.
+- Correction in **End-of-Cycle Draft**: a draft does not repeat a fact that is
+  saved outside it. The role that writes, updates or finishes the draft applies
+  this, which also covers what Navigator leaves. A rule that the cycle brings
+  back is not a repeat of an old item that was replaced.
+- The README source gets the same rule for a draft that nobody has accepted. The
+  tool did not change.
+
+Result, on the working tree after `48b11ac0`, with SHA-256 prefixes
+`349e2092df53` (`PROTOCOL.md`) and `b6fd38295cc9` (`runtime/project-memory.md`),
+from the repository root:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 43 passed.
+  `node --test test/invocation.test.js`: 80 passed. The 11 memory tests in
+  `test/runtime.test.js` passed. No failures. Prettier and markdownlint reported
+  no issues.
+- A throwaway script made the edits that the text describes, in nine throwaway
+  installations with an active cycle, a draft and a file that repeats one of its
+  rules. It counted the rule with the installed command from **Checking Memory**:
+
+  | Draft and action                             | Notes | Copies of the rule |
+  | -------------------------------------------- | ----- | ------------------ |
+  | Rule before this correction                  | 1     | 2                  |
+  | Accepted, file also has a new rule           | 1     | 1, in the draft    |
+  | Accepted, file has nothing new               | 0     | 1, in the draft    |
+  | Not accepted, then skipped                   | 1     | 1, in the note     |
+  | Not accepted, then kept at the end           | 1     | 1, in the note     |
+  | Not accepted, saved by Navigator, then kept  | 1     | 1, in the note     |
+  | Not accepted, saved by Navigator, then skip  | 1     | 1, in the note     |
+
+- In each case the source file, and a fact that the user had added outside the
+  draft, stayed. `check` passed.
+- Limits: after Navigator saves such a fact, both copies are visible until the
+  draft is updated, finished or skipped. A script made these edits, so whether
+  agents follow the text is not tested here. That is Tester's live trial, which
+  needs the user's approval again.
 
 ## Plan Notes
 
+- Recovery frame 1 (`File imports duplicate rules from an accepted project memory
+  draft.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes and
+  dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
+  outcomes, although its section **End-of-Cycle Draft** has one new rule. DEV-011
+  is done, and DEV-009 is next.
 - Recovery frame 1 (`The user added writing project memory from existing project
   files.`) belongs to Scoper. Scope and design now cover the request, and
   Developer reruns before the return to Tester. DEV-010 and DEV-011 are new.

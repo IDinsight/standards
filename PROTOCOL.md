@@ -2344,11 +2344,15 @@ ones above:
    **Checking Memory** with
    `Done|Why|Still applies|Learned|Rejected|Left for later` in place of
    `Still applies|Rejected`. Compare what the items mean and when they apply,
-   and not only their words. Leave out a fact that memory already holds, but not
-   when only a draft holds it, because the user can still skip the draft. Never
-   save a replaced item again as a current one. When several files give the same
-   new fact, keep it only for the first of them that the user named. Keep the
-   details that only another file gives with that file.
+   and not only their words. Leave out a fact that memory already holds. That
+   includes a fact in the draft of a cycle's entry when the user has accepted
+   the draft or the cycle is over. Before that, or if you do not know, a fact
+   that only the draft holds is not saved yet, because the user can still skip
+   the draft. Keep such a fact for its file's note. The command does not show
+   which items are in a draft, so open the entry to see. Never save a replaced
+   item again as a current one. When several files give the same new fact, keep
+   it only for the first of them that the user named. Keep the details that only
+   another file gives with that file.
 4. **Ask about every conflict.** If a statement conflicts with an entry or with
    another named file, ask before you save either side as current, even when one
    side is already in memory. Name the files, or the entry and its item, and
@@ -2362,12 +2366,16 @@ ones above:
    `node .standards/bin/memory.mjs new --title "<short title>" --note` once for
    the file. Then add `Source` and all its items to the new file, as **Changing
    Memory Files** describes. If a save fails, continue with the other files.
-   Never save these facts in the cycle's entry instead.
+   Never save these facts in the cycle's entry instead. If the draft also holds
+   a fact that you have now saved, take it out of the draft, as **End-of-Cycle
+   Draft** describes. Navigator does not change the draft.
 6. **Report the result.** Give the path of each note with its rules and rejected
    ideas, and say that the user can correct them. Navigator does not rewrite
    saved lines, so it names another chat for corrections. Name each file that
    you could not read, that had nothing new to save, or whose note was not
-   saved. Say what you left out for privacy without repeating it.
+   saved. Name each fact that you left out because an accepted draft holds it,
+   and say that skipping that draft later would remove it. Say what you left out
+   for privacy without repeating it.
 
 Never change, move, or delete a named file. If a memory edit would change one,
 for example because the user named an entry, do not make that edit, and tell the
@@ -2417,6 +2425,12 @@ showed or read earlier, because another chat or the user can change the file.
   else. A fact that was added outside the comments stays, also when it was added
   after you showed the draft. Delete the file only when just its title and
   header are left. Do not draft the entry again at sign-off.
+- The draft does not repeat a fact that is already saved outside it, in this or
+  another entry. Leave such a fact out when you write the draft. Take it out
+  when you update or finish the draft, even if the user accepted the draft. If
+  only the draft gives a reason or another detail, keep that part under Why or
+  Learned. An item that is marked as replaced is not a repeat when this cycle
+  brought its rule back.
 - A cycle has one draft. If the work or the completion policy changes before the
   cycle ends, the last role that makes it ready for sign-off again updates the
   existing draft to match the final work and shows it. If recovery returns

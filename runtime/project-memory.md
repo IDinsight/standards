@@ -132,6 +132,9 @@ Source: `docs/style-guide.md`
 - Read the other entries and all the files you were given before you create a
   note. Do not save a fact that is already here. When several files give the
   same fact, save it once, in the note for the first of them.
+- A proposal between the draft comments can still be removed. If a fact is only
+  there and nobody has accepted the proposal, save the fact in your note. Then
+  take it out of the proposal, so that it is here only once.
 - When a statement conflicts with an entry or with another file, ask the person
   who wants the note which one applies before you save it.
 - Write only what the file supports. If it gives no reason, do not take one from
