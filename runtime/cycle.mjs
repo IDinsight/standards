@@ -26,9 +26,10 @@ function parseArgs(args) {
   return { request };
 }
 
-// Lowercase ASCII words from the request, at most 40 characters.
-export function slugFor(request) {
-  const words = request.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+// Lowercase ASCII words from the text, at most 40 characters. A text without
+// any, such as one in another script, gives the fallback.
+export function slugFor(text, fallback = 'cycle') {
+  const words = text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .split(/[^a-z0-9]+/).filter(Boolean);
   let slug = '';
   for (const word of words) {
@@ -36,7 +37,7 @@ export function slugFor(request) {
     if (next.length > 40) break;
     slug = next;
   }
-  return slug || (words[0]?.slice(0, 40) ?? '') || 'cycle';
+  return slug || (words[0]?.slice(0, 40) ?? '') || fallback;
 }
 
 function timestamp(date) {

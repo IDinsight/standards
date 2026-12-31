@@ -6,9 +6,9 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 # Development Plan
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
-`STEPWISE` `User Style`: `tony` `User Style Locked`: `false` `Status`:
-`PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION` `Current Increment`:
-`NONE`
+`STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`Current Increment`: `NONE`
 
 ## Implementation Contract
 
@@ -33,7 +33,7 @@ node bin/standards.js install --project /tmp/memory-demo --yes
 
 ### DEV-001 — A tool creates memory files
 
-`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`:
+`Status`: `DONE` `Depends On`: `NONE` `Acceptance`:
 `AC-001, AC-002, AC-003, AC-004, AC-005`
 
 **Goal**
@@ -72,6 +72,32 @@ node /tmp/memory-demo/.standards/bin/memory.mjs new --title "Keep numbers"
 Run it twice, then with an active cycle, with `--cycle`, and for each refusal
 above. Run Prettier on a created entry and confirm that the tool still
 recognizes it. Then `pnpm run test:runtime`. No model requests.
+
+Result, on the working tree after `1b212310`, in a throwaway installation made
+from this source and called from `/`:
+
+- Allocation: three notes with one title gave three files, and a title in
+  Chinese characters gave `-note.md`. An active cycle, a cycle awaiting sign-off
+  and `--cycle` for a past one each gave one entry, and later calls printed
+  `existing` and left it unchanged, including after Prettier and with CRLF line
+  endings. A signed-off or canceled cycle gave a note. Eight calls at once for
+  one cycle gave one `created` and seven `existing`.
+- Refusals: 39 cases exited with an error and left `standards-memory/`
+  unchanged. They cover arguments, `STATE.md`, the folder and its `README.md`,
+  symlinks, a FIFO, hard links and entries of another cycle. A control command
+  that writes and then fails was reported as a failure, so the comparison can
+  detect a write.
+- `pnpm run test:runtime`: 252 passed, 0 failed. ESLint, Prettier on `runtime/`
+  and markdownlint reported no issues.
+- The README then gained the `YYYY-MM-DD` date format at the user's request. A new
+  installation copied it unchanged with the first note, and Prettier and
+  markdownlint passed again. No code changed after the test run.
+
+**Implementation Notes**
+
+- The tool also refuses when `STATE.md` has no cycle ID but its workflow state
+  is not a starting state, because the ID may have been lost.
+- `README.md` with a second hard link is refused, like an entry.
 
 ### DEV-002 — Any chat can use project memory
 
@@ -179,7 +205,8 @@ that number and Navigator's evaluation cases.
 
 ### DEV-005 — The last role drafts the cycle's entry
 
-`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`: `AC-006, AC-007, AC-008`
+`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
+`AC-006, AC-007, AC-008`
 
 **Goal**
 
@@ -315,7 +342,8 @@ unknown. Then `node --test test/invocation.test.js`. No model requests.
 
 **Goal**
 
-The combined change installs from the real package and stays inside its boundary.
+The combined change installs from the real package and stays inside its
+boundary.
 
 **Affected Area**
 
