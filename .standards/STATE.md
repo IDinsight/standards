@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -29,7 +29,13 @@ continue. (d) Navigator gains a CATCH_UP mode that explains past work from
 project memory. (e) Install, reset and uninstall never change standards-memory/;
 an agent that cancels, resets or uninstalls offers once to save an entry; the
 command prints one general warning; nothing blocks the user. (f) The tests and
-the docs site cover the feature. Constraints on part 1: it refers to
+the docs site cover the feature. (g) Added by the user on 2026-12-31, after
+development was finished and before Tester resumed: the user can specify the file
+paths of other pre-existing files that can serve as memory for the project. The
+role opens those files, extracts what makes sense for project memory, and writes
+the project memory from them. This is useful for brownfield projects, where
+existing documents already serve a similar purpose to the project memory files
+of STANDARDS. Constraints on part 1: it refers to
 https://github.com/IDinsight/standards/issues/88 and does not close it; do not
 add tickets, a backlog, statuses or Jira sync. PART 2, DISCOVERY READ LIMIT, one
 runtime improvement independent of part 1 and of issue 88: raise the invocation
@@ -71,12 +77,18 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`Memory refuses a missing cycle ID after NEW_CYCLE and conflicting headers.`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`Design covers one note per source file and conflict checks before saving.`
 
 ## Recovery
 
-`Active`: `false`
+`Active`: `true`
+
+### Frame 1
+
+`From`: `TESTING` `Owner`: `SCOPING` `FailureType`: `SCOPING` `Reason`:
+`The user added writing project memory from existing project files.`
+`ResumeAt`: `TESTING` `RerunThrough`: `DEVELOPING`
 
 ## Outstanding Obligations
 

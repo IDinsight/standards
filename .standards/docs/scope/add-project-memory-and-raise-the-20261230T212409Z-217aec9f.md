@@ -14,7 +14,8 @@ of Markdown files that record what was done, why, and what must stay true in
 later work. Agents read them before they plan or change anything. Today the code
 shows what a project does and not why, so a later cycle can break an earlier
 decision or repeat an idea that failed, and reset and uninstall delete the cycle
-records that held the reasons.
+records that held the reasons. A project that already records its decisions in
+other files can have its memory written from them.
 
 **Part 2, discovery read limit.** The invocation discovery helper (the tool that
 lists a role's options and saved settings) reads every file that the workflow
@@ -34,14 +35,18 @@ Both parts:
   `.agents/` change only for this cycle's own state and records.
 - No backward compatibility is kept.
 - Keep the two parts separate in the design, the development plan and the
-  verification evidence. Work items 1 to 8 are part 1, and work item 9 is
-  part 2.
+  verification evidence. Work items 1 to 8 and 11 are part 1, and work item 9
+  is part 2.
 
 Part 1:
 
 - The design's settled decisions belong to the user. Ask the user before
   changing one. Its open points are answered as it recommends, and this scope
   includes those answers.
+- The design does not cover work item 11, which the user added on 31 December
+  2026. The user decided that each source file gets its own note, even during a
+  cycle. This is an exception to the design's rule that an addition during a
+  cycle goes into that cycle's entry, and it covers only this kind of request.
 - Git ignores the design. Do not commit it, and do not link to it from committed
   files.
 - Commits and pull requests refer to
@@ -64,6 +69,9 @@ Part 2:
 - A command that lists entries, automatic capture without a role or a user
   request, and dashboards.
 - Finding a `standards-memory/` folder that the user moved or renamed.
+- Searching for files that could serve as memory, or offering to use them. The
+  user names the files.
+- Updating a note when its source file changes later.
 - Writing project memory for this repository, including for this cycle. This
   cycle runs on the installed version, which does not have the feature.
 - The time the workflow checker takes on a file that holds one very long
@@ -85,11 +93,13 @@ knowing how STANDARDS works inside.
   The README explains the entry format and how to add an entry. It also says
   that if Git ignores the folder, the memory stays on one machine and Git keeps
   no copy. Nothing creates the folder earlier, including installation.
-- `AC-002`: A cycle has at most one entry, at
+- `AC-041`: A cycle has at most one entry, at
   `standards-memory/cycles/<date>-<cycle ID>.md`, with the date taken from the
-  cycle ID. Each fact saved with no active cycle is a separate note at
-  `standards-memory/notes/<date>-<short title>.md`. A runtime tool chooses the
-  name and creates the file, and it never overwrites an existing file.
+  cycle ID. Each fact that the user adds with no active cycle is a separate note
+  at `standards-memory/notes/<date>-<short title>.md`. Each file that memory is
+  written from (work item 11) also gets its own note there, with or without an
+  active cycle. A runtime tool chooses the name and creates the file, and it
+  never overwrites an existing file.
 - `AC-003`: An entry uses only the sections it needs from Done, Why, Still
   applies, Learned, Rejected and Left for later, and the labels are the same in
   every file. A cycle's entry also gives the cycle ID, how the cycle ended, and
@@ -244,8 +254,12 @@ text alone cannot show that it works.
   the past work. Each case behaves as this scope requires.
 - `AC-030`: The trial's record gives the client, the model, the number of runs,
   each result, and what the trial does not show.
+- `AC-042`: After the user approves the run, the live trial also covers writing
+  memory from existing files. One of the files mixes rules and rejected ideas
+  with content that does not belong in memory. The result behaves as work item
+  11 requires.
 
-**Depends on:** 1 to 6.
+**Depends on:** 1 to 6, and 11.
 
 ### 8. Documentation for project memory
 
@@ -261,8 +275,10 @@ happens to it.
 - `AC-032`: No page of the docs site, `README.md` or `INSTALLER.md` contradicts
   the new behavior, including statements that Navigator never writes. The docs
   build and its link check pass.
+- `AC-043`: The docs site explains how to write project memory from existing
+  files, where the notes go, and when this helps a brownfield project.
 
-**Depends on:** 1 to 6.
+**Depends on:** 1 to 6, and 11.
 
 ### 9. Discovery reads files up to 4 MiB
 
@@ -299,7 +315,44 @@ intact.
 - `AC-040`: The existing automated tests and linters pass with both parts in
   place.
 
-**Depends on:** 1 to 9.
+**Depends on:** 1 to 9, and 11.
+
+### 11. Writing memory from existing files
+
+**Intent:** Many existing projects already record their decisions in other
+files. The user can turn those files into project memory without copying the
+facts by hand.
+
+**Done when:**
+
+- `AC-044`: When the user gives the paths of one or more existing files and asks
+  for project memory from them, the agent reads each file, selects what belongs
+  in project memory, and saves it. This works in the same chats as work item 3,
+  including Navigator and chats with no role, in every cycle mode, and with or
+  without an active cycle.
+- `AC-045`: Each note names the file it came from and uses the same format as
+  every other entry, so the checks in work item 4 and `CATCH_UP` use it in the
+  same way.
+- `AC-046`: A note says only what its source file supports. If the file gives no
+  reason for a rule or a rejected idea, the note says so and does not invent
+  one. Something that the file marks as out of date is never saved as a current
+  rule.
+- `AC-047`: The agent does not save a fact again if memory already holds it. If
+  a statement conflicts with an entry or with another file that the user named,
+  the agent asks the user before it saves the statement as a current rule.
+- `AC-048`: After saving, the agent gives the user the path of each note and the
+  rules and rejected ideas in it, and says that the user can correct them. It
+  also says what it left out because of `AC-005`, and which files it could not
+  read or found nothing to save in. Those files get no note, and they do not
+  stop the others.
+- `AC-049`: The source files are not changed, moved or deleted.
+
+**Depends on:** 1 and 3.
+
+## Retired Acceptance Identifiers
+
+- `AC-002`: Replaced by `AC-041`. It allowed a note only when no cycle was
+  active, and only for a single fact.
 
 ## Assumptions
 
@@ -311,3 +364,9 @@ intact.
   project root would otherwise make an empty project look like an existing one.
 - One run of each trial case is enough evidence for this cycle. It shows that
   the instructions can work, and it does not measure how often they do.
+- The user names files that are still accurate. The agent compares them with
+  each other and with the existing entries, and it does not check each statement
+  against the code.
+- The user described the agent writing the memory directly, so the agent saves
+  the notes first and shows them afterwards. It does not wait for approval of
+  each note.
