@@ -514,11 +514,15 @@ test('both clients receive instructions for writing memory from existing files',
   const instructions = async (file) => (await read(root, file)).replace(/\s+/g, ' ');
   assert.match(await instructions('AGENTS.md'), /project memory from existing files that they name/);
   const protocol = await instructions('.standards/PROTOCOL.md');
-  const procedure = protocol.split('#### Memory from Existing Files ')[1]?.split('### End-of-Cycle Draft')[0];
-  assert.ok(procedure, 'Missing instructions for existing files');
+  const [procedure, draft] = protocol.split('#### Memory from Existing Files ')[1]?.split('### End-of-Cycle Draft ') ?? [];
+  assert.ok(procedure && draft, 'Missing instructions for existing files or the cycle draft');
   assert.match(procedure, /all six labels.*ask before you save either side.*memory\.mjs new --title "[^"]+" --note/i);
   assert.match(procedure, /leave out a fact that memory already holds\. [^.]*includes [^.]*draft [^.]*whether or not the user has accepted the draft/i,
     'A draft fact must count as saved even in a chat that has no record of acceptance.');
+  assert.match(procedure, /draft holds it[^.]*outside the draft[^.]*End-of-Cycle Draft/i,
+    'Facts omitted from a note because they are in the draft must survive a skip.');
+  assert.match(draft, /Navigator [^.]*outside the draft/i,
+    'Navigator must also protect the requested fact without rewriting the draft.');
   assert.match(procedure, /add `Source`.*Never change, move, or delete a named file/);
   const guide = await instructions('.standards/bin/project-memory.md');
   assert.match(guide, /--note.*Source: `[^`]+`/);
