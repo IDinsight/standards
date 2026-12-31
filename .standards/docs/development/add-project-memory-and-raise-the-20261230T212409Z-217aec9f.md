@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -858,6 +858,11 @@ Result, at `39dcc518`, with no source change in this step, on macOS with Node
   prefixes `349e2092df53` (`PROTOCOL.md`) and `b6fd38295cc9`
   (`runtime/project-memory.md`). The other five files in the list above still
   have the same prefixes. Part 2 did not change.
+
+**Repeat After the Second DEV-011 Correction**
+
+Reopened because the second correction of DEV-011 changes two shipped files.
+Repeat the self-check. The results above describe the source before that change.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1078,8 +1083,79 @@ from the repository root:
   agents follow the text is not tested here. That is Tester's live trial, which
   needs the user's approval again.
 
+**Second Correction**
+
+Reopened by recovery frame 1, about repeat imports in a fresh chat (AC-047,
+AC-048).
+
+- Cause: what an import did with a fact in a draft depended on whether the user
+  had accepted the draft. Accepting changes no file, so another chat cannot know
+  it, and the same request gave a different result there. The other rules for a
+  draft were checked for the same dependency, and none has it.
+- What must hold: the result of an import depends only on what is in the files.
+  Memory keeps one copy of a fact, and skipping the draft does not remove a fact
+  that the user asked to save.
+- Correction in **Memory from Existing Files**: a fact in a draft always counts
+  as saved, so it gets no note. The import moves its item out of the draft in
+  the same entry. The place of the item then shows every later chat that the
+  user asked for it. This replaces the rules for accepted and other drafts in
+  the correction above.
+- Correction in **End-of-Cycle Draft**: how to move the item. Its words stay, and
+  `Also in <file>.` is added so that the fact can be traced to the file after the
+  draft is skipped, which the design asks for. The two comments stay. A user's
+  correction of a moved item is made where the item is now.
+- Navigator still does not change a draft, because it never rewrites saved
+  lines. It leaves the fact there, says that skipping the draft would remove it,
+  and says that the same request in another chat keeps it.
+- The README source gets the same rule. The tool did not change.
+
+Result, on the working tree after `b0bba329`, with SHA-256 prefixes
+`b2124f566310` (`PROTOCOL.md`) and `036d157e4032` (`runtime/project-memory.md`),
+from the repository root:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 43 passed.
+  `node --test test/invocation.test.js`: 80 passed. The 11 memory tests in
+  `test/runtime.test.js` passed. No failures. Prettier on the tracked Markdown
+  and markdownlint reported no issues.
+- A throwaway script made the edits that the text describes, in 11 throwaway
+  installations with an active cycle and a draft. It made each import twice, the
+  second time without knowing about the first. It counted the rule from the
+  draft with the installed command from **Checking Memory**:
+
+  | Rules, files and end                  | Notes, first | Notes, repeat | Copies at the end |
+  | ------------------------------------- | ------------ | ------------- | ----------------- |
+  | Before, accepted, two files, kept     | 2            | 1             | 1                 |
+  | Before, accepted, repeated file, kept | 0            | 1             | 1                 |
+  | Now, two files, skipped               | 2            | 0             | 1                 |
+  | Now, two files, kept                  | 2            | 0             | 1                 |
+  | Now, repeated file, skipped           | 0            | 0             | 1                 |
+  | Now, repeated file, kept              | 0            | 0             | 1                 |
+  | Navigator twice, kept                 | 2            | 0             | 1                 |
+  | Navigator twice, skipped              | 2            | 0             | 0                 |
+  | Navigator, then other chat, skipped   | 2            | 0             | 1                 |
+  | Other chat, then Navigator, skipped   | 2            | 0             | 1                 |
+  | Entry with a second hard link         | 0            | 0             | 1                 |
+
+  "Repeated file" is a file whose only fact is in the draft. The first two rows
+  show the defect. With the present rules there was one copy after each import,
+  and the repeat changed no memory file, except where another chat moved the
+  item that Navigator had left.
+- With the present rules, the source files and a fact outside the draft stayed,
+  `check` passed, and Prettier left the entry unchanged. The tool still found the
+  entry, and refused the one with the second hard link. The command gave the same
+  count in `sh`, `bash`, `zsh` and `dash`.
+- Limits: a fact that Navigator leaves in the draft is lost if the user then
+  skips the draft, which Navigator tells the user. A script made these edits, so
+  whether agents follow the text is not tested here. That is Tester's live
+  trial, which needs the user's approval again.
+
 ## Plan Notes
 
+- Recovery frame 1 (`Repeat imports can save an accepted draft fact again in a
+  fresh chat.`) reopened DEV-011 and DEV-009, in that order. The approved
+  outcomes and dependencies are unchanged. The other steps stay `DONE`. DEV-005
+  keeps its outcomes, although its section **End-of-Cycle Draft** changed again.
+  DEV-011 is done again and DEV-009 is next.
 - Recovery frame 1 (`File imports duplicate rules from an accepted project memory
   draft.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes and
   dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
