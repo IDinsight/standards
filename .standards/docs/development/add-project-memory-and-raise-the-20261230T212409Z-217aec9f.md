@@ -165,7 +165,7 @@ Result, on the working tree after `d8d00696`:
 
 ### DEV-003 — Auditor and expedited Developer check the entries
 
-`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`: `AC-015, AC-016`
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`: `AC-015, AC-016`
 
 **Goal**
 
@@ -191,6 +191,23 @@ their own procedure.
 the sample project. No model requests. To see the behavior, save a rule as in
 DEV-002, then give `/auditor` a request that breaks it. That uses model
 requests.
+
+Result, on the working tree after `645eafc5`:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 41 passed.
+  `node --test test/invocation.test.js`: 75 passed. No failures. Prettier and
+  markdownlint reported no issues.
+- In a throwaway installation, both skills for both clients and the expedited
+  chapter are identical to the source. Discovery for Developer gives the same
+  result there as it does without this change.
+- Whether the roles follow the text is not tested here.
+
+**Implementation Notes**
+
+- Developer checks before the cycle starts, so that an unanswered conflict is
+  saved as a pre-cycle question and no cycle is created for it.
+- Auditor also records the user's answer to a conflict, so that later roles in
+  the cycle do not ask again.
 
 ### DEV-004 — Navigator adds on request and explains past work
 

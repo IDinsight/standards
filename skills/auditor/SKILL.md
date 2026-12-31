@@ -69,6 +69,11 @@ Otherwise identify the current owner and apply only an authorized protocol
 control-plane transition, if any. `EXPEDITED` omits Auditor; a required context
 guarantee uses **Expedited Promotion** in `.standards/protocol/expedited.md`.
 
+- Every audit, in every mode: the entries in `standards-memory/`, when the
+  folder exists, under the protocol's **Project Memory**. Record each item that
+  is relevant to the request, and is not marked as replaced, under **Conventions
+  and Constraints** with the path of its entry. State any conflict with the
+  request there, and add the user's answer once they give it.
 - Brownfield initial audit: `Active Work.Request`, current repository, existing
   project instructions, and any prior `.standards/CONTEXT.md`.
 - Documentation audit: the saved documentation request and choices, existing
@@ -269,8 +274,8 @@ the active audit focus, clear it before continuing.
    a subtree target was supplied only through direct user instruction during
    `AUDITING`, persist it in `Active Work.AuditTarget` before substantive
    targeted inspection so the audit can resume without chat history.
-4. Read only the upstream artifacts and project instructions relevant to this
-   audit and selected mode.
+4. Check project memory as **Inputs** describes. Then read only the upstream
+   artifacts and project instructions relevant to this audit and selected mode.
 5. Execute the active mode while applying all shared invariants in this file. If
    evidence invalidates its preconditions, apply the mode-escalation rules
    above, load the replacement mode, and continue under that mode only.
