@@ -271,7 +271,7 @@ Result, on the working tree after `4df50d6f`:
 
 ### DEV-005 — The last role drafts the cycle's entry
 
-`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
 `AC-006, AC-007, AC-008`
 
 **Goal**
@@ -301,6 +301,30 @@ route in the design's table. No model requests. This step cannot be run on its
 own without a cycle. Its effect shows when an expedited cycle in the sample
 project reaches the end of Reviewer's work, which uses model requests, and later
 in Tester's live trial.
+
+Result, on the working tree after `91a30386`:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 41 passed, 0
+  failed. `node --test test/invocation.test.js test/review.test.js
+  test/completion.test.js`: 101 passed and 1 failed, which is the expected mode
+  count. Prettier and markdownlint reported no issues.
+- In a throwaway installation, both skills for both clients, the protocol and
+  the chapter are identical to the source.
+- Routes, by reading the text: Synchronizer drafts for full-deliverable and
+  documentation cycles, and implementation Reviewer for
+  implementation-reviewed and expedited cycles. A direct recovery return
+  updates an existing draft.
+- A sample entry with a requested fact and a draft was unchanged by Prettier,
+  and the tool still found it while the cycle awaited sign-off.
+- Whether a role writes a useful draft is not tested here.
+
+**Implementation Notes**
+
+- `PROTOCOL.md` also changed: a reference under **Recovery Mechanics**, and
+  guidance on what to save, on `Links` and on keeping one draft when the
+  completion policy changes. The advice to leave out record paths and
+  identifiers is not in the design. It is there because a reset deletes the
+  records.
 
 ### DEV-006 — The CLI keeps memory and says so
 

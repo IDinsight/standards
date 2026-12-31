@@ -343,6 +343,11 @@ clear `Active Work.PendingVerificationCadence` to `NONE`, clear
 `Active Work.CompletionPolicy`, and clear recovery. The cycle is complete. A
 policy-selection instruction alone is not user sign-off.
 
+Carry out what the user said about the cycle's project memory draft, and finish
+the entry after the transition, under **End-of-Cycle Draft**. No answer keeps
+the draft. An answer about the draft alone is not sign-off, and a problem with
+the entry never delays sign-off.
+
 ## Cancel an active cycle
 
 - If `ProjectMode: GREENFIELD`, follow **Greenfield Bootstrap Cancellation**,

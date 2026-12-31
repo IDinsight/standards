@@ -1436,7 +1436,9 @@ ordinary implementation review must be `COMPLETE` and its closure assessment
 currently `ELIGIBLE`; a correction or a passing downstream gate alone is not
 enough. A role returning directly without a Reviewer rerun must establish that
 the existing closure assessment remains applicable, without rewriting
-Reviewer-owned conclusions. Otherwise route reassessment before returning.
+Reviewer-owned conclusions. Otherwise route reassessment before returning. The
+returning role also updates the cycle's project memory draft under
+**End-of-Cycle Draft**.
 
 Examples:
 
@@ -2281,19 +2283,27 @@ two comments, each on its own line:
 ```
 
 The title, the header, and anything the user asked to add stay outside the
-comments. Show the draft with the sign-off choices. Say that the user can
-correct, accept, or skip it, and that signing off without an answer keeps it.
-Accepting the draft is not sign-off. If the draft cannot be saved, show it in
-the chat and say why.
+comments. Fill in `Links` when the request or the work names an issue, ticket,
+or pull request.
+
+Write for a reader who has only the project and this entry, because a reset
+deletes the cycle's records. Save what the code does not show, such as reasons,
+rules, and rejected ideas. Do not refer to record paths or to identifiers such
+as `AC-NNN`.
+
+Show the draft with the sign-off choices. Say that the user can correct, accept,
+or skip it, and that signing off without an answer keeps it. Accepting the draft
+is not sign-off. If the draft cannot be saved, show it in the chat and say why.
 
 - A correction changes the draft. Accepting it leaves it as it is.
 - Skipping it removes the two comments and the text between them, and nothing
   else. Delete the file only when just its title and header are left. Do not
   draft the entry again at sign-off.
-- If the work changes before the cycle ends, the role that makes the cycle ready
-  for sign-off again updates the draft to match the final work and shows it. If
-  recovery returns directly to `AWAITING_USER_SIGNOFF`, the returning role does
-  this. Keep the user's corrections.
+- A cycle has one draft. If the work or the completion policy changes before the
+  cycle ends, the last role that makes it ready for sign-off again updates the
+  existing draft to match the final work and shows it. If recovery returns
+  directly to `AWAITING_USER_SIGNOFF`, the returning role updates a draft that
+  exists and does not start a new one. Keep the user's corrections.
 - The agent that carries out the sign-off or cancellation applies the user's
   answer. After the transition succeeds, it corrects the draft if it no longer
   describes what happened, adds the `Ended` line, and removes the two comments.

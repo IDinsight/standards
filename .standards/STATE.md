@@ -59,7 +59,7 @@ and verification evidence.`
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-005, the entry that the last role drafts before sign-off?`
+`Continue with DEV-006, the reset and uninstall messages about project memory?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
