@@ -26,11 +26,11 @@ installed tool picks and creates files. Agents write the content and apply the
 user's choices. Keeping proposed text separate from requested facts in the same
 entry lets another chat discard a draft safely.
 
-When the user asks for memory from files, keep the facts from each file
-together in a separate note, even during a cycle. A decision recorded before
-the cycle should remain traceable to its source if the user skips the draft.
-The agent reads and compares the files. The tool only needs a way to create a
-note during a cycle. Ordinary additions keep their existing destinations.
+When the user asks for memory from files, save only new facts. Each file that
+contributes facts gets one note, even during a cycle. A fact between the draft
+comments counts as present for imports. The user can still discard it by
+skipping the draft. A separate request to add the fact saves it outside those
+comments.
 
 For discovery, keep the existing reader and import the workflow byte limit.
 Replacing the reader would change which symlinks discovery accepts.
@@ -42,12 +42,14 @@ Replacing the reader would change which symlinks discovery accepts.
 - `AC-001` — The first write installs the marked README from the runtime asset.
 - `AC-041` — The allocator creates files exclusively. It reuses one path per
   cycle and creates a new note per standalone fact or per contributing file.
-- `AC-003` — The shared entry format fixes labels, headers and end information.
+- `AC-003` — The shared format fixes labels, headers, end information and one
+  list item per fact.
 - `AC-004` — The marker check precedes every write into an existing folder.
 - `AC-005` — The README and agent instructions apply the same privacy rule
   before any content reaches disk.
 - `AC-006` — The route to sign-off readiness selects the drafting role.
-- `AC-007` — Draft boundaries separate the user's additions from the proposal.
+- `AC-007` — Skip removes the proposal, including facts matched during import.
+  Separate additions stay outside its boundaries.
 - `AC-008` — Reconcile the draft after rework and record the actual outcome when
   the cycle ends.
 - `AC-009` — The protocol grants narrow permissions across role and mode
@@ -92,10 +94,10 @@ Replacing the reader would change which symlinks discovery accepts.
   paths let checks and `CATCH_UP` read the note directly.
 - `AC-046` — Attribute each claim and reason to its own source. Say when a
   reason is missing and keep obsolete decisions out of current rules.
-- `AC-047` — Compare candidates with existing entries and each other before
-  writing. Suppress duplicates and leave disputed decisions to the user.
-- `AC-048` — Allocate only for files with facts to save. Report saved content,
-  omissions and failures per file and invite corrections.
+- `AC-047` — Compare candidates with each other and all entries, including
+  drafts regardless of acceptance. Omit duplicates and ask about conflicts.
+- `AC-048` — Allocate only for files with new facts to save. Report saved
+  content, omissions and failures per file and invite corrections.
 - `AC-049` — Only the agent reads the named inputs. All writes stay in
   project memory and exclude the inputs themselves.
 
@@ -261,9 +263,10 @@ record identity checks and all other limits alone.
 3. For a live conflict, name the file and rule or rejected approach, explain the
    conflict and ask before proceeding with the affected work. Preserve both
    inputs until the user decides. Distinguish a one-time exception from a
-   changed rule. On an agreed change, save the successor as a requested addition
-   first, then annotate the old item. Recheck the decision on resumption. A
-   replaced item supplies history only.
+   changed rule. On an agreed change, save the successor first, then annotate
+   the old item. If the draft repeats a separately added rule, mark both
+   occurrences. Recheck the decision on resumption. A replaced item supplies
+   history only.
 4. A standalone memory question stays in chat. Only a genuinely blocked workflow
    request uses the normal `PendingCycleRequest` and `PendingCycleBlockedOn`
    pair before a cycle, or `Active Work.BlockedOn` during it. Navigator and
@@ -272,11 +275,12 @@ record identity checks and all other limits alone.
 
 ### Adding and explaining
 
-A clear request to add a fact works with any role or none, regardless of state
+A direct request to add a fact works with any role or none, regardless of state
 ownership. If intent is unclear, ask before writing anything. Use the allocator
-above, append only the requested material outside the proposal and report the
-path. Allocate a separate note per fact outside a cycle. A reference to a file
-in a fact does not by itself request extraction from that file.
+above, append only what the user requested and report the path. During a
+cycle, put the requested fact outside the draft comments even if the proposal
+already contains it. Outside a cycle, allocate a separate note per fact.
+Mentioning a file in a fact does not by itself request extraction from it.
 
 Navigator may create or add only for that explicit request, including the
 required first-use structure. It can insert a replacement annotation only after
@@ -318,10 +322,14 @@ If the intent is unclear, ask first.
    against all the named files and existing memory, including ignored files.
    After the initial two-section check, look for matching items under all six
    labels, even in entries with only Done or Why. Open a full entry only for
-   a relevant match. Never revive a replaced item. Drop duplicates within
-   each file and facts already in memory. If several files give the same new
-   fact, keep it once with the first one the user named. Keep distinct details
-   with their own source.
+   a relevant match. Count facts between the draft comments whether or not
+   the user has accepted the draft. In every chat, including Navigator, leave
+   the draft unchanged on a match. Never copy or move the fact into a note
+   or elsewhere in the cycle entry. No record of acceptance is needed.
+   Never revive a replaced item. Drop duplicates within each file and facts
+   already in memory. If several files give the same new fact, keep it once
+   with the first one the user named. Keep distinct details with their own
+   source.
 4. **Resolve conflicts before saving either position as current.** Consider
    conflicts even if one side also matches a saved fact. Name the entry and
    item or the conflicting files, explain the difference and ask the user.
@@ -358,10 +366,15 @@ correct, accept or skip it and that sign-off alone keeps it. Never infer
 sign-off from accepting memory. If saving is unsafe, show the safe draft in chat
 and say why it was not saved.
 
-- A correction edits the proposal. Acceptance keeps it. Skip removes just the
-  proposal, deleting the cycle file only if all that remains is its generated
-  header. Keep every requested addition, including ones made after the proposal.
-  Do not recreate a skipped draft at sign-off.
+- A correction changes the affected part of the proposal. If the user also
+  added that fact separately, correct the outside item and remove the repeat
+  from the draft. Omit repeats when drafting, updating or finishing the
+  proposal. Keep any distinct reason or detail.
+- Acceptance leaves the draft in place. Skip removes the two comments and
+  everything between them, including a fact matched during import. Keep the
+  notes and all separate additions, even those made after drafting. Delete
+  the cycle file only if just its title and header remain. Do not recreate
+  a skipped draft at sign-off.
 - Keep the boundaries until the cycle ends. If work changes, reconcile the
   proposal against the final work and preserve the user's corrections. On
   renewed readiness show the updated proposal. On a direct recovery return, the
@@ -460,8 +473,17 @@ the unreadable setting.
 - `AC-045`, `AC-046` — Each note names one source. The ordinary scan and
   `CATCH_UP` can use it without the file. Missing reasons are explicit and
   obsolete statements cannot appear as live rules or rejections.
-- `AC-047` — Repeating an unchanged request adds no facts or files. No order
-  of inputs can make a disputed statement current without the user's decision.
+- `AC-003`, `AC-013`, `AC-044`, `AC-047` — A rule held only in the draft
+  appears once before and immediately after an import that matches it. The
+  cycle entry stays unchanged in every chat, including Navigator, whether
+  the draft is accepted or still awaiting a decision.
+- `AC-007`, `AC-011`, `AC-047`, `AC-048` — A file containing only that rule
+  gets no note. If it also supplies a new fact, only that fact goes in the
+  note. Skipping the draft removes the rule and keeps the note. If the user
+  separately asked to add the rule, that addition survives the skip.
+- `AC-047` — With the files and memory unchanged, a repeat in the same or a
+  fresh chat adds no facts or files. No order of inputs can make a disputed
+  statement current without the user's decision.
 - `AC-005`, `AC-048`, `AC-049` — An unreadable, empty, duplicate-only or
   entirely private input creates no note and cannot suppress other saves.
   The response accounts for the saved paths, rules, rejections, opportunity
@@ -508,8 +530,11 @@ Step 5 extends part 1 for the revised scope.
    note format and shared procedure. MODIFY `templates/common/AGENTS.md` and
    `skills/navigator/SKILL.md` to route explicit requests to it. MODIFY
    `skills/navigator/modes/catch-up.md` to distinguish note dates from event
-   dates. Exercise the combined behavior in isolated installations. The
-   discovery reader and the installer need no changes for this step.
+   dates. Keep the draft comparison rule in the protocol and README together.
+   It uses the existing comments and section scan. Tester will MODIFY
+   `test/installer.test.js` for the shared import instructions. Exercise the
+   combined behavior in isolated installations. The discovery reader and
+   installer need no changes for this step.
 
 Developer chooses local helper boundaries, diagnostic wording within these
 contracts and file-edit mechanics. Tester owns automated coverage and the
@@ -526,8 +551,11 @@ to generate reference pages.
   from files. No conversion of existing entries is needed.
 - Ignored memory is local. Another checkout can lack both a rule and its
   replacement. Never infer that an absent entry proves a decision.
+- An import no longer preserves a draft fact through a skip. A later import
+  can save it if it is then absent from memory. Nothing restores it
+  automatically.
 - Text checks cannot establish that a role writes useful summaries or selects
-  the right facts from mixed material. The earlier trial does not cover named
-  files. A single run per case demonstrates behavior only in those runs.
+  the right facts from mixed material. A single run per case demonstrates
+  behavior only in that run.
 - Separately, a large file made of one long word can make the checker slow. This
   change concerns discovery's byte limit and leaves checker performance alone.
