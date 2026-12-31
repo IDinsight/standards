@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -58,8 +58,7 @@ and verification evidence.`
 `Development`:
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-009, the full checks of the combined change?`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
@@ -72,8 +71,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`Project memory and the separate discovery limit are ready for development.`
+`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`Project memory and the separate discovery limit are ready for full verification.`
 
 ## Recovery
 

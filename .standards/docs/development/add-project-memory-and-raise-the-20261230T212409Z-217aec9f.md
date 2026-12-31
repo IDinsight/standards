@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -504,7 +504,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
 `Acceptance`: `AC-039, AC-040`
 
@@ -530,6 +530,27 @@ No new area. Corrections found here go to the files of the earlier steps.
 `just lint`, `just test`, `just build`, and
 `git diff --stat ede3490f -- .standards .claude .agents`. No model requests.
 
+Result, on the working tree after `6144db4f`:
+
+- Every file in `test/` except the package test, with `node --test`: 402 of 403
+  tests passed. The one failure is the expected mode count in
+  `test/invocation.test.js`.
+- `pnpm pack` and `pnpm run test:package` passed. The packed files installed the
+  tool, the README source and `CATCH_UP` in a throwaway project, and the tool
+  created a note there.
+- ESLint, markdownlint and zizmor reported no issues. Prettier reported only
+  generated documentation pages that Git ignores. The documentation site built,
+  and its link check passed.
+- Since `ede3490f`, only this cycle's `CONTEXT.md`, `STATE.md`, scope, design
+  and plan changed under `.standards/`, and nothing changed under `.claude/` or
+  `.agents/`. Only the saved request in `STATE.md` names the local design file.
+  This repository has no `standards-memory/`.
+
+**Implementation Notes**
+
+- The recipes `just lint`, `just test` and `just build` were run as their
+  separate commands. The linters ran without their options that rewrite files.
+
 ## Plan Notes
 
 - Project references loaded: `NONE`.
@@ -540,7 +561,8 @@ No new area. Corrections found here go to the files of the earlier steps.
   - `Cycle`, `Links` and `Ended` are separate paragraphs in an entry. On
     consecutive lines, a Markdown formatter that wraps text joins them into one
     line, and the tool could no longer recognize the file.
-  - `Ended` uses `signed off` or `canceled` and a date such as `2026-12-30`.
+  - `Ended` uses `signed off`, `canceled`, `reset` or `uninstalled` and a date
+    such as `2026-12-30`.
   - The new CLI warning is kept apart from the existing warnings, so that the
     interactive result can leave it out after the preview has shown it.
 - The user style's rule against workflow terms in shipped files is applied to
@@ -548,3 +570,10 @@ No new area. Corrections found here go to the files of the earlier steps.
   subject of this product, so its protocol, skills and CLI text keep them.
 - Baseline before any source change, at `f67fd51b`:
   `node --test "test/*.test.js"` from the repository root passed all 404 tests.
+- Behavior that no existing test covers, for Tester:
+  - `memory.mjs`, including its refusals.
+  - The memory warning, the uninstall text and the project mode in the CLI.
+  - Discovery of plans over 2 MiB, at 4 MiB and one byte over.
+  - Whether agents follow the new instructions: checking entries, saving on
+    request, the draft before sign-off, and the one offer before a cancellation,
+    reset or uninstall. Developer checked only the text.
