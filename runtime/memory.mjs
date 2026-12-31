@@ -14,6 +14,7 @@
 import { lstat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { stateProblems } from './check.mjs';
 import { slugFor } from './cycle.mjs';
 import { GENERATED_CYCLE_ID, UsageError, exists, isMain, printProblem, projectRootFor, readExistingDestination, readText, readWorkflowFile, writeNew } from './lib/core.mjs';
 import { modeFromFile, parseState, requireConsistentState, validateState } from './lib/state.mjs';
@@ -24,6 +25,16 @@ const README = `${MEMORY_ROOT}/README.md`;
 // README.md must start with this comment. It shows that the folder holds
 // project memory and is not an unrelated folder with the same name.
 const MEMORY_MARKER = '<!-- standards:project-memory -->';
+// The handoff that ends a cycle, and the state it leaves behind.
+const ENDINGS = { SIGNOFF: 'SIGNED_OFF', CANCEL: 'CANCELLED' };
+// An entry's header ends at its first section label or draft comment.
+const SECTION_START = /^(?:\*\*(?:Done|Why|Still applies|Learned|Rejected|Left for later):\*\*|<!-- standards:memory-draft)/m;
+// Lines that name a cycle, however they are written. The header holds only a few
+// fixed lines, so any line there that starts with the word counts. A fact in the
+// sections can be about some other kind of cycle, so there the line must start
+// with the label itself.
+const HEADER_CYCLE = /^[^\p{L}\r\n]*cycle(?![\p{L}\p{N}]).*$/gimu;
+const SECTION_CYCLE = /^[*_`]*cycle[^\p{L}\p{N}\r\n]*:.*$/gimu;
 
 function parseArgs(args) {
   if (args[0] !== 'new') throw new UsageError(USAGE);
@@ -54,19 +65,44 @@ async function coordinationFile(root, name) {
   return text;
 }
 
+// What contradicts the answer to "is a cycle active?" in a state that `check`
+// accepts. An interrupted update can leave such a mix behind.
+function activityProblems({ id, workflowState }, parsed, { kind, terminal }) {
+  const problems = [];
+  if ((ENDINGS[kind] ?? null) !== (terminal ? workflowState : null)) {
+    problems.push(`Handoff.Kind ${kind} does not fit WorkflowState ${workflowState}.`);
+  }
+  if (id === 'UNSET' && (parsed.active.request !== 'UNSET' || parsed.recovery.active || parsed.obligations.active)) {
+    problems.push('Active Work.Id is UNSET, but the file describes a cycle.');
+  }
+  return problems;
+}
+
 // The active cycle's ID, or null when no cycle is active. A finished cycle's ID
-// stays in STATE.md, so the workflow state decides whether it is active.
+// stays in STATE.md, so the workflow state decides whether it is active. The
+// answer selects the file to write in, so any doubt about it is an error.
 async function activeCycle(root) {
   const text = await coordinationFile(root, 'STATE.md');
-  const mode = await coordinationFile(root, 'MODE.md');
+  const modeText = await coordinationFile(root, 'MODE.md');
+  let id = null;
+  let problems;
   try {
     const result = validateState(text);
-    const { terminal } = requireConsistentState({ text, result, parsed: parseState(text) }, modeFromFile(mode));
-    return result.id === 'UNSET' || terminal ? null : result.id;
+    const parsed = parseState(text);
+    const mode = modeFromFile(modeText);
+    problems = await stateProblems(root, parsed, mode);
+    if (!problems.length) {
+      const { kind, terminal } = requireConsistentState({ text, result, parsed }, mode);
+      problems = activityProblems(result, parsed, { kind, terminal });
+      if (result.id !== 'UNSET' && !terminal) id = result.id;
+    }
   } catch (error) {
-    throw new UsageError(`The state in .standards/STATE.md and .standards/MODE.md cannot be used: ${error.message}. `
-      + 'Nothing was written. Run `node .standards/bin/check.mjs` to see what is wrong.');
+    problems = [`${error.message}.`];
   }
+  if (problems.length) {
+    throw new UsageError(`The state in .standards/STATE.md and .standards/MODE.md cannot be used. Nothing was written.\n- ${problems.join('\n- ')}`);
+  }
+  return id;
 }
 
 // The text of a memory file, or null when it does not exist. A file with a
@@ -93,13 +129,24 @@ async function prepareFolder(root) {
   await writeNew(root, README, contents);
 }
 
-// Whether the cycle already has its entry. The file must name this cycle once.
+// Every line of an entry that names a cycle. The title is left out, because it
+// can be about any subject.
+function cycleLines(text) {
+  const body = text.replace(/^# .*$/m, '');
+  const start = body.search(SECTION_START);
+  const header = start === -1 ? body : body.slice(0, start);
+  return [...header.matchAll(HEADER_CYCLE), ...body.slice(header.length).matchAll(SECTION_CYCLE)]
+    .map(([line]) => line.replace(/[ \t]+$/, ''));
+}
+
+// Whether the cycle already has its entry. Only this cycle's `Cycle` line may be
+// in the file. A second or differently written one leaves its cycle in doubt.
 async function hasCycleEntry(root, relative, id) {
   const text = await readMemoryFile(root, relative);
   if (text === null) return false;
-  const cycles = [...text.matchAll(/^Cycle: (\S+)[ \t]*$/gm)].map((match) => match[1]);
-  if (cycles.length !== 1 || cycles[0] !== id) {
-    throw new UsageError(`${relative} already exists, but it does not have exactly one line "Cycle: ${id}". `
+  const lines = cycleLines(text);
+  if (lines.length !== 1 || lines[0] !== `Cycle: ${id}`) {
+    throw new UsageError(`${relative} already exists, but its cycle is not clear. It needs the line "Cycle: ${id}" and no other line that names a cycle. `
       + 'Leave it unchanged and ask the user how to resolve this.');
   }
   return true;

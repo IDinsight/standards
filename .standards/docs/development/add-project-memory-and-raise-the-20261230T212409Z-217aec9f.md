@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -134,6 +134,55 @@ Result, on the working tree after `1788b12b`, with SHA-256 prefixes
 - The change edits `runtime/lib/invocation.mjs`, so the discovery evidence for
   part 2 needs to be reconciled against it. The read limit and `boundedFile` did
   not change.
+
+**Second Correction**
+
+Reopened by the recovery frame `Memory accepts a missing cycle ID after
+NEW_CYCLE and conflicting headers.` (AC-002, AC-011, AC-014).
+
+- Cause: the tool decided with rules that were weaker than the ones they stand
+  for. For `STATE.md` it used the check that discovery needs for reading, which
+  does not compare the handoff with the cycle ID. For an entry it counted only
+  the `Cycle` lines that were already written correctly, so it did not see a
+  second one that was not.
+- Correction for `STATE.md`: the tool now runs the checker's own rules for the
+  state (`stateProblems` in `runtime/check.mjs`) before it chooses a file, also
+  with `--cycle`, and prints the problems. This includes the comparison with the
+  last commit, so a reused ID of a finished cycle is refused too. Two rules that
+  the checker does not have are in the tool. `SIGNOFF` and `CANCEL` must go with
+  a finished cycle and no other handoff may, and a request, recovery or
+  obligation without a cycle ID is refused.
+- Correction for an entry: the tool collects every line that names a cycle,
+  whatever its spacing, case or Markdown. It accepts the file only when there is
+  one such line and it is `Cycle: <id>`. The title is left out, and a list item
+  about another kind of cycle, such as `- Cycle: 14 days`, is accepted.
+- Discovery and what the checker reports did not change. A missing scope, design
+  or plan path in an active cycle does not stop the tool, because the cycle is
+  clear.
+
+Result, on the working tree after `152b08db`, with SHA-256 prefixes
+`bec18e6068b1` (`runtime/memory.mjs`) and `52d777a773be`
+(`runtime/check.mjs`):
+
+- The two tests that Tester added failed before the change. All 7 memory tests
+  pass now.
+- A throwaway script tried 19,008 states: each project mode, workflow state,
+  cycle mode, completion policy and handoff kind, with an unset, a valid and a
+  malformed ID, with and without a request. The checker gave the same output
+  before and after the change for all of them. The tool ran for the 268 states
+  that the checker accepts and for 7,106 others. It chose a note or an entry
+  correctly, or refused and wrote nothing. The only problems it did not act on
+  were missing record paths and a checkpoint outside its route, with a clear
+  active cycle.
+- 34 entries with a missing, repeated or differently written `Cycle` line were
+  refused and left unchanged. 13 valid entries were accepted, including CRLF
+  line endings, a byte order mark, a title that starts with `Cycle:` and facts
+  about other cycles.
+- 13 cases with Git history or an interrupted update behaved correctly, also
+  with `--cycle`. This cycle's own `STATE.md`, with active recovery, selected its
+  own entry in a throwaway project.
+- All 418 tests passed, in parallel parts: 184 in `test/runtime.test.js`, 233 in
+  the other files, and the package test. ESLint reported no issues.
 
 ### DEV-002 — Any chat can use project memory
 
@@ -640,7 +689,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
 `Acceptance`: `AC-039, AC-040`
 
@@ -718,6 +767,11 @@ Result, at `baf543af`, with no source change in this step:
   - `runtime/project-memory.md`: `86fa9281ac26`
   - `templates/common/AGENTS.md`: `b43c374eda55`
 
+**Second Correction**
+
+Reopened because the second correction of DEV-001 changed two runtime files.
+Repeat its self-check. The results above describe the source before that change.
+
 ## Plan Notes
 
 - Recovery frame 1 (`Memory validation, edit safety, conflict checks and
@@ -728,6 +782,11 @@ Result, at `baf543af`, with no source change in this step:
   Auditor, expedited Developer and Navigator use the shared rules by reference.
   All five are done again, and no downstream rerun is needed before the return
   to Tester.
+- A second recovery frame 1 (`Memory accepts a missing cycle ID after NEW_CYCLE
+  and conflicting headers.`) reopened DEV-001 and DEV-009, in that order. The
+  approved outcomes and dependencies are unchanged. The other steps stay `DONE`:
+  the only other file that changed is `runtime/check.mjs`, and its output is the
+  same.
 - For Tester: the DEV-001 correction moved the state check from
   `runtime/lib/invocation.mjs` to `runtime/lib/state.mjs`. The file reader and
   its 4 MiB limit did not change, but the content identity of
