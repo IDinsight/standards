@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -35,7 +35,14 @@ paths of other pre-existing files that can serve as memory for the project. The
 role opens those files, extracts what makes sense for project memory, and writes
 the project memory from them. This is useful for brownfield projects, where
 existing documents already serve a similar purpose to the project memory files
-of STANDARDS. Constraints on part 1: it refers to
+of STANDARDS. The user clarified that every chat, including Navigator, must
+ignore a fact already in the draft during import, whether or not the user
+has accepted the draft. Leave the draft unchanged. Do not copy or move the
+fact. Import only new facts and create no note if none remain. Skipping the
+draft removes that fact with it. This supersedes the earlier assumption
+that an import must preserve a matching draft fact after a skip. Keep
+additions the user requested separately.
+Constraints on part 1: it refers to
 https://github.com/IDinsight/standards/issues/88 and does not close it; do not
 add tickets, a backlog, statuses or Jira sync. PART 2, DISCOVERY READ LIMIT, one
 runtime improvement independent of part 1 and of issue 88: raise the invocation
@@ -64,7 +71,8 @@ and verification evidence.`
 `Development`:
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`: `NONE`
+`AuditTarget`: `NONE` `BlockedOn`:
+`Continue with DEV-009, the repeat of the combined self-check?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
@@ -77,8 +85,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `ARCHITECTURE` `Reason`:
-`Navigator needs a way to keep a draft fact without duplicating it.`
+`Kind`: `USER_REWORK` `From`: `ARCHITECTING` `FailureType`: `IMPLEMENTATION`
+`Reason`:
+`Ignore draft facts during import. A skip removes them with the draft.`
 
 ## Recovery
 
@@ -90,6 +99,13 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Navigator needs a way to keep a draft fact without duplicating it.`
 `ResumeAt`: `TESTING` `RerunThrough`: `NONE`
+
+### Frame 2
+
+`From`: `ARCHITECTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
+`Reason`:
+`Ignore draft facts during import. A skip removes them with the draft.`
+`ResumeAt`: `ARCHITECTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

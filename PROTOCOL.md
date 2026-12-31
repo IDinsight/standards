@@ -2346,12 +2346,12 @@ ones above:
    `Still applies|Rejected`. Compare what the items mean and when they apply,
    and not only their words. Leave out a fact that memory already holds. That
    includes a fact in the draft of a cycle's entry, whether or not the user has
-   accepted the draft. The files do not show whether a draft was accepted, and
-   the same request must give the same result in every chat. The command does
-   not show which items are in a draft, so open the entry to see. Never save a
-   replaced item again as a current one. When several files give the same new
-   fact, keep it only for the first of them that the user named. Keep the
-   details that only another file gives with that file.
+   accepted the draft. Leave the draft as it is, and do not copy or move the
+   fact. If the user skips the draft later, the fact is removed with it. This is
+   the same in every chat, including Navigator. Never save a replaced item again
+   as a current one. When several files give the same new fact, keep it only for
+   the first of them that the user named. Keep the details that only another
+   file gives with that file.
 4. **Ask about every conflict.** If a statement conflicts with an entry or with
    another named file, ask before you save either side as current, even when one
    side is already in memory. Name the files, or the entry and its item, and
@@ -2365,17 +2365,12 @@ ones above:
    `node .standards/bin/memory.mjs new --title "<short title>" --note` once for
    the file. Then add `Source` and all its items to the new file, as **Changing
    Memory Files** describes. If a save fails, continue with the other files.
-   Never save these facts in the cycle's entry instead. If you left out a fact
-   because a draft holds it, make sure that it is also saved outside the draft,
-   as **End-of-Cycle Draft** describes. Do this also when no file needs a note.
+   Never save these facts in the cycle's entry instead.
 6. **Report the result.** Give the path of each note with its rules and rejected
    ideas, and say that the user can correct them. Navigator does not rewrite
    saved lines, so it names another chat for corrections. Name each file that
    you could not read, that had nothing new to save, or whose note was not
-   saved. Name each fact from a draft that you saved outside it, and say that it
-   stays if the user skips the draft. If you could not save it there, say that
-   it is still only in the draft, and that skipping the draft would remove it.
-   Say what you left out for privacy without repeating it.
+   saved. Say what you left out for privacy without repeating it.
 
 Never change, move, or delete a named file. If a memory edit would change one,
 for example because the user named an entry, do not make that edit, and tell the
@@ -2420,24 +2415,12 @@ between the comments in the file at that moment. It can differ from the text you
 showed or read earlier, because another chat or the user can change the file.
 
 - A correction changes only the draft, and only the part that the user
-  corrected. If that part is also outside the draft, or was moved there, correct
-  it there, and take any copy out of the draft. Accepting the draft leaves it as
-  it is.
+  corrected. If that part is also outside the draft, correct it there, and take
+  the copy out of the draft. Accepting the draft leaves it as it is.
 - Skipping it removes the two comments and the text between them, and nothing
   else. A fact that was added outside the comments stays, also when it was added
   after you showed the draft. Delete the file only when just its title and
   header are left. Do not draft the entry again at sign-off.
-- When the user asks for memory from an existing file and the draft holds one of
-  its facts, that item becomes something the user asked to add, so skipping the
-  draft must keep it. If the fact is not saved outside the draft yet, add the
-  item outside the comments in the same entry, under the same label, with its
-  reason and nested items. Keep its words, and add `Also in <file>.` at the end
-  of its text, with the file named as in `Source`. Leave that sentence out if no
-  safe name identifies the file. Then take the item out of the draft. Remove a
-  label that has no items left in the draft, but keep the two comments, even
-  with nothing between them. Navigator only adds the item outside the draft. It
-  removes nothing from the draft, so the draft repeats the item until another
-  chat takes it out.
 - The draft does not repeat a fact that is already saved outside it, in this or
   another entry. Leave such a fact out when you write the draft. Take it out
   when you update or finish the draft, even if the user accepted the draft. If

@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -920,6 +920,11 @@ Result, at `95985382`, with no source change in this step, on macOS with Node
   prefix `778c85bb5c7e` (`PROTOCOL.md`). `runtime/project-memory.md` still has
   `036d157e4032`, and the other five files in the list under **Repeat After
   DEV-011** still have the same prefixes. Part 2 did not change.
+
+**Repeat After the Fourth DEV-011 Correction**
+
+Reopened because the fourth correction of DEV-011 changes two shipped files.
+Repeat the self-check. The results above describe the source before that change.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1273,8 +1278,83 @@ Result, on the working tree after `0e1a9414`, with SHA-256 prefix `778c85bb5c7e`
   follow the text is not tested here. That is Tester's live trial, which needs
   the user's approval again.
 
+**Fourth Correction**
+
+Reopened by recovery frame 2, after the user decided what an import does with a
+fact that a draft holds (AC-007, AC-044, AC-047, AC-048).
+
+- Cause: the corrections above assumed that naming a file asks for each of its
+  facts to be kept, also when the user skips the draft. An import therefore had
+  to edit the cycle's entry. Navigator may not remove lines there, so it left
+  two copies. The user decided that this assumption is wrong.
+- What must hold: an import only creates notes with new facts. A fact in a draft
+  is already in memory, whether or not the user has accepted the draft, and the
+  import does not change, copy or move it. Skipping the draft removes the fact.
+  This is the same in every chat, including Navigator.
+- Correction in **Memory from Existing Files**: the comparison step says this.
+  The save outside the draft and its lines in the report are gone.
+- Correction in **End-of-Cycle Draft**: the rule for moving or copying an item
+  after an import is gone. This replaces the second and third corrections. The
+  README source has the same rule.
+- Kept, because a user can also ask directly for a fact that the draft holds:
+  that addition goes outside the draft and stays after a skip. A correction
+  applies to the copy outside the draft, a changed rule is marked in both
+  places, and the draft loses its copy when it is updated or finished.
+- An import still marks an item in a draft as replaced when the user changes
+  that rule in answer to a conflict. That is the user's decision, not an import
+  of a fact that the draft holds.
+
+Result, on the working tree after `e7f245a4`, with SHA-256 prefixes
+`991273f01660` (`PROTOCOL.md`) and `33e725bed88a` (`runtime/project-memory.md`),
+from the repository root on macOS with Node 23.10.0:
+
+- `node --test test/protocol.test.js test/installer.test.js`: 42 passed and 1
+  failed. The failure is expected. `test/installer.test.js:522` asserts that a
+  fact in a draft is also saved outside it, which the user's decision replaces.
+  The assertion at line 524, about Navigator, would fail for the same reason.
+  The other assertions in that test hold, checked separately.
+- `node --test test/invocation.test.js`: 80 passed. The 11 memory tests in
+  `test/runtime.test.js` passed. Prettier and markdownlint reported no issues.
+- A throwaway script made the edits that the text describes, in nine throwaway
+  installations with an active expedited cycle and a draft that holds one rule.
+  It counted the rule with the installed command from **Checking Memory**:
+
+  | Named file and actions                    | Notes, per import | Copies of the rule |
+  | ----------------------------------------- | ----------------- | ------------------ |
+  | Before: Navigator, only the rule          | 0                 | 2                  |
+  | Only the rule, draft still open           | 0                 | 1                  |
+  | Only the rule, twice, skipped             | 0, 0              | 0                  |
+  | Only the rule, twice, kept                | 0, 0              | 1                  |
+  | The rule and a new one, twice, skipped    | 1, 0              | 0                  |
+  | The rule and a new one, twice, kept       | 1, 0              | 1                  |
+  | Only the rule, another added, skipped     | 0                 | 0                  |
+  | Rule also added directly, skipped         | 0                 | 1                  |
+  | Only the rule, skipped, then import again | 0, 1              | 1                  |
+
+  The first row shows the defect. The new rule was in force once in each case
+  that has it, and the separately added rule stayed after the skip.
+- With the present rules, no import changed the cycle's entry, `STATE.md` or the
+  named file. The command with all six labels lists the items in a draft, so an
+  agent sees them without knowing that they are in one.
+- Limits: a script made these edits, so whether agents follow the text is not
+  tested here. That is Tester's live trial, which needs the user's approval
+  again.
+
 ## Plan Notes
 
+- Recovery frame 2 (`Ignore draft facts during import. A skip removes them with
+  the draft.`) reopened DEV-011 and DEV-009, in that order. It carries out a
+  decision by the user, and the approved outcomes and dependencies are
+  unchanged. The other steps stay `DONE`. DEV-005 keeps its outcomes, although
+  its section **End-of-Cycle Draft** changed again. DEV-011 is done and DEV-009
+  remains. The work then returns to Architect, who owns frame 1.
+- For Architect, about this return: the user's decision answers the question in
+  frame 1. An import needs no way to keep a draft fact, so the draft format does
+  not change.
+- For Tester, about this return: the two assertions at
+  `test/installer.test.js:522` and `:524` describe the replaced rule. No test
+  covers the present one, apart from the assertion that a draft fact counts as
+  held.
 - Recovery frame 1 (`Skipping a draft loses a fact requested through a Navigator
   import.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes
   and dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
