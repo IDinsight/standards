@@ -59,7 +59,7 @@ and verification evidence.`
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`:
-`DEV-001 is corrected (STEPWISE). May Developer continue with the DEV-002 correction?`
+`DEV-002 is corrected (STEPWISE). May Developer continue with the DEV-005 correction?`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`

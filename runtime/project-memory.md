@@ -4,7 +4,8 @@
 
 This folder records what was done in this project, why it was done, and what
 must stay true in later work. Read the **Still applies** and **Rejected**
-sections of every entry before you plan or change anything.
+sections of every entry before you plan or change anything. Open the rest of an
+entry when one of their items is relevant.
 
 Keep the comment on the first line of this file. It shows that this folder is
 project memory, and STANDARDS writes nothing here without it.
@@ -96,6 +97,13 @@ Without that tool, create `notes/<date>-<short title>.md` yourself, with today's
 date in UTC, such as `notes/2026-12-03-sort-by-last-name.md`. If the name is
 taken, add `-2`, `-3` and so on. Never overwrite a file. Start the note with a
 title and use the sections above.
+
+## Change an entry
+
+Right before you change or remove text in a file here, read the file again. Keep
+everything else in it, including text that someone added since you last read it.
+Change only ordinary files. An edit to a symbolic link, or to a file with a
+second hard link, would also change a file somewhere else.
 
 ## If Git ignores this folder
 

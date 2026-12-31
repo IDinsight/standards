@@ -23,12 +23,14 @@ workflow state or records.
 
 Project memory in `standards-memory/` records what was done in this project,
 why, and what must stay true. This applies to every chat, with or without a
-role. Before you plan or make a change, list the Markdown files in
-`standards-memory/cycles/` and `standards-memory/notes/`, if they exist. Include
-hidden files and files that Git ignores, because an ordinary search can miss
-them. Read the **Still applies** and **Rejected** lines of every file. If the
-request conflicts with one that is not marked as replaced, tell the user which
-entry it is and ask before you continue.
+role. If the project has no `standards-memory/` folder, there is nothing to
+check. Otherwise, before you plan or make a change, follow **Checking Memory**
+in the **Project Memory** section of `.standards/PROTOCOL.md`. It covers every
+file in `standards-memory/cycles/` and `standards-memory/notes/`, including
+files that Git ignores. Read only the **Still applies** and **Rejected**
+sections first, and open the rest of an entry only when one of their items is
+relevant. If the request conflicts with an item that is not marked as replaced,
+give the user the path of the entry and the item, and ask before you continue.
 
 When the user asks to add something to project memory, in any wording, follow
 the **Project Memory** section of `.standards/PROTOCOL.md`. If you are not sure

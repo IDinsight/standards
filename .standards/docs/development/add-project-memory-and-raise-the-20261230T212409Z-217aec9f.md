@@ -137,7 +137,7 @@ Result, on the working tree after `1788b12b`, with SHA-256 prefixes
 
 ### DEV-002 — Any chat can use project memory
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
 AC-018, AC-019, AC-020`
 
@@ -215,6 +215,31 @@ Reopened by recovery frame 1 (AC-004, AC-009, AC-013, AC-016 to AC-020).
   removal: check the marker, the file and its hard links again, read the current
   contents, keep what others added, and stop only that save when a check fails.
   The README source gets the same rule, for use without the protocol.
+
+Result, on the working tree after `e52eb60a`, with SHA-256 prefixes
+`e4223de2a9a3` (`PROTOCOL.md`), `b43c374eda55` (`templates/common/AGENTS.md`) and
+`86fa9281ac26` (`runtime/project-memory.md`):
+
+- **Checking Memory** now includes a command that prints the two sections of each
+  entry under its path. **Changing Memory Files** is the new shared rule, with a
+  command that prints a path only when the file is safe to edit.
+- Both commands were taken from the installed protocol of a throwaway project and
+  run there. The reading command gave the same output in `sh`, `bash`, `zsh` and
+  `dash`. It printed nothing and exited 0 without the folder, and gave no error
+  without `notes/`. It found entries that Git ignores, a hidden file, wrapped and
+  nested items, a label with text on its line, CRLF line endings and a name with
+  a space. It left out the other sections, deeper folders and symlinks. It named
+  an unreadable file in an error and continued with the next one.
+- The safety command printed the path of an ordinary file. It printed nothing for
+  a symlink, a second hard link, a FIFO, a missing file, and a file reached
+  through a linked `notes/` or a linked `standards-memory/`.
+- Tests: protocol and installer 42 passed, uninstaller, reset and CLI 58 passed,
+  invocation 80 passed, the 5 memory tests and the package test passed. No
+  failures. Prettier and markdownlint reported no issues, and the reference pages
+  were generated.
+- Limits: the commands need a POSIX shell, and the text tells agents in other
+  shells only what to do. The reading command skips symlinks without a message.
+  Whether agents follow the text is not tested here.
 
 ### DEV-003 — Auditor and expedited Developer check the entries
 
@@ -639,7 +664,7 @@ Reopened because it checks the steps above. Repeat its self-check after them.
   Each has a **Correction** section, and its earlier results describe the source
   before the correction. DEV-003, DEV-004, DEV-006 and DEV-008 stay `DONE`:
   Auditor, expedited Developer and Navigator use the shared rules by reference.
-  DEV-001 is corrected. DEV-002 is next.
+  DEV-001 and DEV-002 are corrected. DEV-005 is next.
 - Project references loaded: `NONE`.
 - Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
   the live trial that needs the user's approval. Documenter owns AC-031, AC-032

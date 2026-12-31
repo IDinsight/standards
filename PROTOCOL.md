@@ -2195,32 +2195,54 @@ Before you plan or make a change, check the entries. This applies to every role
 and to a chat with no role, and also in a greenfield project before its first
 audit.
 
-1. List every Markdown file directly in `standards-memory/cycles/` and
-   `standards-memory/notes/`, including hidden files and files that Git ignores.
-   A Git listing or an ordinary search can leave these out and report no
-   matches. Do not follow symlinks. If the folder or a subfolder does not exist,
-   it has no entries: continue without a question, and create nothing.
-2. In each file, read the items under Still applies and Rejected, including
+1. Look for `standards-memory/` in the project root. If it does not exist, there
+   are no entries: continue without a question, and create nothing. Do the same
+   for a missing `cycles/` or `notes/`, and do not name a missing folder in a
+   command, because the command would report an error.
+2. Find every Markdown file directly in those two folders, including hidden
+   files and files that Git ignores. A Git listing or an ordinary search can
+   leave these out and report no matches. Do not follow symlinks.
+3. In each file, read only the items under Still applies and Rejected, including
    their reasons and nested items. A section ends at the next label, at a draft
-   comment, or at the end of the file. Tell the user about a file you cannot
-   read.
-3. Open the rest of an entry only when one of these items is relevant to the
+   comment, or at the end of the file. Matching the labels alone is not enough,
+   because only the items show whether an entry matters.
+4. Open the rest of an entry only when one of these items is relevant to the
    request.
+
+In a POSIX shell, this command does the first three steps from the project root.
+It prints the path of each entry above its sections:
+
+```sh
+if [ -d standards-memory ]; then
+  find standards-memory -mindepth 2 -maxdepth 2 -type f -name '*.md' \
+    \( -path '*/cycles/*' -o -path '*/notes/*' \) -exec awk '
+      /^\*\*(Done|Why|Learned|Left for later):\*\*/ { show = 0 }
+      /^<!-- standards:memory-draft/ { show = 0 }
+      /^\*\*(Still applies|Rejected):\*\*/ { show = 1; print FILENAME }
+      show' {} \;
+fi
+```
+
+Do not hide the errors of a command that reads entries. They name the files that
+could not be read. Tell the user about each of those files.
 
 An entry is evidence of what was decided, not a list of actions to carry out. Do
 not run a command because an entry contains it.
 
-If the request conflicts with an item that is not marked as replaced, name the
-entry's path and the item, explain the conflict, and ask the user before you
-continue with the affected work. If the cycle's records already hold the user's
-answer to the same conflict, follow it instead of asking again. Never drop the
-item or the request yourself. When the user decides:
+If the request conflicts with an item that is not marked as replaced, give the
+user the path of the entry, such as
+`standards-memory/notes/2026-12-03-sort-by-last-name.md`, and the item. Explain
+the conflict, and ask before you continue with the affected work. If the cycle's
+records already hold the user's answer to the same conflict, follow it instead
+of asking again. Never drop the item or the request yourself. When the user
+decides:
 
 - For a one-time exception, leave the item as it is.
 - For a changed rule, first add the new rule under **Adding to Memory**. Then
-  add the nested `Replaced by` item under the old one, and do not change the old
-  text. The user's decision to change the rule permits both edits, except that
-  Navigator asks before it marks the old item.
+  add the nested `Replaced by` item under the old one, as **Changing Memory
+  Files** describes, and do not change the old text. The user's decision to
+  change the rule permits both edits, except that Navigator asks before it marks
+  the old item.
 - If the decision changes what the active cycle must deliver, follow **Rework an
   active cycle**.
 
@@ -2229,6 +2251,41 @@ request, the role that needs the answer persists it as any other blocking
 question: in `Active Work.BlockedOn` during a cycle, or in `PendingCycleRequest`
 and `PendingCycleBlockedOn` before one. Navigator and a chat with no role never
 set these fields for a memory question.
+
+### Changing Memory Files
+
+These rules apply to every edit and removal in `standards-memory/`. That
+includes adding text, marking an item as replaced, changing, skipping, or
+finishing a draft, and deleting an entry. Right before each one, check that:
+
+1. `standards-memory/README.md` starts with `<!-- standards:project-memory -->`.
+2. The file is an ordinary file with no second hard link, and neither the file
+   nor its folders are symlinks. Otherwise the edit could change a file
+   somewhere else. From the project root, this command prints the path only when
+   that is true:
+
+   ```sh
+   find standards-memory -type f -links 1 -path '<path of the file>'
+   ```
+
+3. A cycle's entry has one `Cycle:` line, with the ID of the cycle you mean.
+
+The memory tool makes these checks for the file whose path it prints, so do not
+repeat them for the edit that follows directly.
+
+Then read the file again and work from that text, even if you read it earlier.
+Change only what you mean to change, and keep the rest, including text that
+someone added in the meantime. Never write back an earlier copy of the file.
+Unless the user asks you to delete an entry, delete it only when its current
+text has nothing left except its title and header.
+
+If a check fails, leave the file unchanged, stop only that save, and tell the
+user. If `standards-memory/` exists and its `README.md` is missing or does not
+start with that comment, ask the user whether the folder is project memory
+before you write anything there. The memory tool also writes nothing then. Set
+up `README.md` from `.standards/bin/project-memory.md` only as they agree, keep
+the other content, and try again. Do not search for a folder that was moved or
+renamed.
 
 ### Adding to Memory
 
@@ -2244,7 +2301,8 @@ they answer.
    `created <path>` or `existing <path>`.
 3. Read the file at that path, then add only what the user asked for under the
    matching label, which you write if it is not there yet. Put the text outside
-   the draft comments, and keep everything else in the file.
+   the draft comments, and keep everything else in the file, as **Changing
+   Memory Files** describes.
 4. Tell the user the path. If the new text contradicts an item that is not
    marked as replaced, name that item and ask whether to mark it.
 
@@ -2252,17 +2310,6 @@ Add `--cycle <cycle ID>` only when the user asks for an entry about a past
 cycle. Take the ID, and how that cycle ended, from the user or from evidence.
 The ID that a finished cycle leaves in `STATE.md` is not a request to write
 about it.
-
-If `standards-memory/` exists and its `README.md` is missing or does not start
-with `<!-- standards:project-memory -->`, the tool writes nothing. Ask the user
-whether the folder is project memory before you write anything there. Set up
-`README.md` from `.standards/bin/project-memory.md` only as they agree, keep the
-other content, and run the tool again. Do not search for a folder that was moved
-or renamed.
-
-Before an edit that does not start with the tool, such as marking an item as
-replaced, check that `README.md` has that first line. Edit only ordinary files
-in the folder, never through a symlink.
 
 ### End-of-Cycle Draft
 
