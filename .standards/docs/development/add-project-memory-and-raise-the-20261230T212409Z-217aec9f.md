@@ -328,7 +328,7 @@ Result, on the working tree after `91a30386`:
 
 ### DEV-006 — The CLI keeps memory and says so
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-023, AC-024, AC-026, AC-027`
 
 **Goal**
@@ -360,6 +360,36 @@ In the sample project, with and without a cycle record and a memory folder:
 real commands. Compare checksums of `standards-memory/` before and after
 install, reinstall, reset and uninstall. Then `pnpm run test:installer` and
 `pnpm run test:cli`. No model requests.
+
+Result, on the working tree after `9b61b8ed`:
+
+- `pnpm run test:installer`: 75 passed, 0 failed. `pnpm run test:cli`: 14
+  passed, 0 failed. ESLint reported no issues in `lib/`.
+- Real commands in throwaway projects: checksums, permissions and modification
+  times in `standards-memory/` were the same after install, reinstall, an
+  upgrade from a simulated `0.15.0`, reset and uninstall, and after each dry
+  run.
+- A project with only memory was inferred `GREENFIELD`. Adding `src/` changed
+  that to `BROWNFIELD`.
+- Noninteractive and dry-run output showed the memory warning once with a cycle
+  record and never without one, with or without a memory folder. The uninstall
+  text appeared only when the folder existed, including with zero records.
+- Interactive runs with scripted prompts showed the memory warning once, in the
+  preview, with one confirmation. The existing count warning still appears in
+  both places.
+- The printed instruction text is the same as the design's, apart from line
+  wrapping. In a project with its own `AGENTS.md` and `CLAUDE.md`, uninstall
+  returned both files to their original text without adding it.
+
+**Implementation Notes**
+
+- The memory warning is separate from the returned `warnings`, so the preview
+  comparison is unchanged. Both functions return `records`, and uninstall also
+  returns `memory`.
+- Uninstall also prints the text when STANDARDS is no longer installed and the
+  folder exists, so a user can run it again to see the text.
+- A symbolic link named `standards-memory` is left alone and prints no text,
+  because the runtime tool refuses such a link.
 
 ### DEV-007 — One offer to save before a cancellation, reset or uninstall
 
