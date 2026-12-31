@@ -4,10 +4,10 @@ import { access, lstat, readFile, readdir, realpath, stat } from 'node:fs/promis
 import { constants } from 'node:fs';
 import path from 'node:path';
 
-import { GENERATED_CYCLE_ID, HANDOFF_KINDS, MAX_WORKFLOW_BYTES, TERMINAL_STATES, exists, validStyleId, withoutBom } from './core.mjs';
-import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, omittedDocumentationRecord, requiredCompletionPhases } from './completion.mjs';
+import { MAX_WORKFLOW_BYTES, exists, validStyleId, withoutBom } from './core.mjs';
+import { omittedDocumentationRecord } from './completion.mjs';
 import { canRecordStyleName, fenceAfterLine, fixedPath, headerFieldPairs, isUnfilledHeaderValue, parseProvenance, REVIEW_KINDS, TEMPLATE_ROLE } from './records.mjs';
-import { field, modeFromFile, parseState, stateSection, validateState } from './state.mjs';
+import { field, modeFromFile, parseState, requireConsistentState, stateSection, validateState } from './state.mjs';
 import { compileInvocationSchema } from './invocation-schema.mjs';
 
 const CLIENTS = { codex: '.agents/skills', claude: '.claude/skills' };
@@ -263,27 +263,7 @@ function contextReader(root, report, resolveGroup, catalog) {
   async function state() {
     statePromise ??= (async () => {
       const { text, result, parsed } = await stateFile();
-      const kind = field(stateSection(text, 'Handoff'), 'Kind', '.standards/STATE.md');
-      if (!HANDOFF_KINDS.has(kind)) throw new Error('Invalid Handoff.Kind');
-      const terminal = TERMINAL_STATES.has(result.workflowState);
-      const projectMode = await mode();
-      if ((projectMode === 'GREENFIELD' && [result.cycleMode, result.pendingMode].some((value) => ['EXPEDITED', 'DOCUMENTATION'].includes(value)))
-          || (result.id === 'UNSET' && result.workflowState !== (projectMode === 'GREENFIELD' ? 'SCOPING' : 'AUDITING'))) {
-        throw new Error('Project mode conflicts with the cycle state');
-      }
-      if ((result.id !== 'UNSET' && !GENERATED_CYCLE_ID.test(result.id))
-          || (result.id === 'UNSET' && (result.cycleMode !== 'UNSET' || terminal || result.completionPolicy !== 'NONE'
-            || !['SCOPING', 'AUDITING'].includes(result.workflowState)))
-          || (result.id !== 'UNSET' && !terminal && result.cycleMode === 'UNSET')
-          || requiredCompletionPhases(result.cycleMode, result.completionPolicy) === null) {
-        throw new Error('Inconsistent cycle identity, state, or completion policy');
-      }
-      if ((result.cycleMode === 'DOCUMENTATION' && ![...DOCUMENTATION_PHASES, 'AWAITING_USER_SIGNOFF'].includes(result.workflowState))
-          || (result.cycleMode === 'EXPEDITED' && !['DEVELOPING', 'REVIEWING_IMPLEMENTATION', 'AWAITING_USER_SIGNOFF'].includes(result.workflowState))
-          || (result.cycleMode === 'STANDARD' && result.completionPolicy === 'IMPLEMENTATION_REVIEWED'
-            && FULL_DELIVERABLE_PHASES.includes(result.workflowState) && !parsed.recovery.active)) {
-        throw new Error('WorkflowState is outside the cycle route');
-      }
+      const { kind, terminal } = requireConsistentState({ text, result, parsed }, await mode());
       return { ...result, parsed, text, kind, terminal };
     })();
     return statePromise;

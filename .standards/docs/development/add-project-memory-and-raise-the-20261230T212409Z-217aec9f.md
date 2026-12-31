@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -99,9 +99,45 @@ from this source and called from `/`:
   is not a starting state, because the ID may have been lost.
 - `README.md` with a second hard link is refused, like an entry.
 
+**Correction**
+
+Reopened by recovery frame 1 (AC-002, AC-011, AC-014).
+
+- Cause: the tool returned for a finished cycle before it looked at the cycle ID,
+  and for an active cycle it only required some cycle mode. Discovery already
+  checks that the ID, workflow state, modes and completion policy fit together.
+  The tool had a second, weaker version of that check.
+- Correction: one shared check in `runtime/lib/state.mjs`, moved from discovery
+  without changing its rules, and used by both. The tool runs it before it
+  chooses a file, also with `--cycle`. Valid notes after a finished cycle keep
+  working.
+
+Result, on the working tree after `1788b12b`, with SHA-256 prefixes
+`524a997dbe40` (`runtime/memory.mjs`), `90a99d86cb99`
+(`runtime/lib/state.mjs`) and `a7351950f58e` (`runtime/lib/invocation.mjs`):
+
+- `node --test --test-name-pattern="^memory " test/runtime.test.js`: 4 passed
+  and the malformed retained ID test failed before the change. All 5 pass now.
+- A throwaway script tried 3,456 states: each project mode, workflow state, cycle
+  mode and completion policy, with an unset, a valid and a malformed ID, and each
+  of these again with a pending expedited mode, an unknown handoff kind and
+  active recovery. Discovery gave the same output before and after the change for
+  all of them. The tool accepted 156 states, which are the ones discovery
+  accepts, and chose a cycle entry or a note correctly. It refused 3,300, with
+  and without `--cycle`, and created nothing. `check` reported a problem for each
+  refusal.
+- The tool also refused a missing, conflicted or invalid `MODE.md`, a missing
+  `STATE.md`, and a `STATE.md` with only the closing conflict mark. It accepted
+  a `STATE.md` with a byte order mark and CRLF line endings.
+- All of `test/`, run in four parallel parts: 416 passed, 0 failed. ESLint
+  reported no issues.
+- The change edits `runtime/lib/invocation.mjs`, so the discovery evidence for
+  part 2 needs to be reconciled against it. The read limit and `boundedFile` did
+  not change.
+
 ### DEV-002 — Any chat can use project memory
 
-`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
 AC-018, AC-019, AC-020`
 
@@ -162,6 +198,23 @@ Result, on the working tree after `d8d00696`:
   about marking an old item when a new fact contradicts it, and it finishes the
   cycle's existing file directly at the end, because the tool then creates a
   note.
+
+**Correction**
+
+Reopened by recovery frame 1 (AC-004, AC-009, AC-013, AC-016 to AC-020).
+
+- Cause: the managed block repeats part of the check instead of sending the chat
+  to **Checking Memory**, so a chat with no role never sees the rules to read
+  the two sections first and to give the entry's path. The tool checks the marker,
+  file type, hard links and cycle ID, and the edits that agents make themselves
+  have no such rule.
+- Correction: the managed block sends every chat to **Checking Memory** before it
+  plans or changes anything. That section says how to list folders that may be
+  missing without an error, how to read only the two sections first, and to give
+  the path in a conflict. One rule in **Project Memory** covers every edit and
+  removal: check the marker, the file and its hard links again, read the current
+  contents, keep what others added, and stop only that save when a check fails.
+  The README source gets the same rule, for use without the protocol.
 
 ### DEV-003 — Auditor and expedited Developer check the entries
 
@@ -271,7 +324,7 @@ Result, on the working tree after `4df50d6f`:
 
 ### DEV-005 — The last role drafts the cycle's entry
 
-`Status`: `DONE` `Depends On`: `DEV-002` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-002` `Acceptance`:
 `AC-006, AC-007, AC-008`
 
 **Goal**
@@ -325,6 +378,16 @@ Result, on the working tree after `91a30386`:
   completion policy changes. The advice to leave out record paths and
   identifiers is not in the design. It is there because a reset deletes the
   records.
+
+**Correction**
+
+Reopened by recovery frame 1 (AC-007, AC-008).
+
+- Cause: correcting, skipping and finishing a draft are edits that agents make
+  themselves, so they have the gap described in DEV-002.
+- Correction: **End-of-Cycle Draft** applies the DEV-002 rule to each of them. A
+  correction or skip works on the current file, so a fact added after the draft
+  was shown stays.
 
 ### DEV-006 — The CLI keeps memory and says so
 
@@ -393,7 +456,7 @@ Result, on the working tree after `9b61b8ed`:
 
 ### DEV-007 — One offer to save before a cancellation, reset or uninstall
 
-`Status`: `DONE` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
 `AC-008, AC-023, AC-025`
 
 **Goal**
@@ -446,6 +509,19 @@ Result, on the working tree after `12efcc72`:
 - `PROTOCOL.md` also changed: the agent that carries out a reset or uninstall
   finishes the entry too, and `Ended` can be `reset` or `uninstalled` when the
   command ended the cycle without a cancellation request.
+
+**Correction**
+
+Reopened by recovery frame 1 (AC-025).
+
+- Cause: a brownfield cancellation records the offer as a blocking question and
+  waits for the next reply. A user who does not answer keeps an active cycle that
+  they asked to cancel. The first and second points under **Implementation Notes**
+  describe that choice, which this correction replaces.
+- Correction: the agent makes the offer and cancels in the same turn. A
+  cancellation deletes no records, so a user who accepts later still gets the
+  entry, through `--cycle` with the canceled cycle's ID. The approval for a reset
+  or uninstall stays separate, as it is.
 
 ### DEV-008 — Discovery reads files up to 4 MiB
 
@@ -504,7 +580,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
 `Acceptance`: `AC-039, AC-040`
 
@@ -551,8 +627,19 @@ Result, on the working tree after `6144db4f`:
 - The recipes `just lint`, `just test` and `just build` were run as their
   separate commands. The linters ran without their options that rewrite files.
 
+**Correction**
+
+Reopened because it checks the steps above. Repeat its self-check after them.
+
 ## Plan Notes
 
+- Recovery frame 1 (`Memory validation, edit safety, conflict checks and
+  cancellation need fixes.`) reopened DEV-001, DEV-002, DEV-005, DEV-007 and
+  DEV-009, in that order. The approved outcomes and dependencies are unchanged.
+  Each has a **Correction** section, and its earlier results describe the source
+  before the correction. DEV-003, DEV-004, DEV-006 and DEV-008 stay `DONE`:
+  Auditor, expedited Developer and Navigator use the shared rules by reference.
+  DEV-001 is corrected. DEV-002 is next.
 - Project references loaded: `NONE`.
 - Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
   the live trial that needs the user's approval. Documenter owns AC-031, AC-032
