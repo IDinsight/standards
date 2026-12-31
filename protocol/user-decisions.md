@@ -354,20 +354,23 @@ Before you cancel, offer once to save what the cycle did, decided, or rejected
 in project memory. If the cycle already has an entry, name its path and say that
 it stays, corrected to describe what happened, unless the user skips its draft.
 Do not make the offer when the user has already said what to save, or to save
-nothing.
+nothing, or when a reset preview for this cancellation already made it.
 
-While `ProjectMode` is `GREENFIELD`, the offer is part of the reset preview.
-Otherwise:
+The offer never holds up the cancellation. While `ProjectMode` is `GREENFIELD`,
+it is part of the reset preview, and only the approval of the reset is awaited.
+Otherwise, cancel in the same turn:
 
-1. Record the requested cancellation and the offer in `Active Work.BlockedOn`,
-   preserving any other unresolved questions, and change no other workflow state
-   while you wait. A resumed chat does not offer again.
-2. Cancel after the user's next reply, whether they accept the offer, decline
-   it, or do not mention it, unless they withdraw the cancellation. If nobody
-   can reply, as in an automated run, cancel without waiting.
-3. Save what they ask for under **Adding to Memory** before the transition,
-   because the memory tool selects the cycle's entry only while the cycle is
-   active. Then clear this question from `Active Work.BlockedOn` and cancel.
+1. If the user has already said what to save, save it under **Adding to Memory**
+   before the transition. If they have asked to skip the draft, skip it.
+2. If the offer is still to be made, make it, and say that it stays open after
+   the cancellation. Then cancel without waiting for an answer. Do not record
+   the offer in `Active Work.BlockedOn`.
+3. If the user accepts later, save what they ask for in the canceled cycle's
+   entry. The cancellation keeps the cycle's records, so they are still there to
+   use. Accepting the offer is a request to write about that cycle, so run the
+   memory tool with `--cycle` and its ID, and add `Ended` when the entry does
+   not have it yet. This changes no workflow state, and it works while another
+   cycle is active.
 
 To cancel:
 

@@ -499,7 +499,7 @@ Result, on the working tree after `9b61b8ed`:
 
 ### DEV-007 — One offer to save before a cancellation, reset or uninstall
 
-`Status`: `PENDING` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
 `AC-008, AC-023, AC-025`
 
 **Goal**
@@ -558,13 +558,30 @@ Result, on the working tree after `12efcc72`:
 Reopened by recovery frame 1 (AC-025).
 
 - Cause: a brownfield cancellation records the offer as a blocking question and
-  waits for the next reply. A user who does not answer keeps an active cycle that
-  they asked to cancel. The first and second points under **Implementation Notes**
-  describe that choice, which this correction replaces.
+  waits for the next reply. A user who does not answer keeps an active cycle
+  that they asked to cancel. The first point under **Implementation Notes**
+  describes that choice, which this correction replaces.
 - Correction: the agent makes the offer and cancels in the same turn. A
   cancellation deletes no records, so a user who accepts later still gets the
   entry, through `--cycle` with the canceled cycle's ID. The approval for a reset
   or uninstall stays separate, as it is.
+
+Result, on the working tree after `876d68fe`, with SHA-256 prefix
+`25e44e1df083` (`protocol/user-decisions.md`):
+
+- **Cancel an active cycle** makes the offer and cancels in the same turn,
+  records nothing in `Active Work.BlockedOn`, and says how to save later. There
+  is no offer after an earlier answer or a reset preview that made it. The rules
+  for a reset and an uninstall did not change.
+- In a throwaway brownfield project, a cycle was canceled with no entry and no
+  answer, and `check` passed. The tool then created that cycle's entry with
+  `--cycle` and left `STATE.md` unchanged. It did the same while another cycle
+  was active, and that cycle kept its own entry.
+- Tests: protocol and installer 42 passed, reset and uninstaller 44 passed, the
+  5 memory tests and the package test passed. No failures. Prettier and
+  markdownlint reported no issues.
+- Whether an agent makes the offer once and cancels in the same turn is not
+  tested here.
 
 ### DEV-008 — Discovery reads files up to 4 MiB
 
@@ -682,7 +699,7 @@ Reopened because it checks the steps above. Repeat its self-check after them.
   Each has a **Correction** section, and its earlier results describe the source
   before the correction. DEV-003, DEV-004, DEV-006 and DEV-008 stay `DONE`:
   Auditor, expedited Developer and Navigator use the shared rules by reference.
-  DEV-001, DEV-002 and DEV-005 are corrected. DEV-007 is next.
+  DEV-001, DEV-002, DEV-005 and DEV-007 are corrected. DEV-009 is next.
 - Project references loaded: `NONE`.
 - Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
   the live trial that needs the user's approval. Documenter owns AC-031, AC-032
