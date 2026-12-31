@@ -393,7 +393,7 @@ Result, on the working tree after `9b61b8ed`:
 
 ### DEV-007 — One offer to save before a cancellation, reset or uninstall
 
-`Status`: `PENDING` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-005, DEV-006` `Acceptance`:
 `AC-008, AC-023, AC-025`
 
 **Goal**
@@ -422,6 +422,30 @@ is not yet written down.
 `node --test test/protocol.test.js`, and a read of the installed chapters. No
 model requests. This step only changes what agents say and do. To see it, ask an
 agent in the sample project to uninstall STANDARDS, which uses model requests.
+
+Result, on the working tree after `12efcc72`:
+
+- `node --test test/protocol.test.js`: 9 passed, 0 failed. The installer, reset
+  and uninstaller tests: 75 passed, 0 failed. Prettier and markdownlint reported
+  no issues.
+- In a throwaway installation, `PROTOCOL.md` and both chapters are identical to
+  the source.
+- The real tool behaves as the text says. During a cycle it selects the cycle's
+  entry. After `CANCELLED` or a reset it creates a note. After a reset,
+  `--cycle` with the old ID still finds the entry, and the entry is unchanged.
+- The existing cancellation evals for Scoper do not contradict the new text, by
+  reading them. They were not run.
+- Whether an agent makes the offer once and at the right time is not tested
+  here.
+
+**Implementation Notes**
+
+- A brownfield cancellation had no question before. The offer adds one, and the
+  cycle is canceled after the user's next reply whatever it says about the
+  offer, unless they withdraw the cancellation. An automated run does not wait.
+- `PROTOCOL.md` also changed: the agent that carries out a reset or uninstall
+  finishes the entry too, and `Ended` can be `reset` or `uninstalled` when the
+  command ended the cycle without a cancellation request.
 
 ### DEV-008 — Discovery reads files up to 4 MiB
 

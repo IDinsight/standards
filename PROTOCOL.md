@@ -2174,8 +2174,9 @@ entry:
 
 - After the title, a cycle's entry has `Cycle: <cycle ID>` and
   `Links: <plain links, or none>`. Once the cycle is over it also has
-  `Ended: signed off, <date>` or `Ended: canceled, <date>`. Each is its own
-  paragraph. Dates are `YYYY-MM-DD` in UTC.
+  `Ended: signed off, <date>` or `Ended: canceled, <date>`. If a reset or
+  uninstall ended the cycle without a cancellation request, the event is `reset`
+  or `uninstalled`. Each is its own paragraph. Dates are `YYYY-MM-DD` in UTC.
 - The section labels are `**Done:**`, `**Why:**`, `**Still applies:**`,
   `**Learned:**`, `**Rejected:**`, and `**Left for later:**`, each on its own
   line. Use only the ones that have content. A label may appear more than once.
@@ -2304,13 +2305,13 @@ is not sign-off. If the draft cannot be saved, show it in the chat and say why.
   existing draft to match the final work and shows it. If recovery returns
   directly to `AWAITING_USER_SIGNOFF`, the returning role updates a draft that
   exists and does not start a new one. Keep the user's corrections.
-- The agent that carries out the sign-off or cancellation applies the user's
-  answer. After the transition succeeds, it corrects the draft if it no longer
-  describes what happened, adds the `Ended` line, and removes the two comments.
-  Edit the cycle's existing file for this, because the tool creates a note once
-  the cycle is over. The agent also adds `Ended` to an entry that holds only
-  what the user asked to add. It does not create or finish entries for other
-  cycles.
+- The agent that carries out the sign-off, cancellation, reset, or uninstall
+  applies the user's answer. After that action succeeds, it corrects the draft
+  if it no longer describes what happened, adds the `Ended` line, and removes
+  the two comments. Edit the cycle's existing file for this, because the tool
+  creates a note once the cycle is over. The agent also adds `Ended` to an entry
+  that holds only what the user asked to add. It does not create or finish
+  entries for other cycles.
 
 If the comments are missing, repeated, or out of order where a draft is
 expected, do not guess what belongs to the draft. Leave the file unchanged and

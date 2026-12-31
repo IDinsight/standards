@@ -350,6 +350,27 @@ the entry never delays sign-off.
 
 ## Cancel an active cycle
 
+Before you cancel, offer once to save what the cycle did, decided, or rejected
+in project memory. If the cycle already has an entry, name its path and say that
+it stays, corrected to describe what happened, unless the user skips its draft.
+Do not make the offer when the user has already said what to save, or to save
+nothing.
+
+While `ProjectMode` is `GREENFIELD`, the offer is part of the reset preview.
+Otherwise:
+
+1. Record the requested cancellation and the offer in `Active Work.BlockedOn`,
+   preserving any other unresolved questions, and change no other workflow state
+   while you wait. A resumed chat does not offer again.
+2. Cancel after the user's next reply, whether they accept the offer, decline
+   it, or do not mention it, unless they withdraw the cancellation. If nobody
+   can reply, as in an automated run, cancel without waiting.
+3. Save what they ask for under **Adding to Memory** before the transition,
+   because the memory tool selects the cycle's entry only while the cycle is
+   active. Then clear this question from `Active Work.BlockedOn` and cancel.
+
+To cancel:
+
 - If `ProjectMode: GREENFIELD`, follow **Greenfield Bootstrap Cancellation**,
   including explicit approval of the reset before it runs.
 - If `ProjectMode: BROWNFIELD`, transition to `CANCELLED`, set
@@ -364,6 +385,11 @@ the entry never delays sign-off.
 
 Cancellation never reverts project artifacts and does not by itself establish
 cancelled-cycle project changes as baseline.
+
+After the cancellation succeeds, finish the cycle's memory entry, if it has one,
+under **End-of-Cycle Draft**. It must describe only what happened, and never
+planned or unfinished work as done. A problem with the entry never delays the
+cancellation.
 
 ## Greenfield Bootstrap Cancellation
 
@@ -386,32 +412,38 @@ CLI**, both in `.standards/protocol/installation.md`:
 2. Preview it with `--dry-run`, which may run before approval. Also warn that
    the reset deletes the saved workflow state, the Auditor's project context,
    and every cycle record under `.standards/docs/`, and that the skills, hooks,
-   client settings, user styles, and project references stay.
+   client settings, user styles, project references, and project memory stay.
+   Include the memory offer from **Cancel an active cycle** here. It also covers
+   the reset, so do not offer again before the reset runs.
 3. Ask for explicit approval to run the exact command with `--yes`. A generic
-   cancellation request does not grant it. Record the target, command, and
-   pending approval in `Active Work.BlockedOn`, preserving any other unresolved
-   questions, and keep the workflow state, cycle mode, recovery, and outstanding
+   cancellation request does not grant it, and neither does an answer about the
+   memory offer alone. Record the target, command, pending approval, and memory
+   offer in `Active Work.BlockedOn`, preserving any other unresolved questions,
+   and keep the workflow state, cycle mode, recovery, and outstanding
    obligations intact while waiting. Do not record `CANCELLED` or continue role
    work while approval is pending. A resumed chat must resolve the saved
-   question; silence or a request to continue is not approval.
+   question without making the offer again; silence or a request to continue is
+   not approval.
 4. After approval, recheck bootstrap eligibility and the preview. If
    implementation now exists, persist `BROWNFIELD` and use retained cancellation
    instead. If the target, command, planned changes, or warnings changed, obtain
-   fresh approval for the updated preview. Otherwise run the approved command
-   with `--yes`; the flag avoids a second CLI prompt and never substitutes for
-   user approval.
+   fresh approval for the updated preview. Otherwise prepare the memory entry as
+   `.standards/protocol/installation.md` describes, then run the approved
+   command with `--yes`; the flag avoids a second CLI prompt and never
+   substitutes for user approval.
 5. Confirm that the reset succeeded before reporting the cancellation complete.
-   Do not edit `STATE.md` afterwards to record it; the fresh state is the
-   result. Reset approval authorizes only the reset, not starting a new cycle or
-   resuming role work. After reporting success, stop and wait for a new request.
+   Then finish the cycle's memory entry, if it has one, as canceled. Do not edit
+   `STATE.md` afterwards to record it; the fresh state is the result. Reset
+   approval authorizes only the reset, not starting a new cycle or resuming role
+   work. After reporting success, stop and wait for a new request.
 
-If approval is declined, clear only the approval question, keep the active
-cycle, and report that cancellation was not completed; further role work
-requires a user instruction to continue. If a matching CLI is unavailable, the
-preview fails, or the reset refuses or fails, stop and report that cancellation
-did not complete, including any backups the CLI reports, and do not work around
-a refusal by switching commands or by deleting or rewriting the files yourself.
-A retry requires a valid preview and approval covering it.
+If approval is declined, clear only the approval question and the memory offer,
+keep the active cycle, and report that cancellation was not completed; further
+role work requires a user instruction to continue. If a matching CLI is
+unavailable, the preview fails, or the reset refuses or fails, stop and report
+that cancellation did not complete, including any backups the CLI reports, and
+do not work around a refusal by switching commands or by deleting or rewriting
+the files yourself. A retry requires a valid preview and approval covering it.
 
 The reset leaves no `CANCELLED` state or cycle record behind, so the next
 request starts a first greenfield cycle from the fresh state. S.T.A.N.D.A.R.D.S.
