@@ -12,10 +12,10 @@ project memory, and STANDARDS writes nothing here without it.
 
 ## Files
 
-| Path                            | Content                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `cycles/<date>-<cycle ID>.md`   | One entry for each STANDARDS cycle. The date is the day in the cycle ID.    |
-| `notes/<date>-<short title>.md` | One fact, saved when no cycle was active. The date is the day it was saved. |
+| Path                            | Content                                                                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `cycles/<date>-<cycle ID>.md`   | One entry for each STANDARDS cycle. The date is the day in the cycle ID.                                                           |
+| `notes/<date>-<short title>.md` | One fact that someone added when no cycle was active, or the facts from one existing file. The date is the day the note was saved. |
 
 Write every date as `YYYY-MM-DD`, in UTC, in file names and in entries. For
 example, the cycle ID `add-search-20261111T071500Z-b80d42e7` gives the date
@@ -24,8 +24,8 @@ example, the cycle ID `add-search-20261111T071500Z-b80d42e7` gives the date
 ## Never save secrets or personal data
 
 Do not write passwords, keys, tokens or personal data in an entry, its title,
-its file name or its links. This also applies when someone asks for it. Leave
-that part out and tell them.
+its file name, its links or its `Source` line. This also applies when someone
+asks for it. Leave that part out and tell them.
 
 ## Format of an entry
 
@@ -61,10 +61,14 @@ Ended: signed off, 2026-11-12
   bold on its own line with a colon, so that one search finds them in every
   file.
 - Write one list item for each fact. Give the reason for every rule under
-  **Still applies** and every idea under **Rejected**.
+  **Still applies** and every idea under **Rejected**. If the reason is not
+  known, say so in the item. If you leave it out because it is private, say that
+  it was withheld.
 - `Cycle`, `Links` and `Ended` appear only in a cycle's entry. `Links` holds
   plain links or `none`. Add `Ended` when the cycle is over, with what happened
   and the date.
+- `Source` appears only in a note that was written from an existing file. See
+  **Write a note from an existing file**.
 - During a cycle, an agent's proposed text is between the comments
   `<!-- standards:memory-draft -->` and `<!-- standards:memory-draft-end -->`.
   Add other facts outside these comments. The comments are removed when the
@@ -97,6 +101,47 @@ Without that tool, create `notes/<date>-<short title>.md` yourself, with today's
 date in UTC, such as `notes/2026-12-03-sort-by-last-name.md`. If the name is
 taken, add `-2`, `-3` and so on. Never overwrite a file. Start the note with a
 title and use the sections above.
+
+## Write a note from an existing file
+
+A project can already have its decisions in other files, such as a style guide
+or a decision log. To save them here, write one note for each file, also during
+a cycle. With the tool, add `--note`, which always creates a new note:
+
+```bash
+node .standards/bin/memory.mjs new --title "Rules from the style guide" --note
+```
+
+Without the tool, create the note as described above. Name the file after the
+title:
+
+```markdown
+# Rules from the style guide
+
+Source: `docs/style-guide.md`
+
+**Still applies:**
+
+- Phone numbers are saved as typed. Reason: some extensions have 4 digits.
+- Names are sorted by last name. The file gives no reason.
+```
+
+- `Source` is the path from the project root, in backticks. For a file outside
+  the project, or a path with private parts, give a name that identifies the
+  file and nothing private. If there is no such name, do not write the note.
+- Read the other entries and all the files you were given before you create a
+  note. Do not save a fact that is already here. When several files give the
+  same fact, save it once, in the note for the first of them.
+- When a statement conflicts with an entry or with another file, ask the person
+  who wants the note which one applies before you save it.
+- Write only what the file supports. If it gives no reason, do not take one from
+  somewhere else.
+- Leave out what the file marks as out of date, or describe it as history under
+  **Done** or **Learned**.
+- Do not create a note for a file with nothing to save. Do not change the file
+  itself.
+
+The date in the note's name does not show when the decisions were made.
 
 ## Change an entry
 

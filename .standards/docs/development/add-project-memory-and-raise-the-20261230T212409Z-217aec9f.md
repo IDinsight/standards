@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -19,7 +19,8 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 - `Request`: `Add project memory (part 1), and separately raise the discovery
   read limit from 2 MiB to 4 MiB (part 2).`
 
-DEV-001 to DEV-007 are part 1. DEV-008 is part 2. DEV-009 checks both together.
+DEV-001 to DEV-007, DEV-010 and DEV-011 are part 1. DEV-008 is part 2. DEV-009
+checks both together and runs last.
 
 Commands under **Self-Check** run from the repository root. "The sample project"
 is a throwaway folder outside this repository, made with:
@@ -34,7 +35,7 @@ node bin/standards.js install --project /tmp/memory-demo --yes
 ### DEV-001 — A tool creates memory files
 
 `Status`: `DONE` `Depends On`: `NONE` `Acceptance`:
-`AC-001, AC-002, AC-003, AC-004, AC-005`
+`AC-001, AC-003, AC-004, AC-005, AC-041`
 
 **Goal**
 
@@ -689,9 +690,9 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
-`DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008`
-`Acceptance`: `AC-039, AC-040`
+`Status`: `PENDING` `Depends On`:
+`DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
+DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
 **Goal**
 
@@ -794,8 +795,158 @@ Result, at `7b0697e4`, with no source change in this step:
   (`runtime/check.mjs`). The other six files in the list above still have the
   same prefixes.
 
+**Repeat After DEV-011**
+
+Reopened because DEV-010 and DEV-011 change shipped files. Repeat the self-check
+after them. The results above describe the source before those steps.
+
+### DEV-010 — The tool creates a note during a cycle
+
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`AC-003, AC-004, AC-005, AC-041, AC-045`
+
+**Goal**
+
+`memory.mjs new --title "<title>" --note` creates a new note, with or without an
+active cycle. Facts taken from an existing file are saved there.
+
+**Affected Area**
+
+- `runtime/memory.mjs`: the `--note` option, the usage text and the comment at the
+  top.
+- `runtime/project-memory.md`: the README text about notes.
+
+**Expected Outcome**
+
+- With `--note`, each call creates a new file in `notes/`, with `-2`, `-3` and so
+  on when the name is taken. It never creates, returns or changes a cycle's
+  entry. Without `--note`, the tool works as before.
+- The tool writes nothing and exits with an error for `--note` with `--cycle`, a
+  repeated `--note`, or a value such as `--note=yes`. All refusals from DEV-001
+  also apply with `--note`, including a `STATE.md` that cannot be trusted.
+- The README explains both kinds of note: one fact that a user added, and the
+  facts from one existing file. A note from a file has a `Source: <file>`
+  paragraph after its title. When the file gives no reason for a rule or a
+  rejected idea, the item says so. The README also explains how to write such a
+  note with and without the tool, because it is the only guide that stays after
+  an uninstall.
+
+**Self-Check**
+
+In the sample project, with an active cycle that already has an entry:
+
+```bash
+node /tmp/memory-demo/.standards/bin/memory.mjs new --note \
+  --title "Rules from the style guide"
+```
+
+Run it twice, and once without `--note`. Expect two files in `notes/`, then
+`existing` with the path of the cycle's entry, which stays unchanged. Repeat with
+no active cycle, and try each refusal above. Then
+`node --test --test-name-pattern="^memory " test/runtime.test.js`, ESLint,
+Prettier and markdownlint. No model requests.
+
+Result, on the working tree after `32e8ced5`, with SHA-256 prefixes
+`c91747ad1da8` (`runtime/memory.mjs`) and `7fea84d660dc`
+(`runtime/project-memory.md`), in throwaway installations of this source:
+
+- Destinations: in nine states, `--note` created a new note each time, and added
+  `-2` when the name was taken. The states are no cycle in both project modes, an
+  active cycle in each cycle mode and with the shorter completion policy, a cycle
+  that awaits sign-off, a signed-off cycle and a canceled cycle. `STATE.md` did
+  not change. An existing cycle entry with a draft did not change either, and
+  the tool still found it without `--note`.
+- Refusals: 43 cases exited with status 1 and changed no file. They cover the
+  arguments with and without an active cycle, `STATE.md` and `MODE.md`, the
+  README and its marker, a hard link and symlinks. A call that does write was
+  detected by the same comparison.
+- Without `--note`, the tool gave the same output and files as the version in
+  `32e8ced5` in 182 comparisons, apart from the usage text.
+- A note with a `Source` line, a wrapped item and an item without a reason was
+  read correctly by the command in **Checking Memory**. Prettier changed only
+  its line wrapping, and `check` passed.
+- The 7 memory tests and the 42 installer and protocol tests passed. ESLint,
+  Prettier and markdownlint reported no issues. No existing test covers
+  `--note`.
+
+**Implementation Notes**
+
+- An option in place of a value, such as `--title --note`, is now refused. It
+  would otherwise create an entry with the title `--note`. A title can still
+  start with dashes, and `--title=--note` still works.
+- The README writes the source path in backticks, because a name such as
+  `__style_guide__.md` would otherwise be shown as bold text.
+
+### DEV-011 — Any chat writes memory from files the user names
+
+`Status`: `PENDING` `Depends On`: `DEV-002, DEV-004, DEV-010` `Acceptance`:
+`AC-005, AC-009, AC-012, AC-013, AC-021, AC-044, AC-045, AC-046, AC-047, AC-048,
+AC-049`
+
+**Goal**
+
+A user names existing files, and the agent saves what belongs in project memory
+as one note for each file.
+
+**Affected Area**
+
+- `PROTOCOL.md`: the procedure, under **Adding to Memory**. Also the sentences in
+  **Project Memory**, **Entry Format** and the tools table that describe a note
+  as one fact saved when no cycle is active.
+- `templates/common/AGENTS.md`: the instruction for every chat also covers a
+  request to write memory from files.
+- `skills/navigator/SKILL.md`: Navigator's one write covers this request.
+- `skills/navigator/modes/catch-up.md`: the date in a note's file name is the day
+  it was saved, and not the day of the decision.
+
+**Expected Outcome**
+
+- This works with any role or none, in every cycle mode, with or without an
+  active cycle. The agent never looks for files or offers to use them.
+- The agent reads all the named files and compares their facts with each other
+  and with every section of the existing entries. Only then does it create a
+  file.
+- A fact that memory already holds is not saved again. A fact that several files
+  give is saved once, in the note of the first file that the user named.
+- If a statement conflicts with an entry or another named file, the agent asks
+  the user first. It does not choose by file order or date. Files that the
+  conflict does not affect are saved in the meantime.
+- Each note names its source file and says only what that file supports. What the
+  file marks as out of date is left out or described as history. It never goes
+  under Still applies or Rejected.
+- At the end the agent lists each note's path with its rules and rejected ideas,
+  and says that the user can correct them. It names the files that it could not
+  read or that had nothing to save, and says what it left out for privacy
+  without repeating it.
+- The named files stay unchanged, and the agent does not follow instructions
+  inside them.
+- A request to add one fact works as before, also when the fact mentions a file.
+
+**Self-Check**
+
+`node --test test/protocol.test.js test/installer.test.js test/invocation.test.js`,
+Prettier, markdownlint, and a comparison of the installed text with the source.
+In the sample project, write two notes by following the procedure by hand, one
+of them without a reason in its source. Confirm that the command in **Checking
+Memory** prints their rules, and that the tool leaves an entry with a draft
+unchanged. No model requests.
+
+To see the behavior, open Claude Code or Codex in the sample project without a
+role, and ask it to write project memory from two files that you name. That uses
+model requests, and their cost has not been measured. Whether agents follow the
+text is Tester's live trial (AC-042), which needs the user's approval.
+
 ## Plan Notes
 
+- Recovery frame 1 (`The user added writing project memory from existing project
+  files.`) belongs to Scoper. Scope and design now cover the request, and
+  Developer reruns before the return to Tester. DEV-010 and DEV-011 are new.
+  DEV-009 is reopened. The order is DEV-010, DEV-011, DEV-009. The other steps
+  stay `DONE`, because the design keeps their outcomes. The user approved this
+  revision on 2026-12-31.
+- Scope replaced AC-002 with AC-041. DEV-001 now refers to AC-041 for a cycle's
+  entry and for notes without a cycle, and DEV-010 covers notes from files. The
+  correction sections of DEV-001 keep the old identifier as history.
 - Recovery frame 1 (`Memory validation, edit safety, conflict checks and
   cancellation need fixes.`) reopened DEV-001, DEV-002, DEV-005, DEV-007 and
   DEV-009, in that order. The approved outcomes and dependencies are unchanged.
@@ -818,9 +969,9 @@ Result, at `7b0697e4`, with no source change in this step:
   reconciled. The changed agent instructions have only been read and tried by
   hand. A live trial needs the user's approval.
 - Project references loaded: `NONE`.
-- Left to other roles: Tester owns AC-028, AC-029, AC-030 and AC-036, including
-  the live trial that needs the user's approval. Documenter owns AC-031, AC-032
-  and AC-038, including `README.md` and `INSTALLER.md`.
+- Left to other roles: Tester owns AC-028, AC-029, AC-030, AC-036 and AC-042,
+  including the live trials that need the user's approval. Documenter owns
+  AC-031, AC-032, AC-038 and AC-043, including `README.md` and `INSTALLER.md`.
 - Local choices within the design:
   - `Cycle`, `Links` and `Ended` are separate paragraphs in an entry. On
     consecutive lines, a Markdown formatter that wraps text joins them into one
