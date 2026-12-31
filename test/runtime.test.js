@@ -3422,3 +3422,26 @@ test('memory refuses a malformed retained cycle ID before creating a note', () =
   assert.equal(result.stdout, '');
   assert.equal((await readdir(root)).includes('standards-memory'), false);
 }));
+
+test('memory refuses a new cycle handoff with no cycle ID instead of saving a note', () => project(async (root) => {
+  await editStateFields(root, { Kind: 'NEW_CYCLE', From: 'SIGNED_OFF', Reason: 'Start the shelf label change.' });
+  hasProblem(await check(root), /Handoff\.Kind must still be INITIAL/);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels');
+  assert.equal((await readdir(root)).includes('standards-memory'), false, result.stdout);
+  assert.notEqual(result.code, 0, result.stdout);
+  assert.match(result.stderr, /STATE\.md|Handoff|cycle ID/i);
+  assert.equal(result.stdout, '');
+}));
+
+test('memory refuses conflicting cycle headers even when the second has extra space', () => project(async (root) => {
+  await write(root, 'standards-memory/README.md', '<!-- standards:project-memory -->\n');
+  const original = `# Labels\n\nCycle: ${memoryId}\n\nCycle:  other-20251128T235955Z-cafebabe\n\nLinks: none\n`;
+  await write(root, memoryEntry, original);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
+  assert.equal(await read(root, memoryEntry), original);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(memoryEntry)]);
+  assert.notEqual(result.code, 0, result.stdout);
+  assert.match(result.stderr, /\bcycle\b|ambiguous|identity/i);
+  assert.ok(result.stderr.includes(memoryEntry));
+  assert.equal(result.stdout, '');
+}));
