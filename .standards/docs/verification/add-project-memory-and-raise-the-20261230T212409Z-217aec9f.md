@@ -11,6 +11,25 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 ## Assessed Inputs
 
+### Return from the repeat import correction
+
+Resumed Suspended Assignment 4, FULL with target NONE, after the return
+from DEVELOPING. No active frame, obligation, pending cadence or question.
+No Developer authoring is visible in this conversation. Client metadata
+cannot certify freshness. Project references loaded here are NONE.
+
+- Clean on `tz6/feature-adds` at `0deb7df449c57e698b2ca4886ea2646d0e6c11e7`,
+  macOS arm64, Node 23.10.0, pnpm 10.34.5. Compared to `b0bba329`, only
+  state, plan, `PROTOCOL.md` (`b2124f566310`) and `runtime/project-memory.md`
+  (`036d157e4032`) changed. No deletions. The last two are the shipped
+  changes at `48a54bc7`. The eight test files match the prior pass at
+  entry, including installer `d43255da4665` and runtime `71314675d9d7`.
+- The 48 current conditions, scope, architecture, context and local
+  brief match the named-files revision below. Plan `07e14a8aabb5` is
+  COMPLETE with eleven DONE steps, AFTER_IMPLEMENTATION, no increment.
+  Rechecked DEV-011 with DEV-005 and DEV-009, including the effects
+  of a later skip and Navigator's write limit. Discovery is separate.
+
 ### Return from the draft correction
 
 Restored Suspended Assignment 3 on RESUME from DEVELOPING. Full
@@ -141,7 +160,7 @@ behaviors were observed in live chats.
 | AC-004 — marker and ownership | Pass for folder ownership. Unmarked guide is refused unchanged. Reviewed missing guide, explicit consent and marker checks in prepareFolder and Changing Memory Files. The identity checks are under AC-041. |
 | AC-005 — privacy | Pass by guide test and Entry Format inspection. Omit and disclose unsafe text, including title, ID and links. No save if nothing safe remains. |
 | AC-006 — route and presentation | Pass. Installed instructions and route table assign full and documentation to Synchronizer, shorter and expedited to implementation Reviewer. The expedited trial produced and showed its own draft. |
-| AC-007 — user choices | Pass for the choice itself by inspection. End-of-Cycle Draft now works from the current file, corrects only the selected text, keeps accepted text by default and removes only the delimited proposal on skip. It protects later additions and leaves damaged boundaries untouched. Live Navigator preserved the proposal. See AC-047 for a later import that can move accepted text. |
+| AC-007 — user choices | Failed for a requested import in Navigator followed by skip. The sole copy can remain in the removable proposal. See the Developer finding. Direct additions outside the comments survive. Inspected correction, acceptance, default retention and damaged boundaries. |
 | AC-008 — actual outcome | Pass by inspection. Readiness after rework and direct recovery preserve corrections. Sign-off and cancellation finish retained entries only after success. Reset and uninstall retain the path before deletion and use the same direct editing checks afterward. |
 | AC-009 — cross-mode limits | Pass. Inspected shared permissions, documentation exception and Changing Memory Files. Direct edits require marker, ordinary unlinked target, identity and current contents. Live additions stayed inside the folder. See AC-041 for allocation. |
 | AC-010 — freshness | Pass. State-update and freshness rules, Reviewer and Synchronizer exclude memory-only changes including untracked files. The two live additions left workflow files unchanged. |
@@ -171,13 +190,13 @@ behaviors were observed in live chats.
 
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
-| AC-041, AC-044 — note route | Pass for routing. Inspected the shared permission, managed block and Navigator exception. Installed commands select new notes without taking a path, preserve the draft, reject conflicting selectors, invalid state and linked notes. The live request created one note per file. See AC-047 for content. |
-| AC-042 — mixed file | Pass. The approved rerun filtered the first guide and saved only the new rule in the second note. It supersedes the earlier failed run for this prompt. |
+| AC-041, AC-044 — note route | AC-041 passes for allocation. The installed writer creates distinct notes and rejects conflicting selectors, invalid state and linked notes. AC-044 fails for a Navigator request when the sole copy is in a draft. See AC-007. |
+| AC-042 — mixed file | Blocked for the changed draft handling and reply. The previous approved run established filtering of the mixed guide. See Reconciliation of the import evidence for what needs a rerun. |
 | AC-043 — site | Pending Documenter. Cover the request, note location and brownfield use. |
 | AC-045 — attribution and reading | Pass. Both notes named the source and the normal scan read their decisions. By installed text and inspection, CATCH_UP uses the saved entry and distinguishes the save date from actual event dates. |
 | AC-046 — support | Pass. Inspected the per-file attribution and privacy rules. The trial retained both supported reasons, identified a missing one and omitted the withdrawn policy. |
-| AC-047 — duplicates and conflicts | Failed by inspection for a repeated import after a change of chat. See Developer correction below. When the prompt stated that the draft was accepted, the live check passed. Six-label comparison, first-source attribution and waiting on disputed facts even when one side matches memory still apply. |
-| AC-005, AC-048 — privacy and omissions | Pass for privacy, reporting and continuing past unusable sources. Failed for a duplicate-only file in the AC-047 repeat. The rerun reported the paths, facts, omissions and correction option. |
+| AC-047 — duplicates and conflicts | Pass by inspection for deduplication regardless of acceptance history. The strengthened installed instruction check detects the previous defect. Six-label comparison, first-source attribution and holding disputed facts for the user remain in force. Retention after skip fails separately under AC-007. |
+| AC-005, AC-048 — privacy and omissions | Pass by inspection. No note for a file without new safe facts. The per-file report covers omissions, unreadable inputs, rules, rejections, paths and corrections. Prior observations cover the unchanged privacy behavior. The changed draft message needs live evidence under AC-042. |
 | AC-049 — source integrity | Pass. Both inputs retained paths, contents and metadata. The procedure treats sources as evidence and forbids edits through another name, including replacement annotations. |
 
 ### Part 2 results — Discovery boundary
@@ -196,7 +215,7 @@ behaviors were observed in live chats.
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
 | AC-039 — checkout | Pass. Compared against ede3490f, including untracked work. Only active records, context and state under the installation changed. No memory folder here. Git ignores the private design and only the saved request names it as plain text. |
-| AC-040 — tests and lint | Pass. All 423 tests and all four lint checks passed. The final installer and protocol suites passed 43/43. The 23 focused tests passed on all three local Node versions. |
+| AC-040 — tests and lint | Pass. All 423 tests, including the packed package, and all four lint checks passed. The focused tests passed on all three Node versions. |
 
 ## Scenario Budget
 
@@ -265,6 +284,11 @@ The user approved one repeat on 2026-12-31 UTC. It exercised the same
 two source cases in one no-role chat. Both allocations carry over.
 No new scenario or budget increase.
 
+For the repeat import correction, retain all allocations. Tighten the
+same installed import instructions check for the draft fact in the
+existing two-file case. Its treatment must hold regardless of acceptance
+history. No new scenario and no remaining live approval.
+
 ### Part 2 — Discovery read limit
 
 | Changed source | Scenarios allocated | Existing coverage reused |
@@ -273,6 +297,83 @@ No new scenario or budget increase.
 | `runtime/schemas/invocation-metadata.md` | 0 — inspect against the reader | Existing schema checks |
 
 ## Execution Evidence
+
+### Repeat import checks
+
+At `0deb7df4` on 2026-12-31 UTC from the repository root, with only
+`test/installer.test.js` (`6868d62f9dcb`), this report and workflow
+coordination in scope for Tester edits.
+
+- `node .standards/bin/check.mjs` passed at entry and after reopening
+  the report. Compared the current scope list before retired IDs to
+  the design and the evidence tables. All three contain the same 48
+  current IDs. Checked each of the eleven DONE steps against the
+  repository changes from `ede3490f`, their tests and affected paths.
+- Part 1. Ran the three-version loop under Named-file automation with
+  the updated assertion in the installed instructions check. All 23
+  tests passed on each of Node 23.10.0, 24.2.0 and 22.23.3, exit 0
+  each. No skips, cancellations or todos. Includes the eleven writer
+  cases, both installed instruction checks and CLI warnings and advice.
+- Negative control in a temporary extraction of
+  `git archive b0bba329 bin lib runtime templates skills protocol
+  PROTOCOL.md package.json test`
+  with the current dependencies. Ran the following command there twice.
+  The original assertion passed 1/1, exit 0. Replacing only the test
+  file with `6868d62f9dcb` failed 1/1 on the missing acceptance rule,
+  exit 1 as expected. The wrapper verified the failure, exited 0 and
+  removed the fixture. This checks which text ships to both clients.
+  It cannot establish what an agent will do.
+
+```sh
+node --test --test-reporter=spec \
+  --test-name-pattern='writing memory from existing files' \
+  test/installer.test.js
+```
+
+- Part 2. The five discovery size cases also passed in all three runs.
+  Both checker-valid plans exposed STEPWISE, concise and the lock. The
+  linked 4 MiB mode was read to EOF. The two oversized inputs gave
+  unknown settings or an unavailable catalog with a path and 4 MiB
+  diagnostic. Inspected `boundedFile`, the shared constant and metadata
+  specification again. Reader `a7351950f58e`, rules, tests and fixtures
+  are unchanged. Retain the earlier negative controls.
+- Combined checks. The release script `node scripts/check-release.mjs`
+  skipped unchanged 0.16.0, exit 0. Repeated the Git boundary checks
+  from Initial combined execution and inspection, including `.codex/`.
+  No installed code changes, private design links, issue-closing
+  instructions or project memory in this checkout.
+- ESLint, Prettier on tracked Markdown and offline zizmor passed,
+  exit 0, with the commands under Initial combined execution and
+  inspection. `pnpm exec markdownlint-cli2` passed on 380 files, exit 0.
+- `pnpm test` on Node 23.10.0 passed all 423 tests in 239.6 seconds,
+  exit 0. No skips, cancellations or todos. This includes the updated
+  installer assertions, package assets, both catalogs, preservation
+  through install, reset, upgrade and uninstall, and discovery checks.
+  Local runs only. No hosted CI or exact Node 22.12 run.
+
+### Reconciliation of the import evidence
+
+The former AC-047 and AC-048 failure at `472552aa` was an extra note
+from the print guide on a repeat in a chat without the acceptance
+answer. The draft still had both delimiters. The old procedure treated
+unknown acceptance as an unsaved fact. The installed rule now excludes
+any fact in the draft, as does `runtime/project-memory.md:135-139`.
+Traced the same 007 rule through `PROTOCOL.md:2342-2385,2424-2444`.
+An ordinary chat moves it with its label, reason and source outside
+the comments. A repeat finds the rule there. Navigator also excludes
+it from the note. Neither needs the earlier answer to avoid a duplicate.
+The retention defect below is distinct from creating a second note.
+
+Retain the six successful AC-029 observations. None used an overlapping
+import. The affected text changes neither initial drafting in an empty
+project nor the separate additions, scan, clarification or history
+answer they exercised. The AC-042 trial below still shows mixed-file
+filtering, attribution and privacy for the unaffected material. Its
+second file also matched the draft. The previously correct unchanged
+draft and warning about loss on skip are now the wrong outcome for
+that ordinary chat. No new model call was made. Repeat the two-file
+trial after the import correction with fresh approval, using the saved
+prompt, checking the draft as well as the notes and reply.
 
 ### Draft correction checks
 
@@ -327,7 +428,7 @@ node --test --test-reporter=spec \
   source protection and Navigator exceptions still prohibit removing
   it from a named input or rewriting it as Navigator. Drafting and
   finishing now omit externally saved facts and keep distinct reasons.
-  See the remaining problem with unknown acceptance below.
+  The newer repeat import assessment supersedes that finding.
 - Part 2. Rechecked the diff from ede3490f. The byte check still
   precedes normalization, uses the shared constant and leaves style
   access, containment and other limits intact. No changes here since
@@ -338,7 +439,10 @@ node --test --test-reporter=spec \
 
 ### Live import rerun — AC-030, AC-042 and AC-044 through AC-049
 
-Pass for the approved request on 2026-12-31 UTC. One new no-role chat,
+Historical pass at `472552aa`. Reconciliation of the import evidence
+above identifies which parts remain applicable.
+
+One approved no-role chat on 2026-12-31 UTC,
 Codex CLI 0.180.0-alpha.5.1, gpt-6.3-astra, reported effort none,
 exit 0. The user approved just this repeat. No second call. Rebuilt
 the sample from the earlier trial record with the same facts, paths,
@@ -781,41 +885,55 @@ env -u GH_TOKEN -u GITHUB_TOKEN pnpm exec prek run zizmor --all-files
 
 ## Open Findings and Dependencies
 
-### Developer correction for AC-047 and AC-048
+### Requested facts lost on skip after a Navigator import
 
-The import still depends on chat history. This is an instruction defect
-in DEV-011 and its interaction with DEV-005. The allocator follows the
-selected destination correctly. The observed two-file rerun passed.
+**Developer, AC-007 and AC-044.** Failed by instruction inspection.
+The defect is in the shared import and skip instructions in DEV-011
+and DEV-005. It does not require a file error or a damaged draft.
 
-1. Accept the draft without signing off. Acceptance leaves the file
-   unchanged (`PROTOCOL.md:2413-2424`). Both comments remain. There is
-   no record of that decision for the next chat. The trial files above
-   show what remains after a successful import.
-2. In the chat that knows the decision, ask for memory from the two
-   guides. The rule about 007 and 7 stays solely in the draft. All other
-   eligible facts now appear in notes. This is the observed outcome.
-3. Consider the same request in a new chat before sign-off, without
-   restating the earlier decision. No file or user choice has changed.
-   Reading the entry shows the comments but cannot establish acceptance.
-   `PROTOCOL.md:2347-2352` explicitly treats unknown acceptance as
-   unsaved. It therefore selects that same shelf rule for a new note
-   from the otherwise exhausted print guide. This step is a direct
-   reading of the instructions. No additional chat was run.
+1. Use the existing trial’s shelf-code rule. In project memory, only
+   the draft says 007 and 7 identify different shelves. The separate
+   print guide has that same rule and a new two-line limit.
+2. Request memory from the guides in Navigator. The request is an
+   explicit addition under the design's **Writing memory from existing
+   files** and `PROTOCOL.md:2322-2327`. The rule must be omitted from
+   the note because it already appears in the draft. Navigator must
+   leave the draft alone and warn that skipping loses the rule
+   (`PROTOCOL.md:2347-2352,2368-2380`, `skills/navigator/SKILL.md:31-38`).
+   No record of the user's request survives outside the comments for
+   that rule. The new two-line limit has its own place in the note.
+3. Skip the draft in another chat. `PROTOCOL.md:2427-2430` removes
+   everything inside the comments. The limit remains but project
+   memory now has zero copies of the requested shelf-code rule.
+   The original guide is intact. A second import in Navigator before
+   skipping has no effect on that result.
 
-That new file violates the repeat and duplicate-only criteria in
-**Memory from named files**. Removing the item from the draft after
-saving it (`PROTOCOL.md:2364-2371`) still creates an extra note and
-changes the accepted text. Navigator cannot remove it, so both copies
-would be visible to the normal scan. Removing one at the end of the
-cycle comes too late. The guide at `runtime/project-memory.md:132-145`
-describes an unaccepted proposal but gives no way to distinguish it
-from an accepted one.
+The design's **At the end of a cycle** and **Memory boundaries** require
+another chat to be able to discard the proposal from the file alone
+without losing any requested addition. A warning and a request to
+repeat the import in a different chat leave that guarantee unmet.
+The trigger is treating a removable proposal as a lasting save when
+the requesting role cannot move its item. Compare the ordinary chat
+path in `PROTOCOL.md:2431-2438` and a direct Navigator addition outside
+the comments. Both preserve the item. The Developer plan's DEV-011
+second correction, row “Navigator twice, skipped”, independently
+reports zero copies in a scripted walkthrough. This assessment follows
+the instructions themselves. It makes no claim of live Navigator
+execution for the overlap.
 
-Developer should make the same unchanged import produce no further
-file in any chat, even when the earlier answer is unavailable. Reconcile
-the shared import, draft and guide instructions. Keep requested facts
-through a skip, protect named inputs, respect Navigator's limit and
-keep memory independent of workflow state. No discovery change needed.
+Developer needs to preserve a single requested fact across a later
+skip without requiring the user to repeat the request. Keep Navigator
+from rewriting existing lines (AC-013), preserve the named inputs
+(AC-049), keep duplicate-only files from creating notes (AC-047 and
+AC-048) and leave workflow state unchanged (AC-010).
+
+### Remaining Tester evidence
+
+AC-042 needs fresh approval for one repeat of the saved two-file
+trial on corrected instructions. No approval is pending during this
+Developer handoff. The prior run did not exercise the new move or
+the new reply. Preserve the existing budget. See Reconciliation of
+the import evidence for the precise difference.
 
 ### Later dependencies
 
@@ -825,16 +943,12 @@ keep memory independent of workflow state. No discovery change needed.
 
 ## Resume or Handoff
 
-Full verification remains blocked by the cross-chat behavior under
-AC-047 and AC-048. Return to Developer for the correction above.
-Assignments 1 through 3 resumed. No user question, pending cadence
-or outstanding obligation. Documenter dependencies remain open.
-
-On return reconcile the corrected instructions with the saved trial
-outcome and repeat the affected checks. Preserve all allocations.
-Reassess whether the successful AC-042 evidence still applies. The
-approval for one repeat was consumed and does not authorize more
-live chats.
+Assignments 1 through 4 resumed. The repeat no longer adds a second
+note. Verification cannot pass while a skip loses a requested fact.
+Route AC-007 and AC-044 to Developer for correction. Return to full
+verification. No blocking user question, pending cadence or outstanding
+obligation. The four Documenter dependencies remain open. Reconcile
+the affected checks and trial on return. No Reviewer handoff.
 
 ### Suspended Assignment 1
 
@@ -875,3 +989,13 @@ live chats.
 `472552aa plus test/installer.test.js d43255da4665 and trial evidence above`
 `Next Action`:
 `Recheck repeat imports across chats and reconcile the full assessment.`
+
+### Suspended Assignment 5
+
+`Recovery Frame`: `1` `Recovery Reason`:
+`Skipping a draft loses a fact requested through a Navigator import.`
+`Purpose`: `FULL` `Target`: `NONE`
+`Assessed Inputs`:
+`0deb7df4 plus test/installer.test.js 6868d62f9dcb and inputs above`
+`Next Action`:
+`Recheck retention on skip and repeat the affected trial with new consent.`

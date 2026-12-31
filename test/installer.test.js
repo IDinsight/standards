@@ -517,11 +517,13 @@ test('both clients receive instructions for writing memory from existing files',
   const procedure = protocol.split('#### Memory from Existing Files ')[1]?.split('### End-of-Cycle Draft')[0];
   assert.ok(procedure, 'Missing instructions for existing files');
   assert.match(procedure, /all six labels.*ask before you save either side.*memory\.mjs new --title "[^"]+" --note/i);
-  assert.match(procedure, /leave out a fact that memory already holds\. [^.]*includes [^.]*draft [^.]*user has accepted the draft/i,
-    'The installed import instructions must count facts in an accepted draft as already saved.');
+  assert.match(procedure, /leave out a fact that memory already holds\. [^.]*includes [^.]*draft [^.]*whether or not the user has accepted the draft/i,
+    'A draft fact must count as saved even in a chat that has no record of acceptance.');
   assert.match(procedure, /add `Source`.*Never change, move, or delete a named file/);
   const guide = await instructions('.standards/bin/project-memory.md');
   assert.match(guide, /--note.*Source: `[^`]+`/);
+  assert.match(guide, /do not write it in a note, even if nobody has accepted the proposal/i,
+    'The project memory guide must also exclude draft facts from new notes.');
   for (const base of ['.agents/skills', '.claude/skills']) {
     assert.match(await instructions(`${base}/navigator/SKILL.md`), /writing notes.*Memory from Existing Files/);
     assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /`Source`.*when the note was saved/);
