@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -71,8 +71,7 @@ and verification evidence.`
 `Development`:
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-009, the repeat of the combined self-check?`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
@@ -85,9 +84,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `USER_REWORK` `From`: `ARCHITECTING` `FailureType`: `IMPLEMENTATION`
-`Reason`:
-`Ignore draft facts during import. A skip removes them with the draft.`
+`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`Imports now ignore draft facts in every chat. Architect resumes frame 1.`
 
 ## Recovery
 
@@ -99,13 +97,6 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `Reason`:
 `Navigator needs a way to keep a draft fact without duplicating it.`
 `ResumeAt`: `TESTING` `RerunThrough`: `NONE`
-
-### Frame 2
-
-`From`: `ARCHITECTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
-`Reason`:
-`Ignore draft facts during import. A skip removes them with the draft.`
-`ResumeAt`: `ARCHITECTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

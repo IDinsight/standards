@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -925,6 +925,36 @@ Result, at `95985382`, with no source change in this step, on macOS with Node
 
 Reopened because the fourth correction of DEV-011 changes two shipped files.
 Repeat the self-check. The results above describe the source before that change.
+
+Result, at `1d7575f8`, with no source change in this step, on macOS with Node
+23.10.0:
+
+- 422 of 423 tests passed: 188 in `test/runtime.test.js`, 233 of 234 in the
+  other files, and the package test. None were skipped or canceled. The one
+  failure is the expected one at `test/installer.test.js:522`, which asserts the
+  replaced rule. Tester owns that file.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The 140 packed files other than `package.json` match the source. In a throwaway
+  installation made from them, the runtime, protocol and chapters match too.
+  `--note` created two notes there. `--note` with `--cycle`, and a damaged
+  `STATE.md`, were refused with exit status 1. Discovery lists `CATCH_UP` for
+  both clients, and an uninstall left the memory files unchanged.
+- A new throwaway script repeated seven of the nine cases from the fourth
+  correction of DEV-011 with the packed files, and gave the same results. It left
+  out the row for the old rules and the row with another rule added. No import
+  changed the cycle's entry, `STATE.md` or the named file, and `check` passed.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Two shipped files changed since Tester's last pass at `e7f245a4`, with SHA-256
+  prefixes `991273f01660` (`PROTOCOL.md`) and `33e725bed88a`
+  (`runtime/project-memory.md`). The other five files in the list under **Repeat
+  After DEV-011** still have the same prefixes. Part 2 did not change.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1346,8 +1376,8 @@ from the repository root on macOS with Node 23.10.0:
   the draft.`) reopened DEV-011 and DEV-009, in that order. It carries out a
   decision by the user, and the approved outcomes and dependencies are
   unchanged. The other steps stay `DONE`. DEV-005 keeps its outcomes, although
-  its section **End-of-Cycle Draft** changed again. DEV-011 is done and DEV-009
-  remains. The work then returns to Architect, who owns frame 1.
+  its section **End-of-Cycle Draft** changed again. Both steps are done again. No
+  finished work needs a rerun before the return to Architect, who owns frame 1.
 - For Architect, about this return: the user's decision answers the question in
   frame 1. An import needs no way to keep a draft fact, so the draft format does
   not change.
