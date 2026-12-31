@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -889,6 +889,37 @@ Result, at `48a54bc7`, with no source change in this step, on macOS with Node
   prefixes `b2124f566310` (`PROTOCOL.md`) and `036d157e4032`
   (`runtime/project-memory.md`). The other five files in the list under
   **Repeat After DEV-011** still have the same prefixes. Part 2 did not change.
+
+**Repeat After the Third DEV-011 Correction**
+
+Reopened because the third correction of DEV-011 changes `PROTOCOL.md`. Repeat
+the self-check. The results above describe the source before that change.
+
+Result, at `95985382`, with no source change in this step, on macOS with Node
+23.10.0:
+
+- All 423 tests passed, in three parallel parts: 188 in `test/runtime.test.js`,
+  234 in the other files, and the package test. None were skipped or canceled.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The 140 packed files other than `package.json` match the source. In a throwaway
+  installation made from them, the runtime, protocol and chapters match too.
+  `--note` created two notes there, `--note` with `--cycle` was refused with exit
+  status 1, discovery lists `CATCH_UP` for both clients, and an uninstall left
+  the memory files unchanged.
+- The throwaway script from the third correction of DEV-011 gave the same
+  results with the packed files.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- One shipped file changed since Tester's last pass at `0deb7df4`, with SHA-256
+  prefix `778c85bb5c7e` (`PROTOCOL.md`). `runtime/project-memory.md` still has
+  `036d157e4032`, and the other five files in the list under **Repeat After
+  DEV-011** still have the same prefixes. Part 2 did not change.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1247,9 +1278,9 @@ Result, on the working tree after `0e1a9414`, with SHA-256 prefix `778c85bb5c7e`
 - Recovery frame 1 (`Skipping a draft loses a fact requested through a Navigator
   import.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes
   and dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
-  outcomes, although its section **End-of-Cycle Draft** changed again. DEV-011 is
-  done again, and DEV-009 is next. No scope, design or context changed, so no
-  other rerun is needed before the return to Tester.
+  outcomes, although its section **End-of-Cycle Draft** changed again. Both steps
+  are done again. No scope, design or context changed, so no other rerun is
+  needed before the return to Tester.
 - For Tester, about this return: one sentence in **Checking Memory** changed, for
   a rule that a draft repeats. The live trial cases for conflicts had no repeated
   rule. No test covers the save outside the draft in Navigator.
