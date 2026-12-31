@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -64,8 +64,7 @@ and verification evidence.`
 `Development`:
 `.standards/docs/development/add-project-memory-and-raise-the-20261230T212409Z-217aec9f.md`
 `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`:
-`Continue with DEV-009, which repeats the final checks on the packed package?`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE`
 `PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
@@ -78,19 +77,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `IMPLEMENTATION` `Reason`:
-`File imports duplicate rules from an accepted project memory draft.`
+`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`File imports keep one copy of a fact that a draft holds. Resume verification.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `TESTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
-`Reason`:
-`File imports duplicate rules from an accepted project memory draft.`
-`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
+`Active`: `false`
 
 ## Outstanding Obligations
 

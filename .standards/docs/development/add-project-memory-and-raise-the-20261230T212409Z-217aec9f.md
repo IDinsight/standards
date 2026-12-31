@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -690,7 +690,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -828,6 +828,36 @@ change in this step:
   - `skills/navigator/SKILL.md`: `54b8a5f659e3`
   - `skills/navigator/modes/catch-up.md`: `36426b3d0457`
   - `templates/common/AGENTS.md`: `8d9127ff25d6`
+
+**Repeat After the DEV-011 Correction**
+
+Reopened because the correction of DEV-011 changed two shipped files. Repeat the
+self-check. The results above describe the source before that change.
+
+Result, at `39dcc518`, with no source change in this step, on macOS with Node
+23:
+
+- All 423 tests passed, in parallel parts: 188 in `test/runtime.test.js`, 234 in
+  the other files, and the package test. None were skipped or canceled.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The packed files match the source. In a throwaway installation made from them,
+  the runtime, protocol and chapters match too. `--note` created two notes there,
+  `--note` with `--cycle` was refused with exit status 1, discovery lists
+  `CATCH_UP` for both clients, and an uninstall left the memory files unchanged.
+- The throwaway script from the DEV-011 correction gave the same results with
+  the packed files.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Two shipped files changed since Tester's last pass at `254868a1`, with SHA-256
+  prefixes `349e2092df53` (`PROTOCOL.md`) and `b6fd38295cc9`
+  (`runtime/project-memory.md`). The other five files in the list above still
+  have the same prefixes. Part 2 did not change.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1053,8 +1083,9 @@ from the repository root:
 - Recovery frame 1 (`File imports duplicate rules from an accepted project memory
   draft.`) reopened DEV-011 and DEV-009, in that order. The approved outcomes and
   dependencies are unchanged. The other steps stay `DONE`. DEV-005 keeps its
-  outcomes, although its section **End-of-Cycle Draft** has one new rule. DEV-011
-  is done, and DEV-009 is next.
+  outcomes, although its section **End-of-Cycle Draft** has one new rule. Both
+  steps are done again. No scope, design or context changed, so no other rerun is
+  needed before the return to Tester.
 - Recovery frame 1 (`The user added writing project memory from existing project
   files.`) belongs to Scoper. Scope and design now cover the request, and
   Developer reruns before the return to Tester. DEV-010 and DEV-011 are new.
