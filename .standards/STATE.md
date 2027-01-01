@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD`
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -62,12 +62,20 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
-`Full verification passed. Ready for independent IMPLEMENTATION review.`
+`Kind`: `FAILURE` `From`: `REVIEWING_IMPLEMENTATION`
+`FailureType`: `IMPLEMENTATION` `Reason`:
+`An invalid removal with an embedded NUL can commit earlier changes.`
 
 ## Recovery
 
-`Active`: `false`
+`Active`: `true`
+
+### Frame 1
+
+`From`: `REVIEWING_IMPLEMENTATION` `Owner`: `DEVELOPING`
+`FailureType`: `IMPLEMENTATION` `Reason`:
+`An invalid removal with an embedded NUL can commit earlier changes.`
+`ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 
