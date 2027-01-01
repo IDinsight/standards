@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_IMPLEMENTATION` `CycleMode`: `STANDARD`
+`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -62,8 +62,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `TESTING` `FailureType`: `NONE` `Reason`:
-`Full verification passed after the NUL fix. Resume implementation review.`
+`Kind`: `FORWARD` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE`
+`Reason`:
+`Implementation review passed. Document project containment in INSTALLER.md.`
 
 ## Recovery
 
