@@ -1,7 +1,7 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `SCOPING` `CycleMode`: `STANDARD` `PendingCycleMode`: `UNSET`
-`PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
+`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
 
@@ -42,8 +42,10 @@ selected FULL_DELIVERABLE completion. Make product changes in the source files.
 Leave the installed framework copies in this repository untouched, except for
 this cycle's workflow state and records.`
 
-`Scope`: `NONE` `Architecture`: `NONE` `Development`: `NONE` `PromotionReason`:
-`NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
+`Scope`:
+`.standards/docs/scope/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
+`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
+`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
 `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
@@ -56,10 +58,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `AUDITING` `FailureType`: `NONE` `Reason`:
-`CONTEXT.md now records where each scratchPrefix puts the transaction folder for
-each spelling of the root, and how path.win32.resolve treats drive-relative
-paths. No downstream work existed to rerun; Scoper resumes.`
+`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
+`The scope is complete, with AC-001 to AC-024. No scope question is open.`
 
 ## Recovery
 
