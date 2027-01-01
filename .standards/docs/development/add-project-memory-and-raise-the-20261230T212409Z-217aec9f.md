@@ -234,7 +234,7 @@ Result, on the working tree after `390d8968`, with SHA-256 prefixes
 
 ### DEV-002 — Any chat can use project memory
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
 AC-018, AC-019, AC-020`
 
@@ -337,6 +337,37 @@ Result, on the working tree after `e52eb60a`, with SHA-256 prefixes
 - Limits: the commands need a POSIX shell, and the text tells agents in other
   shells only what to do. The reading command skips symlinks without a message.
   Whether agents follow the text is not tested here.
+
+**Second Correction**
+
+Reopened by recovery frame 1 for
+`.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`
+(AC-003, AC-011, AC-014, AC-041).
+
+- Cause: the written rule asked for one `Cycle:` line and did not say where. An
+  agent that edits an entry without the tool could accept a line from an example
+  in the text.
+- Correction: rule 3 in **Changing Memory Files** now says the same as the tool.
+  The first line with text after the title names the cycle, a `Cycle:` line
+  anywhere else fails the check, and a list item under a section label is an
+  ordinary fact. It also tells agents not to add such a line. **Entry Format**
+  says that the line is directly after the title. The README source has the same
+  rule, for use without the protocol.
+
+Result, on the working tree after `665d6ae6`, with SHA-256 prefixes
+`57be0ca9b684` (`PROTOCOL.md`) and `2caf65563a27`
+(`runtime/project-memory.md`):
+
+- Each form that the text names was tried with the tool in a throwaway
+  installation. It refused a second `Cycle:` line that was plain, indented,
+  quoted, a heading or in a code block, an entry with its only `Cycle:` line in
+  a code block, and one with the line after `Links`. It accepted
+  `- Cycle: 14 days.`. No file changed.
+- The installed protocol and README are identical to their sources.
+- Tests: protocol and installer 43 passed, uninstaller, reset and CLI 58 passed,
+  invocation 80 passed, and the 11 memory tests passed. No failures. Prettier and
+  markdownlint reported no issues, and the 12 reference pages were generated.
+- Limit: whether agents follow the text is not tested here.
 
 ### DEV-003 — Auditor and expedited Developer check the entries
 

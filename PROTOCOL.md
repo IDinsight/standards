@@ -2173,7 +2173,7 @@ cancellation, reset, or uninstall.
 file exists, read its source, `.standards/bin/project-memory.md`. In every
 entry:
 
-- After the title, a cycle's entry has `Cycle: <cycle ID>` and
+- Directly after the title, a cycle's entry has `Cycle: <cycle ID>`, and then
   `Links: <plain links, or none>`. Once the cycle is over it also has
   `Ended: signed off, <date>` or `Ended: canceled, <date>`. If a reset or
   uninstall ended the cycle without a cancellation request, the event is `reset`
@@ -2274,7 +2274,12 @@ finishing a draft, and deleting an entry. Right before each one, check that:
    find standards-memory -type f -links 1 -path '<path of the file>'
    ```
 
-3. A cycle's entry has one `Cycle:` line, with the ID of the cycle you mean.
+3. In a cycle's entry, the first line with text after the title is
+   `Cycle: <cycle ID>`, with the ID of the cycle you mean. A `Cycle:` line
+   anywhere else never identifies the entry. If there is one, the check fails,
+   also when that line is indented, quoted, a heading, or in a code block. Do
+   not add such a line yourself. Under a section label, a list item such as
+   `- Cycle: 14 days.` is an ordinary fact and is allowed.
 
 The memory tool makes these checks for the file whose path it prints, so do not
 repeat them for the edit that follows directly.

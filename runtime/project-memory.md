@@ -153,6 +153,13 @@ everything else in it, including text that someone added since you last read it.
 Change only ordinary files. An edit to a symbolic link, or to a file with a
 second hard link, would also change a file somewhere else.
 
+In a file under `cycles/`, also check that the first line with text after the
+title is `Cycle: <cycle ID>`, with the cycle you mean. A `Cycle:` line anywhere
+else never identifies the entry. If there is one, also when it is indented,
+quoted, a heading or in a code block, leave the file as it is and tell the
+person who asked for the change. Do not add such a line yourself. Under a
+section label, a list item such as `- Cycle: 14 days.` is an ordinary fact.
+
 ## If Git ignores this folder
 
 You can ignore this folder in Git to keep it private. The memory then stays on
