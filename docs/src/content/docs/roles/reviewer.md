@@ -134,3 +134,8 @@ its narrower completion requirements are met. It does not claim the skipped
 standard checks passed. If one becomes necessary, the cycle moves to standard
 work. During corrections, [recovery](../../concepts/recovery/) determines the
 next step instead.
+
+When implementation review leads to your sign-off decision, in expedited work or
+with `IMPLEMENTATION_REVIEWED`, Reviewer also drafts the cycle's
+[project memory](../../guides/project-memory/#review-the-draft-at-the-end-of-a-cycle)
+entry. You can correct it, accept it, or skip it.

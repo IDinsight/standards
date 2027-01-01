@@ -165,6 +165,13 @@ Auditor's record of relevant existing behavior, tools, commands, constraints,
 and evidence in `.standards/CONTEXT.md`. Earlier context must be checked before
 it is relied on as current. See [Auditor](../../roles/auditor/).
 
+## Project memory
+
+The Markdown files in `standards-memory/` that record what was done, why, and
+which rules and rejected ideas later work must respect. Agents check them before
+they plan or change anything. Reset and uninstall leave them in place. See
+[Using Project Memory](../../guides/project-memory/).
+
 ## Project mode
 
 Whether the project has meaningful implementation to account for (`BROWNFIELD`)
@@ -185,7 +192,7 @@ never overrides the agreed requirements and design. See
 `standards reset`, which returns an installed project's workflow to the state of
 a fresh installation. It deletes the saved workflow state, Auditor context, and
 cycle records, chooses the project mode again, and keeps everything else
-installed. See
+installed. Project memory also stays. See
 [Reset the workflow](../../getting-started/installation/#reset-the-workflow).
 
 ## Promotion
@@ -226,9 +233,9 @@ A choice of how one role works, such as Developer's `STEPWISE` or Navigator's
 ## Runtime tools
 
 The Node.js tools in `.standards/bin/`: `cycle.mjs` generates cycle IDs,
-`artifact.mjs` creates cycle records, `id.mjs` numbers their entries, and
-`check.mjs` checks the workflow files. See
-[runtime tools](../runtime-files/#runtime-tools).
+`artifact.mjs` creates cycle records, `id.mjs` numbers their entries,
+`memory.mjs` creates project memory entries, and `check.mjs` checks the workflow
+files. See [runtime tools](../runtime-files/#runtime-tools).
 
 ## Scope-level acceptance condition
 

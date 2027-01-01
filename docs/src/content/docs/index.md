@@ -53,8 +53,8 @@ and [Your First Workflow](./getting-started/first-workflow/) for a walkthrough.
   improvement.
 
 For a project question, use [Navigator](./roles/navigator/). It can explain the
-code, investigate behavior, or quiz you without changing files or starting a
-workflow.
+code and past decisions, investigate behavior, or quiz you without changing your
+code or starting a workflow.
 
 ## Why We Built This
 

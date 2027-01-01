@@ -75,6 +75,11 @@ On normal full completion, Synchronizer moves the workflow to
 limitations. You can accept the work, request rework, or cancel. Synchronizer
 does not accept it for you.
 
+At this point, Synchronizer also drafts the cycle's
+[project memory](../../guides/project-memory/#review-the-draft-at-the-end-of-a-cycle)
+entry and shows it with your sign-off choices. You can correct it, accept it, or
+skip it.
+
 During recovery, a verified correction to Synchronizer's own record can
 sometimes return to an interrupted role before the full assessment is finished.
 That [limited return](../../reference/protocol/#corrective-returns) keeps the

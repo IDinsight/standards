@@ -17,7 +17,7 @@ with the file responsible for the part you want to change.
 | `evals/`                 | Dated eval reports, and how to get and run the eval harness.         |
 | `README.md`              | A high-level introduction and development entry points.              |
 | `skills/`                | The nine role packages.                                              |
-| `runtime/`               | Tools installed into `.standards/bin/`, including `check.mjs`.       |
+| `runtime/`               | Tools and the project memory format, installed in `.standards/bin/`. |
 | `templates/`             | Initial runtime files and client integration templates.              |
 | `docs/src/content/docs/` | Website content, including generated references.                     |
 | `docs/astro.config.mjs`  | Sidebar navigation, site URL, and base path.                         |
@@ -39,7 +39,7 @@ Other files depend on the role:
 | File or directory | Purpose                                                                                   |
 | ----------------- | ----------------------------------------------------------------------------------------- |
 | `modes/`          | Instructions for a selected mode; Synchronizer uses one procedure without separate modes. |
-| `template.md`     | The required output format; Navigator has no saved output or template.                    |
+| `template.md`     | The required output format; Navigator has no workflow record or template.                 |
 | `styles/`         | Shared and technology-specific guidance for Developer, Tester, and Documenter.            |
 | `references/`     | Deeper material a role reads only when its skill, styles, mode, or design point to it.    |
 

@@ -30,10 +30,11 @@ shared terminology. Individual skills define role-specific behavior.
   the active change's test budget.
 - **Architect** defines consequential technical decisions and contracts.
 - **Navigator** helps users understand the project through EXPLAIN (default),
-  INVESTIGATE, adaptive GRILL_ME questions, and ASSESS, an informal check of an
-  area against a maturity, security, or stack checklist. It uses repository
-  evidence, stays strictly non-mutating, and works outside the workflow state
-  machine without requiring an active cycle.
+  CATCH_UP on past work and decisions, INVESTIGATE, adaptive GRILL_ME questions,
+  and ASSESS, an informal check of an area against a maturity, security, or
+  stack checklist. It uses repository evidence and works outside the workflow
+  state machine without requiring an active cycle. It writes only to project
+  memory, and only when the user asks.
 - **Developer** turns the active contract into an approved atomic development
   plan, then implements it within established constraints using Autonomous,
   Stepwise, or Code With Me collaboration. In standard work, any of these modes
@@ -92,6 +93,16 @@ begins. See
 [Finishing After Implementation Review](docs/src/content/docs/guides/finishing-after-implementation-review.md)
 for examples, restrictions, and how to return to the full workflow.
 
+## Project Memory
+
+`standards-memory/` at the project root holds short Markdown entries that record
+what was done, why, and which rules and rejected ideas later work must respect.
+Agents check them before they plan or change anything. The last role before
+sign-off drafts an entry for the cycle, and users can ask any agent to add a
+fact or to write entries from existing files such as a style guide. Reset and
+uninstall leave the folder in place. See
+[Using Project Memory](docs/src/content/docs/guides/project-memory.md).
+
 ## Design Principles
 
 1. The role that discovers a problem does not automatically own the fix. Route
@@ -102,8 +113,8 @@ for examples, restrictions, and how to return to the full workflow.
 4. Keep the framework usable across applications, services, libraries,
    frameworks, CLIs, tooling, systems software, infrastructure, and similar
    projects.
-5. Treat Navigator as strictly non-mutating and outside the workflow state
-   machine.
+5. Keep Navigator outside the workflow state machine. It may add to project
+   memory when the user asks, and it changes nothing else.
 6. Invoke all roles, including Navigator, explicitly by the user. Persisted
    state validates which workflow role may act; it does not auto-dispatch
    skills. Use `$skill-name` in Codex and `/skill-name` in Claude Code.
@@ -186,10 +197,10 @@ recorded in `.standards/VERSION.json`; a global `standards reset` works when it
 has that version. Reset deletes the saved workflow state, Auditor context, and
 every cycle record in `.standards/docs/`, writes a fresh `STATE.md` and
 `MODE.md`, and chooses the project mode again from `--mode` or the project's
-contents. The protocol, tools, skills, stop hook, client settings, and user
-styles stay. In a terminal it asks for the mode, previews its changes, and asks
-for confirmation; `--dry-run` previews without changes and `--yes` skips the
-prompts.
+contents. The protocol, tools, skills, stop hook, client settings, user styles,
+project references, and project memory stay. In a terminal it asks for the mode,
+previews its changes, and asks for confirmation; `--dry-run` previews without
+changes and `--yes` skips the prompts.
 
 Run `npx @idinsight/standards@latest uninstall` in a terminal to select a
 project, preview everything it will remove, and confirm. To preview removal
@@ -203,7 +214,10 @@ Use `--yes` with `uninstall` to skip confirmation in scripts. Uninstall deletes
 the installed skills and the entire `.standards/` directory, including saved
 workflow history, context, every cycle record in `.standards/docs/`, user
 styles, project references, and any files you added there. The preview warns how
-many cycle records, user styles, and project references it will delete. It also
+many cycle records, user styles, and project references it will delete. If there
+are cycle records, it also says that anything not saved in project memory is
+lost with them. Uninstall keeps `standards-memory/` and prints text that you can
+add to `AGENTS.md` and `CLAUDE.md` so that agents keep reading it. It also
 removes managed instruction blocks, the STANDARDS stop hook, and matching
 installer-added settings. Project work outside the removed directories is
 preserved. Installer-created client directories are removed when empty. Existing

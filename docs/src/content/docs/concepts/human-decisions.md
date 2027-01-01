@@ -14,9 +14,11 @@ Code. Workflow roles can do their work only when the saved state assigns it to
 them. A handoff gives you the next invocation.
 
 [Navigator](../../roles/navigator/) is the exception: you can use it at any time
-to understand the project. It never changes files or workflow state, even when
-asked to change completion policy, sign off, cancel, or start a cycle. Those
-actions require leaving Navigator.
+to understand the project. It writes only to
+[project memory](../../guides/project-memory/), and only when you ask. It never
+changes other files or workflow state, even when asked to change completion
+policy, sign off, cancel, or start a cycle. Those actions require leaving
+Navigator.
 
 ## Choose or change the work
 
@@ -75,6 +77,11 @@ workflow update and any handoff. You can:
   agent first checks that the existing implementation review and full
   verification still apply. See
   [the withdrawal rules](../../guides/finishing-after-implementation-review/#return-to-the-full-workflow).
+
+You also see a draft of the cycle's
+[project memory](../../guides/project-memory/#review-the-draft-at-the-end-of-a-cycle)
+entry. You can correct it, accept it, or skip it. Accepting the draft does not
+sign off the cycle, and signing off without mentioning the draft keeps it.
 
 Before recording sign-off, the agent checks that the completion requirements
 still hold for the current files. No unresolved correction or blocking question

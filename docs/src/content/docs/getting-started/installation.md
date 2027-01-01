@@ -55,9 +55,10 @@ On a first install, the installer suggests **greenfield** for an empty or
 metadata-only directory and **brownfield** for a directory with other content.
 Metadata includes version control and editor files, coding-agent settings such
 as `.claude/`, `.agents/`, and `.codex/`, and common top-level files such as
-`README.md`, `LICENSE`, and `package.json`. Greenfield means there is no
-meaningful implementation to preserve; brownfield means there is. Choose the
-other mode in the prompt if needed, or set it with a flag:
+`README.md`, `LICENSE`, and `package.json`. A `standards-memory/` folder also
+counts as metadata. Greenfield means there is no meaningful implementation to
+preserve; brownfield means there is. Choose the other mode in the prompt if
+needed, or set it with a flag:
 
 ```sh
 npx @idinsight/standards@latest install --mode brownfield
@@ -196,14 +197,18 @@ For Claude Code, it also sets the installed roles to user-invocable-only in
 `.claude/settings.json` and adds the Claude Code hook there. Codex skill
 adapters disable implicit invocation. `.standards/bin/` holds the tools the
 agent uses to discover invocation options, generate cycle IDs, create records,
-number entries, and check the workflow files. `.standards/protocol/` holds the
-protocol chapters that agents read only when a situation calls for them, such as
-starting or cancelling a cycle. The roles keep their cycle records in
-`.standards/docs/`. The installer maintains a marked section in `AGENTS.md` and
-connects `CLAUDE.md` to it, keeping project-owned text and an existing
-`@AGENTS.md` import. The
+number entries, add to project memory, and check the workflow files.
+`.standards/protocol/` holds the protocol chapters that agents read only when a
+situation calls for them, such as starting or cancelling a cycle. The roles keep
+their cycle records in `.standards/docs/`. The installer maintains a marked
+section in `AGENTS.md` and connects `CLAUDE.md` to it, keeping project-owned
+text and an existing `@AGENTS.md` import. The
 [runtime file reference](../../reference/runtime-files/) explains what each file
 does.
+
+The installer does not create `standards-memory/`. That folder appears when the
+first [project memory](../../guides/project-memory/) entry is saved, and no
+`standards` command creates, changes, or deletes anything in it.
 
 Installation saves the project mode and an empty workflow state. There is no
 request or active cycle yet, and the installer does not create an Auditor
@@ -224,7 +229,8 @@ STANDARDS has no migration between major versions. To move an existing project
 to a new major version, sign off or cancel the active cycle,
 [uninstall](#uninstall-from-a-project), and install again. Uninstalling deletes
 `.standards/`, including workflow state, Auditor context, every cycle record,
-your user styles, and your project references. Your project files stay.
+your user styles, and your project references. Your project files and project
+memory stay.
 
 The installer checks that existing framework files belong to STANDARDS before
 replacing them. It preserves project-owned instructions, the saved project mode,
@@ -272,8 +278,14 @@ it will delete. It then writes a fresh `.standards/STATE.md` and
 `.standards/MODE.md`, as a first install would. Everything else stays: the
 protocol and its chapters, the tools in `.standards/bin/`, the version and
 installation records, your user styles and project references, the installed
-skills, the stop hook, client settings, and the managed sections of `AGENTS.md`
-and `CLAUDE.md`. Reset does not undo changes to your project files.
+skills, the stop hook, client settings, the managed sections of `AGENTS.md` and
+`CLAUDE.md`, and project memory. Reset does not undo changes to your project
+files.
+
+If there are cycle records to delete, the preview also reminds you that anything
+not saved in [project memory](../../guides/project-memory/) is lost with them.
+To keep a reason or a rule from those records, ask an agent to save it before
+you confirm.
 
 Reset is yours to run. An agent runs it only when you ask, or to
 [cancel a greenfield cycle](../../guides/cancelling-and-new-cycles/) that has no
@@ -288,7 +300,9 @@ To start the workflow over and keep STANDARDS installed,
 
 Stop active coding-agent work before removal, and save anything you want to keep
 from `.standards/` or the installed role directories, such as your user styles
-and project references.
+and project references. Ask an agent to save reasons and rules from the cycle
+records in [project memory](../../guides/project-memory/), which uninstall
+leaves in place.
 
 Run `npx @idinsight/standards@latest uninstall` in a terminal to choose a
 project, see the removal preview, and confirm. It always removes the complete
@@ -315,7 +329,8 @@ It removes:
   `.standards/user-styles/`, your project references in
   `.standards/project-references/`, and any files you added there. The preview
   warns how many cycle records, user styles, and project references it will
-  delete.
+  delete. If it will delete cycle records, it also reminds you that anything not
+  saved in project memory is lost with them.
 - Verified STANDARDS role directories for Codex and Claude Code, including local
   edits inside them. If both clients are installed, both are removed.
 - The marked STANDARDS sections of `AGENTS.md` and `CLAUDE.md`, with the blank
@@ -336,6 +351,12 @@ installer-created. If a client directory remains, inspect its contents before
 deleting anything manually. The global CLI is unaffected. You can omit
 `--project` when you run the command inside the project; there is no `--client`
 or `--force` option for uninstall.
+
+If the project has a `standards-memory/` folder, it stays, and the preview and
+the final output show where it is. Without STANDARDS, agents read the folder
+only if your own instructions tell them to. The command prints text that you can
+add to `AGENTS.md` for Codex and `CLAUDE.md` for Claude Code. It does not add
+the text itself.
 
 The uninstaller stops before removal if it cannot establish ownership or safely
 read an affected file. Missing workflow records do not prevent removal when

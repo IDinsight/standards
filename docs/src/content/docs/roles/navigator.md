@@ -1,14 +1,16 @@
 ---
 title: Navigator
 description:
-  Understand the project, investigate a question, test your understanding, or
-  assess an area.
+  Understand the project, catch up on past decisions, investigate a question,
+  test your understanding, or assess an area.
 ---
 
 Navigator helps you understand existing work without changing it. Ask for a
-project introduction, an explanation of a function, help tracing a problem, a
-quiz on something you want to learn, or an informal assessment against a
-maturity, security, or stack checklist.
+project introduction, an explanation of a function, an account of past
+decisions, help tracing a problem, a quiz on something you want to learn, or an
+informal assessment against a maturity, security, or stack checklist. You can
+also ask it to [save a fact in project memory](#what-stays-unchanged), which is
+the only thing it writes.
 
 ## When to use Navigator
 
@@ -51,6 +53,24 @@ useful.
 ```text
 $navigator EXPLAIN: What is this project's purpose, and where should I start reading?
 ```
+
+### CATCH_UP
+
+Use this mode to learn what was done in the project and why, from the entries in
+[project memory](../../guides/project-memory/). It suits someone who is new to
+the project or coming back to it.
+
+```text
+$navigator CATCH_UP: What changed in the contact list, and why?
+```
+
+Navigator explains what was done, the reasons, the rules that still apply, and
+the ideas that were rejected. It names the entry behind each statement. An item
+marked as replaced is presented as history, and a draft that you have not
+accepted yet is presented as a proposal.
+
+If project memory has no answer, Navigator says so and names another place to
+look, such as Git history. This mode writes nothing.
 
 ### INVESTIGATE
 
@@ -107,8 +127,8 @@ change, it rechecks affected explanations.
 
 Answers, questions, quiz progress, and assessments stay in the conversation.
 Navigator creates no saved report or score and needs no fresh assessment
-session. If you select a
-[user style](../../reference/runtime-files/#user-styles) from
+session. Ask it to add something to project memory if you want to keep it. If
+you select a [user style](../../reference/runtime-files/#user-styles) from
 `.standards/user-styles/navigator/`, Navigator applies it for the rest of the
 conversation; name it again in a new chat. Navigator doesn't save the choice for
 the cycle, so it doesn't affect other roles. For example, if help lists `alice`,
@@ -117,17 +137,26 @@ clear a selection. Merely listing a style does not select or apply it.
 
 ## What stays unchanged
 
-Navigator never edits files, stages or commits changes, suggests a commit, runs
-another role, or changes workflow state. Even if you ask, signing off,
-cancelling, or changing a cycle requires leaving Navigator. Stopping a quiz only
-stops the quiz.
+Navigator writes in one place, `standards-memory/`, and only when you ask it to
+[add something to project memory](../../guides/project-memory/#add-something-to-memory).
+This includes notes from
+[existing files that you name](../../guides/project-memory/#save-decisions-from-existing-files).
+It adds new lines and does not rewrite the ones already there. Before it marks
+an old item as replaced, it asks you. To correct a saved entry, use another role
+or a chat with no role.
+
+Navigator never edits any other file, stages or commits changes, suggests a
+commit, runs another role, or changes workflow state. Even if you ask, signing
+off, cancelling, or changing a cycle requires leaving Navigator. Stopping a quiz
+only stops the quiz.
 
 It runs a diagnostic only after establishing that it will not change files or
 external systems. It may run `node .standards/bin/check.mjs`, which only reads
 files, and it reports any problems the check or the stop hook finds without
-fixing them. A test or a command called “dry run” is not automatically safe.
-Where that cannot be established, Navigator uses existing evidence and explains
-what still needs checking.
+fixing them. It runs `node .standards/bin/memory.mjs` only to save what you
+asked for. A test or a command called “dry run” is not automatically safe. Where
+that cannot be established, Navigator uses existing evidence and explains what
+still needs checking.
 
 Navigator can explain a suspected defect and its likely owner. It does not make
 repairs, provide Tester's verification, or issue Reviewer's verdict. For where

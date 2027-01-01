@@ -7,8 +7,9 @@ description:
 The installed STANDARDS files and settings are its **runtime**. Files under
 `.standards/` hold the workflow rules, saved progress, and the cycle records in
 `.standards/docs/`, such as plans and reports. Tests and project documentation
-live elsewhere. The agent updates workflow records as it works; you do not need
-to maintain them by hand. Editing them by hand is not supported, except to
+live elsewhere, and so does [project memory](../../guides/project-memory/), in
+`standards-memory/`. The agent updates workflow records as it works; you do not
+need to maintain them by hand. Editing them by hand is not supported, except to
 resolve a merge conflict (see [Branches and merges](#branches-and-merges)). If
 you edit them anyway, you are responsible for the result.
 
@@ -42,6 +43,7 @@ these steps by hand, and you can run them too:
 | `node .standards/bin/artifact.mjs init <TYPE>`            | Creates one of the active cycle's records at the right path, with its marker. |
 | `node .standards/bin/id.mjs next <prefix> <file>`         | Prints the next free number in a record, such as `AC-004` or `F-002`.         |
 | `node .standards/bin/check.mjs`                           | Checks the workflow files and the active cycle's records. It changes nothing. |
+| `node .standards/bin/memory.mjs new --title "<title>"`    | Creates or finds the project memory file to write in, and prints its path.    |
 
 Each role runs `check` before it starts and before it hands off. It fixes
 problems in its own work and passes others to the responsible role; if no role
@@ -52,11 +54,32 @@ a cycle ID not in the form `cycle.mjs` generates, a broken marker, or a
 requirement that no finished report accounts for. It does not judge the quality
 of the work. See the [tool rules](../protocol/#runtime-tools-and-hooks).
 
-Keep each workflow file that `check` reads at or below 4 MiB. The checker
-requires a regular file for each named record. During discovery it skips
-Markdown files with no workflow marker and reports oversized candidate records
-in its notes. `id next` reads a regular file inside the project and applies the
-4 MiB limit to both its current and last-committed versions.
+`memory.mjs` never overwrites a file. During a cycle it prints the path of that
+cycle's entry, and otherwise it creates a new note. Two options change that:
+
+- `--cycle <cycle ID>` selects the entry of a past cycle.
+- `--note` always creates a new note. Agents use it for
+  [memory from existing files](../../guides/project-memory/#save-decisions-from-existing-files).
+
+It writes nothing when the workflow files are invalid or have a merge conflict,
+or when `standards-memory/` exists without the `README.md` that marks it as
+project memory. The agent then tells you what was not saved.
+
+### File size limit
+
+Keep each workflow file at or below 4 MiB. The same limit applies in three
+places:
+
+- **The check.** `check` requires a regular file for each named record. When it
+  looks for other records, it skips Markdown files with no workflow marker and
+  reports oversized candidate records in its notes.
+- **Entry numbers.** `id next` reads a regular file inside the project and
+  applies the limit to both its current and last-committed versions.
+- **Role help and handoffs.** To list a role's options and your saved choices,
+  an agent runs a discovery tool that reads the installed skill files,
+  `STATE.md`, and the role's record. It reads a file of up to 4 MiB in full. If
+  a file is larger, the tool reports it instead of reading part of it, and the
+  agent tells you which choices it could not verify.
 
 ## Workflow state
 
@@ -157,7 +180,7 @@ who checks out a branch continues its workflow where it was left.
   branch before merging. The main branch then keeps a fresh installation instead
   of one branch's workflow state, Auditor context, and cycle records. The reset
   also chooses the project mode from the project's contents, so `MODE.md` stays
-  accurate.
+  accurate. Entries in `standards-memory/` stay and merge with the branch.
 - If STANDARDS was installed only on the feature branch, you can
   [uninstall it](../../getting-started/installation/#uninstall-from-a-project)
   before merging into a main branch without STANDARDS. Save any records you need
@@ -425,7 +448,8 @@ never added conflicts, it reports the problem instead of guessing. See
 [the installer contract](../installer/).
 
 `standards reset` deletes `CONTEXT.md` and `.standards/docs/`, writes a fresh
-`STATE.md` and `MODE.md`, and keeps everything else installed. See
+`STATE.md` and `MODE.md`, and keeps everything else installed. No `standards`
+command creates, changes, or deletes anything in `standards-memory/`. See
 [Reset the workflow](../../getting-started/installation/#reset-the-workflow).
 
 Uninstalling STANDARDS from a project deletes all of `.standards/`, including
@@ -445,8 +469,9 @@ The [template index](../artifact-templates/#output-locations) lists output paths
 and file-preservation rules. Document contents stay in those files; state
 records only the required references.
 
-Navigator saves no report, quiz score, or workflow progress. It can explain
-available project evidence without an active cycle or complete runtime. Missing
-metadata limits what it can say about workflow status; it does not authorize
-Navigator to initialize or repair anything. See
+Navigator saves no report, quiz score, or workflow progress. It writes only to
+project memory, when you ask. It can explain available project evidence without
+an active cycle or complete runtime. Missing metadata limits what it can say
+about workflow status; it does not authorize Navigator to initialize or repair
+anything. See
 [Navigator's boundaries](../../roles/navigator/#what-stays-unchanged).

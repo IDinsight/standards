@@ -81,11 +81,18 @@ These records let another session pick up where you left off. They also show
 what was checked and what remains unresolved. See
 [Resuming Interrupted Work](../../guides/resuming-work/).
 
+## Keep the reasons
+
+[Project memory](../../guides/project-memory/) is a folder in your project that
+records what was done, why, and which rules still apply. Agents read it before
+they plan or change anything. It stays when you reset or remove STANDARDS.
+
 ## Ask questions at any time
 
 [Navigator](../../roles/navigator/) works outside the workflow. It can explain
 the project, investigate a question, or quiz you on a topic, even without an
-active cycle. It never edits files or changes workflow state.
+active cycle. It never changes workflow state, and it writes only to project
+memory, when you ask.
 
 ## Try a complete example
 

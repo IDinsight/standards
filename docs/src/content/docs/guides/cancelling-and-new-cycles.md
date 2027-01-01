@@ -51,6 +51,21 @@ the
 [bootstrap reset rules](../../reference/protocol/#greenfield-bootstrap-cancellation)
 for the full procedure.
 
+### Project memory
+
+When you cancel, the agent offers once to save what the cycle did, decided, or
+rejected in [project memory](../project-memory/). The cancellation does not wait
+for your answer. After a retained cancellation you can still accept the offer
+later. For a bootstrap reset, the offer comes with the preview, and accepting it
+does not approve the reset.
+
+If the cycle already has an entry, the entry stays. The agent corrects its draft
+to describe what happened and records that the cycle was canceled. Tell the
+agent to skip the draft if you don't want to keep it. Neither kind of
+cancellation deletes `standards-memory/`.
+
+### Project changes
+
 Reverting project changes is a separate decision. Ask the agent to help with
 that work if you want it; cancellation itself does not restore the working tree.
 
@@ -96,7 +111,8 @@ a first greenfield cycle from the fresh state. Your implementation, tests, and
 documentation outside `.standards/` remain, including a project scope or design
 document the cancelled cycle reused there. The reset deleted the cycle's records
 in `.standards/docs/`, such as its plan and reports, and its Auditor context, so
-the new cycle starts without them.
+the new cycle starts without them. Project memory remains, and the new cycle
+reads it.
 
 At sign-off, requesting changes is rework of the active cycle. It is not a new
 cycle. See [Human Decisions and Sign-off](../../concepts/human-decisions/).
@@ -106,7 +122,8 @@ cycle. See [Human Decisions and Sign-off](../../concepts/human-decisions/).
 If your main branch has STANDARDS installed, run
 [`standards reset`](../../getting-started/installation/#reset-the-workflow) on
 the feature branch before merging. The main branch then keeps a fresh
-installation, and branches created from it start with no cycle. If your main
+installation, and branches created from it start with no cycle. Project memory
+in `standards-memory/` stays on the branch and merges with it. If your main
 branch has no installation, you can instead
 [uninstall STANDARDS](../../getting-started/installation/#uninstall-from-a-project)
 on the feature branch before merging. To start over on a branch that carries a
