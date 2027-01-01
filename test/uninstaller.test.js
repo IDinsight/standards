@@ -362,6 +362,18 @@ test('a final removal in a similarly named sibling stops the transaction before 
   assert.deepEqual(await snapshot(sibling), siblingBefore);
 }));
 
+test('a NUL in a removal path below a missing folder prevents earlier writes', () => fixture(async (root) => {
+  await write(root, 'keep', 'before');
+  const before = await snapshot(root);
+
+  await assertNoDirectoryChanges([root], () => assert.rejects(applyOperations(root, [
+    { kind: 'file', relative: 'keep', contents: 'after' },
+    { kind: 'remove', relative: 'missing/bad\0name' },
+  ]), /installer path "missing\/bad\\0name".*NUL.*relative path below the project root/));
+
+  assert.deepEqual(await snapshot(root), before);
+}));
+
 test('a transaction prefix cannot put the working folder below a subdirectory', () => fixture(async (root) => {
   const nested = path.join(root, 'nested');
   await mkdir(nested);
