@@ -47,8 +47,11 @@ components, and `inspectPath`, `readProjectFile` and `countMarkdownFiles`.
 - It refuses the empty path, absolute paths, drive and share forms, any `..`
   segment and the root itself. Names such as `..dots/a.txt` pass, and so do
   `back\slash` and `C:x` under POSIX rules.
+- It also refuses a target or prefix that contains a NUL character, whatever is
+  on disk.
 - The error names the kind of path, shows the input as given, gives the reason
-  and says what is expected.
+  and says what is expected. A NUL character is shown as `\0`, because it would
+  be invisible.
 - The three functions call the check before any disk access, and the walk
   inspects the same components that the check returned.
 - `countMarkdownFiles` refuses a link at or above its starting folder, does not
@@ -70,6 +73,8 @@ components, and `inspectPath`, `readProjectFile` and `countMarkdownFiles`.
   reads gave no outside contents. `test/installer.test.js` passed 35 of 35,
   `test/reset.test.js` 7 of 7 and `test/uninstaller.test.js` 38 of 38. ESLint
   reported nothing.
+- The NUL correction was checked separately. See **NUL Character
+  Correction** under Plan Notes.
 
 **Implementation Notes**
 
@@ -198,6 +203,8 @@ or the folder prefix is invalid.
 - Limits: the runs used macOS and Node.js 23.10.0. Windows rules were checked
   through `path.win32` only, without a Windows file system. Network access to
   the npm registry was blocked, and the packed package test passed without it.
+- These results are from before the NUL correction. See **NUL Character
+  Correction** under Plan Notes for the current ones.
 
 ## Plan Notes
 
@@ -214,9 +221,11 @@ or the folder prefix is invalid.
 - Two existing rollback tests expect `parent is not a normal directory` after an
   earlier operation ran (`test/installer.test.js:245`,
   `test/uninstaller.test.js:314`). DEV-003 keeps that timing and message.
-- Assessed content, as `git hash-object` values, uncommitted on top of
-  `0b5d1cf4`:
-  - `lib/install-files.js`: `0a6e0b6fe3f2ab07e3d90e61f1f862986d197626`
+- Current content, as `git hash-object` values. `lib/install-files.js` is
+  uncommitted on top of `c3881605`, and the other three are unchanged since
+  `3c141cb1`:
+  - `lib/install-files.js`: `aafda67e3e23d9be3fdc2d56412215b01f98196f` (before
+    the NUL correction: `0a6e0b6fe3f2ab07e3d90e61f1f862986d197626`)
   - `lib/installer.js`: `dcf5a20fa737c5a904b0da3c1b018dbdd8513821`
   - `lib/reset.js`: `dab4b45284b104dda237999842fa5dbbaf0671a4`
   - `lib/uninstaller.js`: `51fc41da207853ff92431b773dcc23471f0a6539`
@@ -224,3 +233,51 @@ or the folder prefix is invalid.
   Windows cases run on any platform. Comparing the change times of the root and
   its parent folder shows whether a transaction folder existed for a moment.
 - The temporary scripts are not in the repository. No test file was changed.
+
+### NUL Character Correction
+
+`.standards/docs/reviews/enforce-project-root-containment-across-20270101T211648Z-787defbd/implementation.md#F-001`
+reopened DEV-001 and DEV-003. The approved intent is unchanged, so the plan
+needed no new approval.
+
+- **Cause:** the check accepted a string that Node.js never accepts as a path,
+  and left the refusal to the first lookup of that name. The walk stops at a
+  missing parent or at a file in its place, so no lookup happened. A removal
+  then counted as done, and a read returned null.
+- **Correction:** `checkProjectPath` refuses a NUL character in the original
+  input, for targets and prefixes and under both sets of path rules. Every
+  project path and prefix passes through this check, so no caller changed. In
+  messages the character appears as `\0`.
+- **Other inputs of this kind:** a temporary script put each of the 65,536
+  UTF-16 code units in a file name and called `lstat` on each name that the
+  check accepted. Before the correction only NUL gave an error other than
+  `ENOENT`. After it, none did. Values that are not strings already fail in the
+  check, before any disk access.
+- **Left as it is:** a name that is too long for the file system. The limit
+  depends on the file system, so a check without disk access cannot know it.
+  Removing such a name below a missing folder changes nothing, and a write that
+  fails is rolled back.
+- **Evidence on 2027-01-01**, from the repository root, on macOS with Node.js
+  23.10.0, for the content listed above:
+  - A temporary Node script made 373 checks and all passed. It used 12 names
+    with a NUL character (first component, last component, parent, below a
+    missing folder, below a file, and combined with other faults), for each
+    operation kind and three positions in the batch, for the seven project
+    helpers, and for 3 prefixes. Each refusal came before any file system call,
+    and names, contents, modes, inode numbers and times stayed the same. It also
+    covered valid nested writes and removals, a literal `a\0b` with a backslash,
+    assets outside the project, missing paths, an empty batch and rollback.
+  - The same script reported 315 failures for the code before the correction.
+  - The failing read, batch and prefix from the finding are now refused, and
+    `keep` holds its original contents.
+  - `env npm_config_offline=true pnpm test` passed 438 of 438 with no skips,
+    including the packed package test. `pnpm exec eslint .` and
+    `git diff --check` reported nothing.
+- **Limits:** no run on Windows. The 39 workflow comparisons from DEV-002 were
+  not repeated. The correction only adds a refusal for names that no file can
+  have, and the existing workflow tests passed.
+- **For the tests:** no test covers a NUL character yet. The batch that shows
+  the defect replaces `keep` and then removes `missing/bad\0name`, where `\0` is
+  the NUL character and `missing` does not exist.
+- **Reruns:** Tester's evidence names the earlier content of
+  `lib/install-files.js`, so Testing must run again before the review resumes.
