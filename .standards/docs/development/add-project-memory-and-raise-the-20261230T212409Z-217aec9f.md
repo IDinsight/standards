@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -231,6 +231,48 @@ Result, on the working tree after `390d8968`, with SHA-256 prefixes
   checker. Eight calls at the same moment create one file, but some of the other
   calls can exit with an error instead of `existing`. The version before this
   change did the same.
+
+**Fourth Correction**
+
+Reopened by recovery frame 2 (`Memory accepts a second cycle ID inside an
+indented code block.`), for AC-003, AC-011, AC-014 and AC-041.
+
+- Cause: the tool guessed from one line what the next line was. It took any
+  indented line as the wrapped text of a list item, so the first line of an
+  indented block hid the `Cycle:` line after it. The same guess also failed
+  without a fence, and for a code block, quote or heading inside a list item.
+- Correction: `sectionsNameCycle` in `runtime/memory.mjs` reads the sections from
+  top to bottom and follows the open list items and code blocks. Only a wrapped
+  line in a list item's text may start with `Cycle:`. Reuse and a creation race
+  still share this check.
+- The header check, the message and the rule for direct edits did not change. The
+  rule already names indented lines and code blocks.
+
+Result, on the working tree after `1c268910`, with SHA-256 prefix `e6fe9f8c24be`
+(`runtime/memory.mjs`), on macOS with Node 23.10.0:
+
+- `node --test --test-name-pattern='^memory ' test/runtime.test.js`: all 13
+  passed, including the one that Tester reported as failing.
+- A throwaway script ran the installed tool before and after the change on 46
+  entries, each with LF and CRLF line endings. Of the 28 that must be refused,
+  the old tool accepted 23. Now all 28 are refused, with the path in the message
+  and nothing on stdout. All 18 valid entries are still accepted. No file
+  changed.
+  - Refused: fenced and indented code blocks, outside and inside a list item,
+    with a list inside them, with a tab, or not closed, and a quote, a heading,
+    HTML or a separate paragraph in a list item.
+  - Accepted: `- Cycle: 14 days.`, and wrapped text in bulleted, numbered and
+    nested items, in an item's second paragraph, and after a closed code block.
+- An entry that Prettier had wrapped before `cycle: 14 days` was still found.
+- All 426 tests outside the package test passed, in parallel parts: 190 in
+  `test/runtime.test.js` and 236 in the other files. None were skipped or
+  canceled. ESLint reported no issues. The package test is part of DEV-009.
+- Limits:
+  - The tool follows the Markdown that entries use and is not a full parser. In
+    unusual text, such as a wrapped line that starts with `cycle:` right after a
+    code block in the same item, it refuses the entry.
+  - Wrapped text in a list item stays a fact, also when it holds a cycle ID.
+  - The creation race was not repeated, because its code did not change.
 
 ### DEV-002 — Any chat can use project memory
 
@@ -800,7 +842,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `IN_PROGRESS` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1528,6 +1570,11 @@ from the repository root on macOS with Node 23.10.0:
 
 ## Plan Notes
 
+- Recovery frame 2 (`Memory accepts a second cycle ID inside an indented code
+  block.`) reopened DEV-001 and DEV-009, in that order. The approved outcomes and
+  dependencies are unchanged, so the plan needs no new approval. The other steps
+  stay `DONE`. The rule for direct edits in DEV-002 already covers indented lines
+  and code blocks. Frame 1 stays open until Tester has finished its rerun.
 - Recovery frame 1 (`Memory accepts merge conflicts and false headers. Setup
   skips a program.`) reopened DEV-001, DEV-002, DEV-006 and DEV-009, in that
   order. The approved outcomes and dependencies are unchanged, so the plan needs

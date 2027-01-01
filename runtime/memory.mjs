@@ -38,9 +38,12 @@ const SECTION_START = /^(?:\*\*(?:Done|Why|Still applies|Learned|Rejected|Left f
 // with the label itself. It can be indented, quoted, a heading, or emphasized.
 const HEADER_CYCLE = /^[^\p{L}]*cycle(?![\p{L}\p{N}])/iu;
 const SECTION_CYCLE = /^[ \t]*(?:>[ \t]*)*(?:#+[ \t]+)?[*_`]*cycle[^\p{L}\p{N}]*:/iu;
-// A formatter indents the wrapped text of a list item, so an indented line right
-// after one of these lines continues a fact, whatever word it starts with.
-const ITEM_TEXT = /^(?:[ \t]+|[-*+][ \t]|\d+[.)][ \t])/;
+// The start of a list item, up to its text.
+const LIST_ITEM = /^ *(?:[-*+]|\d{1,9}[.)]) {1,4}(?=\S)/;
+// Markdown that is not plain text, also as the first thing in a list item: the
+// fence of a code block, and a quote, heading, divider or HTML.
+const CODE_FENCE = /^ *(?:(?:[-*+]|\d{1,9}[.)]) +)*(`{3,}(?!.*`)|~{3,})/;
+const OTHER_BLOCK = /^ *(?:(?:[-*+]|\d{1,9}[.)]) +)*(?:>|#{1,6} |<|([-*_])(?: *\1){2,}$)/;
 
 function parseArgs(args) {
   if (args[0] !== 'new') throw new UsageError(USAGE);
@@ -151,6 +154,47 @@ async function prepareFolder(root) {
   await writeNew(root, README, contents);
 }
 
+// Whether a line in the sections names a cycle. The text of a list item is a
+// fact, so the lines that a formatter wrapped there can start with any word. The
+// first line of a paragraph still counts, and so does every line of a code block,
+// quote or heading, even inside a list item.
+function sectionsNameCycle(lines) {
+  const indents = []; // where the text of each open list item starts
+  let fence = null; // what opened the current code block
+  let previous = 'blank'; // or 'fact' for a list item's text, or 'other'
+  return lines.some((source) => {
+    const line = source.replaceAll('\t', '    ');
+    const text = line.trim();
+    const indent = line.length - line.trimStart().length;
+    const item = LIST_ITEM.test(line);
+    const wrapped = previous === 'fact';
+    // A blank line keeps the list open. Less indentation closes its items.
+    if (text && (!wrapped || item || !indent)) while (indents.at(-1) > indent) indents.pop();
+    if (fence) {
+      // The same character, at least as many times, closes the block.
+      if (text.startsWith(fence) && !text.replaceAll(fence[0], '')) fence = null;
+    } else if (!text) {
+      previous = 'blank';
+    } else if (indent > (indents.at(-1) ?? 0) + 3) {
+      // This much indentation makes a code block, except inside a paragraph.
+      if (!wrapped) previous = 'other';
+    } else if (CODE_FENCE.test(line)) {
+      fence = CODE_FENCE.exec(line)[1];
+      previous = 'other';
+    } else if (OTHER_BLOCK.test(line)) {
+      previous = 'other';
+    } else if (item) {
+      indents.push(LIST_ITEM.exec(line)[0].length);
+      previous = 'fact';
+    } else if (!indents.length) {
+      previous = 'other';
+    } else if (previous === 'blank') {
+      previous = 'fact';
+    }
+    return SECTION_CYCLE.test(line) && !(wrapped && previous === 'fact');
+  });
+}
+
 // Whether an entry belongs to the cycle. Only the first line after the title can
 // say so. The same line further down can be an example or part of another entry,
 // and there it leaves the cycle in doubt.
@@ -162,11 +206,7 @@ function belongsToCycle(text, id) {
   const rest = lines.slice(identity + 1);
   const start = rest.findIndex((line) => SECTION_START.test(line));
   const headerEnd = start === -1 ? rest.length : start;
-  return !rest.some((line, index) => {
-    if (index < headerEnd) return HEADER_CYCLE.test(line);
-    const continuesItem = /^[ \t]/.test(line) && ITEM_TEXT.test(rest[index - 1] ?? '');
-    return SECTION_CYCLE.test(line) && !continuesItem;
-  });
+  return !rest.slice(0, headerEnd).some((line) => HEADER_CYCLE.test(line)) && !sectionsNameCycle(rest.slice(headerEnd));
 }
 
 // Whether the cycle already has its entry. A file at that path that does not
