@@ -32,17 +32,22 @@ const MEMORY_MARKER = '<!-- standards:project-memory -->';
 const ENDINGS = { SIGNOFF: 'SIGNED_OFF', CANCEL: 'CANCELLED' };
 // An entry's header ends at its first section label or draft comment.
 const SECTION_START = /^(?:\*\*(?:Done|Why|Still applies|Learned|Rejected|Left for later):\*\*|<!-- standards:memory-draft)/;
-// Lines that name a cycle, however they are written. The header holds only a few
-// fixed lines, so any line there that starts with the word counts. A fact in the
-// sections can be about some other kind of cycle, so there the line must start
-// with the label itself. It can be indented, quoted, a heading, or emphasized.
+// Lines that name a cycle. Agents apply the same rule by hand when they edit an
+// entry without this tool. It is written under "Changing Memory Files" in the
+// protocol and "Change an entry" in project-memory.md, so change all three together.
+//
+// The header holds only a few fixed lines, so any line there that starts with the
+// word counts. A fact in the sections can be about some other kind of cycle, so
+// there the line must start with the label. Spaces, `>`, `#` and emphasis marks
+// can come before it.
 const HEADER_CYCLE = /^[^\p{L}]*cycle(?![\p{L}\p{N}])/iu;
-const SECTION_CYCLE = /^[ \t]*(?:>[ \t]*)*(?:#+[ \t]+)?[*_`]*cycle[^\p{L}\p{N}]*:/iu;
-// The end of a cycle ID, such as `-20260927T190146Z-7bef0f04`.
-const CYCLE_ID_END = /-\d{8}T\d{6}Z-[0-9a-f]{8}/i;
+const SECTION_CYCLE = /^[\s>#]*[*_`]*cycle[^\p{L}\p{N}]*:/iu;
 // An indented line with text after the label. A formatter writes such a line when
 // it wraps a fact right before words like "cycle: 14 days".
-const WRAPPED_TEXT = /^[ \t]+[*_`]*cycle[^\p{L}\p{N}]*:.*[\p{L}\p{N}]/iu;
+const WRAPPED_TEXT = /^\s+[*_`]*cycle[^\p{L}\p{N}]*:.*[\p{L}\p{N}]/iu;
+// The date or the time in a cycle ID, such as `20260927T` and `190146Z`. Either one
+// is enough, so an ID with a wrong or missing character is still found.
+const CYCLE_ID_PART = /\d{8}T|\d{6}Z/i;
 
 function parseArgs(args) {
   if (args[0] !== 'new') throw new UsageError(USAGE);
@@ -153,12 +158,12 @@ async function prepareFolder(root) {
   await writeNew(root, README, contents);
 }
 
-// Whether a line in the sections names a cycle. Wrapped text of a fact is allowed.
-// An example in a code block can look the same, and only a full Markdown parser can
-// always tell the two apart. So the line itself decides: with a cycle ID, or with
-// nothing after the label, it counts wherever it is.
+// Whether a line in the sections names a cycle. Wrapped text of a fact does not,
+// unless it holds part of a cycle ID. An example in a code block can look the same,
+// and only a full Markdown parser can always tell the two apart. So the line itself
+// decides, wherever it is.
 function sectionLineNamesCycle(line) {
-  return SECTION_CYCLE.test(line) && (CYCLE_ID_END.test(line) || !WRAPPED_TEXT.test(line));
+  return SECTION_CYCLE.test(line) && (!WRAPPED_TEXT.test(line) || CYCLE_ID_PART.test(line));
 }
 
 // Whether an entry belongs to the cycle. Only the first line after the title can

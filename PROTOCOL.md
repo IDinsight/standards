@@ -2274,12 +2274,23 @@ finishing a draft, and deleting an entry. Right before each one, check that:
    find standards-memory -type f -links 1 -path '<path of the file>'
    ```
 
-3. In a cycle's entry, the first line with text after the title is
-   `Cycle: <cycle ID>`, with the ID of the cycle you mean. A `Cycle:` line
-   anywhere else never identifies the entry. If there is one, the check fails,
-   also when that line is indented, quoted, a heading, or in a code block. Do
-   not add such a line yourself. Under a section label, a list item such as
-   `- Cycle: 14 days.` is an ordinary fact and is allowed.
+3. In a cycle's entry, the first line with text is the title, which starts with
+   `#` and a space. The next one is `Cycle: <cycle ID>`, with the ID of the
+   cycle you mean. No other line may name a cycle:
+
+   - Before the first section label or draft comment, a line names a cycle when
+     its first word is `Cycle`, also after a number or marks such as `-`.
+   - Below that point, a line names a cycle when it starts with `Cycle:`, also
+     in bold, with a space before the colon, or after spaces, `>` or `#`. A list
+     item such as `- Cycle: 14 days.` is an ordinary fact.
+   - There is one exception below that point, because a formatter can wrap a
+     fact right before such words. An indented line such as `cycle: 14 days.` is
+     ordinary text when it has a word or number after the colon and no `>` or
+     `#` before the label. It still names a cycle when it holds the date or time
+     of a cycle ID, such as `20261111T` or `071500Z`.
+
+   Capital letters make no difference, and neither does a code block. Do not add
+   a line that names a cycle yourself.
 
 The memory tool makes these checks for the file whose path it prints, so do not
 repeat them for the edit that follows directly.

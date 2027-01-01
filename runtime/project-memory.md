@@ -153,12 +153,24 @@ everything else in it, including text that someone added since you last read it.
 Change only ordinary files. An edit to a symbolic link, or to a file with a
 second hard link, would also change a file somewhere else.
 
-In a file under `cycles/`, also check that the first line with text after the
-title is `Cycle: <cycle ID>`, with the cycle you mean. A `Cycle:` line anywhere
-else never identifies the entry. If there is one, also when it is indented,
-quoted, a heading or in a code block, leave the file as it is and tell the
-person who asked for the change. Do not add such a line yourself. Under a
-section label, a list item such as `- Cycle: 14 days.` is an ordinary fact.
+In a file under `cycles/`, also check which cycle it belongs to. The first line
+with text is the title, which starts with `#` and a space. The next one is
+`Cycle: <cycle ID>`, with the cycle you mean. No other line may name a cycle:
+
+- Before the first section label or draft comment, a line names a cycle when its
+  first word is `Cycle`, also after a number or marks such as `-`.
+- Below that point, a line names a cycle when it starts with `Cycle:`, also in
+  bold, with a space before the colon, or after spaces, `>` or `#`. A list item
+  such as `- Cycle: 14 days.` is an ordinary fact.
+- There is one exception below that point, because a formatter can wrap a fact
+  right before such words. An indented line such as `cycle: 14 days.` is
+  ordinary text when it has a word or number after the colon and no `>` or `#`
+  before the label. It still names a cycle when it holds the date or time of a
+  cycle ID, such as `20261111T` or `071500Z`.
+
+Capital letters make no difference, and neither does a code block. If a check
+fails, leave the file as it is and tell the person who asked for the change. Do
+not add a line that names a cycle yourself.
 
 ## If Git ignores this folder
 

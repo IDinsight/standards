@@ -319,6 +319,59 @@ Result, on the working tree after `ba4e9adb`, with SHA-256 prefix `1a065c605bb2`
     It names no cycle, so the entry's own cycle stays clear. The rule for direct
     edits in DEV-002 is stricter and still refuses it.
 
+**Sixth Correction**
+
+Reopened by recovery frame 2 (`The memory tool and direct edits disagree on
+indented Cycle lines.`), for AC-003 and AC-041, and through them AC-007, AC-008,
+AC-011 and AC-014.
+
+- Cause: one check was defined twice. The fifth correction changed the tool and
+  left the written rule for direct edits as it was. The two disagreed on more than
+  the reported lines. The written rule also refused a fact that a formatter had
+  wrapped before `cycle: 14 days`, and it allowed two header lines that the tool
+  refuses: a second cycle line without a colon, and a list item.
+- Correction: there is one rule, and it goes by the line alone, so an agent can
+  apply it without the tool. Under a section label, a line that starts with the
+  label names a cycle. The exception is an indented line with other text, unless
+  it holds the date or the time of a cycle ID. `runtime/memory.mjs` and
+  `runtime/project-memory.md` now say the same. DEV-002 brings the protocol in
+  line.
+- The reported placeholder, `Cycle: <cycle ID>` in an indented example, is
+  accepted on both paths, because it names no cycle. The reported damaged ID is
+  refused on both. The tool accepted it before.
+- The tool also refuses a label directly after `#`, as in `#Cycle:`. The header
+  check, the message, and the shared check for reuse and a creation race did not
+  change.
+
+Result, on the working tree after `ff2d6112`, with SHA-256 prefixes
+`88fc7acda984` (`runtime/memory.mjs`) and `7febe1a22654`
+(`runtime/project-memory.md`), on macOS with Node 23.10.0:
+
+- A throwaway script ran the installed tool on 41 entries, each with LF and CRLF
+  line endings, and each for reuse and for a simulated creation race. A second
+  script applied the written rule from its text, without the tool's patterns.
+  Before the change, the tool and the written rule differed in 52 of the 164
+  runs, and the tool was wrong in 20. After it, both were right in all 164. A
+  refusal exits with status 1, names the path and prints nothing on stdout. No
+  file changed.
+- On about 2.5 million random entries, the tool and the written rule never
+  differed. The same comparison with the old tool found 17,243 differences in
+  650,000 entries, so it can detect them.
+- One entry went through the whole cycle: created, edited, wrapped by Prettier,
+  its draft skipped, and its `Ended` line added. With the placeholder, both
+  accepted it at each stage. With a damaged or a whole second ID, both refused it
+  at each stage.
+- All 426 tests outside the package test passed, in parallel parts: 190 in
+  `test/runtime.test.js` and 236 in the other files. None were skipped or
+  canceled. ESLint, Prettier and markdownlint reported no issues. The package test
+  is part of DEV-009.
+- Limits, which replace the ones of the fifth correction:
+  - Wrapped text that starts with the label and holds the date or time of a cycle
+    ID is refused. The user can move a word to the line before it.
+  - An indented line with the label and a badly damaged ID, with neither its date
+    nor its time intact, is accepted on both paths.
+  - Whether agents follow the written rule is not tested here.
+
 ### DEV-002 — Any chat can use project memory
 
 `Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
@@ -454,6 +507,36 @@ Result, on the working tree after `665d6ae6`, with SHA-256 prefixes
 - Tests: protocol and installer 43 passed, uninstaller, reset and CLI 58 passed,
   invocation 80 passed, and the 11 memory tests passed. No failures. Prettier and
   markdownlint reported no issues, and the 12 reference pages were generated.
+- Limit: whether agents follow the text is not tested here.
+
+**Third Correction**
+
+Reopened by recovery frame 2 (`The memory tool and direct edits disagree on
+indented Cycle lines.`), for AC-003 and AC-041, and through them AC-007, AC-008,
+AC-011 and AC-014.
+
+- Cause: see **Sixth Correction** in DEV-001. The protocol tells agents to rely
+  on the tool's check for the edit that follows, and to check later edits
+  themselves. The two checks were different, so a draft could be written in an
+  entry that nobody was then allowed to skip or finish.
+- Correction: rule 3 in **Changing Memory Files** is now the rule that the tool
+  and the folder's guide use. Nothing else in the protocol changed.
+
+Result, on the working tree after `ff2d6112`, with SHA-256 prefix `d7f2db466a37`
+(`PROTOCOL.md`), on macOS with Node 23.10.0:
+
+- In a new throwaway installation, the protocol, the guide and the tool are
+  identical to their sources. The rule has the same words in the protocol and the
+  guide, so the comparison with the tool in DEV-001 covers both.
+- With the installed files, the tool and the written rule gave the expected
+  answer in all 164 runs on the 41 entries. The entry with the placeholder was
+  accepted by both after its first edit, after its draft was skipped, and after
+  its `Ended` line was added. The entries with a damaged or a whole second ID
+  were refused by both at each stage.
+- Tests: protocol, installer, uninstaller, reset and CLI 103 passed, invocation
+  80 passed, and the 13 memory tests passed. None failed or were skipped.
+  Prettier and markdownlint reported no issues, and the 12 reference pages were
+  generated.
 - Limit: whether agents follow the text is not tested here.
 
 ### DEV-003 — Auditor and expedited Developer check the entries
@@ -1283,6 +1366,53 @@ Result, at `360218ec`, with no source change in this step, on macOS with Node
   under **Repeat After the Review Corrections** still have the same prefixes, and
   so does `runtime/lib/invocation.mjs`. Part 2 did not change.
 
+**Repeat After the One Cycle Line Rule**
+
+Reopened because the sixth correction of DEV-001 and the third correction of
+DEV-002 change three shipped files. Repeat the self-check. The results above
+describe the source before those changes.
+
+Result, on the working tree after `ff2d6112`, with the changes of both steps and
+no source change in this step, on macOS with Node 23.10.0:
+
+- All 427 tests passed, in parallel parts: 190 in `test/runtime.test.js`, 236 in
+  the other files, and the package test. None were skipped or canceled. The
+  package test ran offline with a temporary copy of the local pnpm store, and
+  nothing was downloaded.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The 140 packed files other than `package.json` match the source. In a
+  throwaway installation made from them, the runtime, protocol and chapters match
+  too, and the rule has the same words in the protocol and the folder's guide.
+- Throwaway scripts tried the corrections with the packed files:
+  - On the 41 entries of DEV-001, the tool and the written rule gave the expected
+    answer in all 164 runs, with LF and CRLF, for reuse and for a simulated
+    creation race. No entry changed.
+  - One entry went from its creation through an edit, a skipped draft and its
+    `Ended` line. Both paths accepted it at each stage with the placeholder, and
+    refused it at each stage with a damaged or a whole second ID.
+  - After a real `git merge` that left `STATE.md` unmerged, all three routes were
+    refused, also with a valid `STATE.md` in the working copy, and nothing was
+    written. After `git add`, the tool created the note.
+  - A file named `standards-memory` gave `BROWNFIELD`, and a folder gave
+    `GREENFIELD`.
+- `--note` created two notes, and `--note` with `--cycle` and a damaged
+  `STATE.md` were refused. Both clients have `CATCH_UP`, and an uninstall left
+  the memory files unchanged.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Three shipped files changed since Tester stopped at `3cae79cf`, with SHA-256
+  prefixes `d7f2db466a37` (`PROTOCOL.md`), `88fc7acda984`
+  (`runtime/memory.mjs`) and `7febe1a22654` (`runtime/project-memory.md`). The
+  other three files in the list under **Repeat After the Review Corrections**
+  still have the same prefixes, and so does `runtime/lib/invocation.mjs`. Part 2
+  did not change.
+
 ### DEV-010 — The tool creates a note during a cycle
 
 `Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
@@ -1699,6 +1829,24 @@ from the repository root on macOS with Node 23.10.0:
 
 ## Plan Notes
 
+- Recovery frame 2 (`The memory tool and direct edits disagree on indented Cycle
+  lines.`) reopened DEV-001, DEV-002 and DEV-009, in that order. The approved
+  outcomes and dependencies are unchanged, so the plan needs no new approval. The
+  other steps stay `DONE`. All three are done again, and the work returns to
+  Tester, which resumes its full assessment. No finished work needs a rerun
+  before that return. Frame 1 stays open until Tester has finished its rerun.
+- For Tester, about this return, these points have only Developer's own checks:
+  - The rule is written in **Changing Memory Files** and in **Change an entry**
+    of the folder's guide, and the tool follows it. An indented line such as
+    `Cycle: <cycle ID>` or a wrapped `cycle: 14 days` is accepted on both paths.
+    The same line with the date or time of a cycle ID is refused on both, so a
+    damaged ID is refused too.
+  - The limits are under **Sixth Correction** in DEV-001. They replace the
+    earlier ones, and the notes below on the fourth and fifth corrections no
+    longer describe the tool.
+  - No test covers a damaged ID, a placeholder, wrapped text, the two header
+    forms or the text of the rule. The text changed after the last live trial,
+    and a new trial needs the user's approval.
 - Recovery frame 2 (`A deeply indented fence can hide a second cycle ID in a code
   block.`) reopened DEV-001 and DEV-009, in that order. The approved outcomes and
   dependencies are unchanged, so the plan needs no new approval. The other steps
