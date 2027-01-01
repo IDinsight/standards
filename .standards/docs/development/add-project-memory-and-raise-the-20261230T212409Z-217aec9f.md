@@ -562,7 +562,7 @@ Result, on the working tree after `36f7dff2`, with SHA-256 prefix `d6aa9cc23edb`
 
 ### DEV-006 — The CLI keeps memory and says so
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
 `AC-023, AC-024, AC-026, AC-027`
 
 **Goal**
@@ -624,6 +624,38 @@ Result, on the working tree after `9b61b8ed`:
   folder exists, so a user can run it again to see the text.
 - A symbolic link named `standards-memory` is left alone and prints no text,
   because the runtime tool refuses such a link.
+
+**Correction**
+
+Reopened by recovery frame 1 for
+`.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-003`
+(AC-024).
+
+- Cause: `inferMode` went by the name alone, so a program called
+  `standards-memory` counted as project memory. DEV-001 had the same kind of
+  cause: a sign of the answer was taken for the answer.
+- Correction: that name is ignored only when it is a real folder. The type comes
+  from the folder listing, which follows no link and does not open the folder.
+  Any other entry with that name is project content. `lib/uninstaller.js` already
+  used the same rule for its advice. The other ignored names are unchanged.
+
+Result, on the working tree after `313d9306`, with SHA-256 prefix `f552dd782456`
+(`lib/installer.js`), on macOS with Node 23.10.0:
+
+- 14 kinds of project were tried with the function, a real installation and a
+  reset preview. Before the change, the function and the installation gave
+  `GREENFIELD` for an executable file, other files, a FIFO and every kind of
+  link. Now all three give `BROWNFIELD`. A real folder still gives `GREENFIELD`,
+  also when it is empty or cannot be read, and `BROWNFIELD` next to source code.
+- The old and new functions were compared for the 34 ignored names and 6 other
+  names, each as a file, a folder and a link. Only `standards-memory` as a file
+  or a link changed.
+- `--mode` still decides the mode in every case, and a second installation keeps
+  the saved mode.
+- Tests: installer, reset and uninstaller 78 passed, CLI 14 passed, protocol 9
+  passed. No failures. ESLint reported no issues in `lib/`.
+- Limit: a folder of source code with this name still counts as project memory,
+  because the check does not open it.
 
 ### DEV-007 — One offer to save before a cancellation, reset or uninstall
 
