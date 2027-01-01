@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
+`WorkflowState`: `SYNCHRONIZING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -86,8 +86,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `DOCUMENTING` `FailureType`: `NONE`
-`Reason`: `Documentation findings corrected; recheck the FINAL_DELIVERABLE review.`
+`Kind`: `FORWARD` `From`: `REVIEWING_FINAL` `FailureType`: `NONE`
+`Reason`: `FINAL_DELIVERABLE review passed after documentation corrections.`
 
 ## Recovery
 

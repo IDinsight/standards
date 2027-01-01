@@ -8,7 +8,7 @@ ReviewKind: FINAL_DELIVERABLE
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f`
 `ReviewKind`: `FINAL_DELIVERABLE`
-`Status`: `BLOCKED` `User Style`: `tony`
+`Status`: `COMPLETE` `User Style`: `tony`
 
 ## Assessed Inputs and Scope
 
@@ -17,7 +17,8 @@ The installed protocol governs the review. The shipped framework and guides
 are the deliverable. The installation immediately before the audit,
 `ede3490fb51a376d018dae8cf33c5ae23cb71ebb`, is the baseline. The earlier
 merge base in the documentation record includes installation itself.
-Through `9067f69be353f64663ddabcd4d785a832f8bcf9c` there are 65 changed
+The first assessment below covers the original documentation. Through
+`9067f69be353f64663ddabcd4d785a832f8bcf9c` there are 65 changed
 paths, including the cycle records. At entry the index and working tree
 were clean, with no untracked files, deletions or unresolved merges.
 
@@ -46,11 +47,24 @@ this chat. I cannot certify session separation or identify the models that
 produced the artifacts. I recommended a different model of equal or higher
 capability where known.
 
+### Return from Documenter
+
+At `59c919266bf3911eeee39e2f3dcd60c0a9c6c0c8`, 66 paths differ
+from the baseline. The index and worktree were clean on return, with no
+unmerged or untracked files. `aeff8697` saved the first review
+(`1dde310a7cac`). The next commit changed the Documenter record
+(`3d8b4572570a`), `.standards/STATE.md` (`cc5dc46b5105`) and six
+documents in **Corrections after the final review**. Only the handoff
+differs in state from the first review's entry. The other hashes above
+still match. No authoring history is visible in this review chat.
+Session separation and author models cannot be independently verified.
+No project references apply.
+
 ## Contract and Evidence Assessment
 
-**Two of 48 current conditions need correction.** AC-031 and AC-032
-depend on accurate guidance for Git and the memory lifecycle. The other
-two documentation dependencies, AC-043 and AC-038, are satisfied. The
+The four documentation findings from the first pass are resolved.
+AC-031 and AC-032 now have current evidence. The corrections preserve
+the import and discovery guidance for AC-043 and AC-038. The
 scope, design coverage and Tester evidence tables name the same 48 IDs.
 AC-041 supersedes retired AC-002. The later user decision governs matches
 in a draft, including the period before acceptance.
@@ -139,19 +153,21 @@ claims about live behavior.
 | --- | --- |
 | AC-033, AC-035 — inclusive limit | Supported. `runtime/lib/invocation.mjs:39-55` compares byte size to the shared `MAX_WORKFLOW_BYTES` in `runtime/lib/core.mjs:94` before decoding. The reader retains containment, ordinary file, linked target and access checks. No other limit or configuration changed. |
 | AC-034, AC-036 — failure and regression | Supported. Five invocation tests cover checker-valid 3 MiB and 4 MiB plans with multibyte and CRLF content, a linked mode with metadata at EOF and both 4,194,305-byte cases. STEPWISE, concise and locked survive at the boundary. Above it the plan yields unknown facts and incomplete choices even with an intact header. The catalog fails for an oversized mode. Both name the input and 4 MiB. Tester's old reader controls expose the former cutoff. |
-| AC-037, AC-038 — specification and site | Supported. `runtime/schemas/invocation-metadata.md:342-344` and `reference/runtime-files.md:68-82` cover the inclusive size, full reads and unavailability without truncation. The discovery documentation dependency is closed. |
+| AC-037, AC-038 — specification and site | Supported. `runtime/schemas/invocation-metadata.md:342-344` and `reference/runtime-files.md:80-94` cover the inclusive size, full reads and unavailability without truncation. The discovery documentation dependency is closed. |
 
 ### Documentation and combined checks
 
 | Conditions and criterion | Evidence and disposition |
 | --- | --- |
-| AC-031 — guide, Git and lifecycle | **Blocked by F-001 and F-002.** The sidebar guide, examples and Navigator page cover location, entry creation, draft choices, checks and CATCH_UP. The privacy and cancellation promises need correction. |
-| AC-032 — consistency and build | **Blocked by F-001 through F-004.** The old Navigator prohibition was corrected across the site and README. The site and local links pass. The FAQ, guides and references still conflict with the behavior below. |
+| AC-031 — guide, Git and lifecycle | Supported. The sidebar guide and Navigator page explain location, examples, the draft choices, checks and CATCH_UP. The corrected guide and FAQ cover tracked files, shared context and agent handling of an existing entry. See F-001 and F-002. |
+| AC-032 — consistency and build | Supported. README, INSTALLER, the role pages, guides, FAQ and generated references agree on Navigator, retention, previews and the scope of workflow checks. See F-001 through F-004 and the new build and link results. |
 | AC-043 — brownfield imports | Supported. The existing-project guide leads to **Save decisions from existing files**. It gives a multi-file request, paths, a Source example, the active-cycle note rule, deduplication, draft skip, omissions and correction options. |
 | AC-039 — source boundary | Supported. The installation diff contains only context, state and this cycle's records. No installed framework, private design link, local memory folder, unrelated integration, issue closure or compatibility layer was introduced. The saved request names the ignored brief in plain text. |
 | AC-040 — both parts | Supported. The full suite, ESLint, tracked Markdown formatting, Markdown lint and offline workflow lint pass together. The site configuration also passes formatting. |
 
 ## Checks and Results
+
+### First pass
 
 Reviewer diagnostics ran from the repository root on 2027-01-01 UTC,
 macOS arm64, Node 23.10.0 and pnpm 10.34.5, on the revision above.
@@ -258,11 +274,107 @@ the dry run showed the memory path and guidance. The final note call
 exited 1 on mode and left exactly the two previous files. This check
 performed no actual uninstall. The suite covers real removal.
 
+### Checks after the documentation corrections
+
+From the same repository root on 2027-01-01 UTC at `59c91926`, macOS
+arm64, Node 23.10.0, pnpm 10.34.5. Only this report was edited during
+the checks. The build regenerates ignored pages from source.
+
+- `git diff --name-status ede3490f HEAD`, `git diff 9067f69b HEAD` for
+  state and guides, the earlier `git diff --quiet 2c77522a HEAD` with
+  the same source paths, and the Git checks above passed. I repeated
+  the Git comparisons with cache access after macOS sandbox warnings.
+  The first plan was proposed at `1b212310` and locked at `d8d00696`.
+  The history references issue 88 without closing it. Some early commits
+  omit the reference. The request associates it with the memory work.
+- I compared the current scope, design and evidence as in
+  [Acceptance inventory](implementation.md#acceptance-inventory), also
+  checking the first column of this report and every SHA-256 prefix in
+  Documenter's **Saved content**. The first `python3 -B -` command
+  had a mistyped input delimiter and failed to parse, exit 1. The
+  corrected comparison exited 0. All 48 conditions and all 25 documents
+  matched. The eight test and evaluation files also match Tester's
+  latest hashes. I checked the source diff, assertions, live sample
+  evidence and command results against these inputs.
+- `just docs-build` exited 0. It regenerated 12 references, built 55
+  pages and checked their local links and fragments. I checked the
+  resulting HTML with Python's HTMLParser (`python3 -B -`, exit 0).
+  All 16 excerpts appeared across the six corrected pages including the
+  generated installer reference, plus Navigator.
+- The two commands below exited 0 with 27 and 12 passes respectively,
+  no skips, failures, cancellations or todos. They cover the memory
+  writer, setup, output, installed instructions, retrieval of saved
+  choices at the byte boundary, protocol and site version handling.
+  I retained the earlier 427-test result for the unchanged source,
+  fixtures, package inputs and dependencies. Documenter also ran all
+  427 after editing, in groups of 423, three and one. The changed
+  prose needs fresh rendering and inspection, which I did here.
+- `node_modules/.bin/markdownlint-cli2` found no issues in 384 files.
+  `node .standards/bin/check.mjs` passed on return and before completion.
+  Both commands exited 0. A final check of HEAD, the worktree, the
+  acceptance inventory and the saved hashes found no input changes.
+- The tracked Markdown, site configuration, ESLint and offline zizmor
+  commands above all passed again, exit 0.
+
+```sh
+EVAL_ENV_FILE=/dev/null node --test --test-reporter=spec \
+  --test-name-pattern='memory|interactive (uninstall|reset)|'\
+'CLI reset previews|both clients receive|Navigator works without|'\
+'checker-valid|4 MiB' \
+  test/{cli,installer,invocation,reset,runtime,uninstaller}.test.js
+EVAL_ENV_FILE=/dev/null node --test --test-reporter=spec \
+  test/docs-versions.test.js test/protocol.test.js
+```
+
+I reran **Disposable project check** above unchanged, exit 0. The same
+staged and ignored files, preview differences and conflict results
+reproduced the cases in F-001, F-003 and F-004. I also verified the
+new Git instructions from F-001 with this local example, exit 0.
+It operates entirely inside a temporary directory.
+
+```sh
+set -eu
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+cd "$scratch"
+git init -q original
+cd original
+mkdir -p standards-memory/notes
+note=standards-memory/notes/old.md
+echo first > "$note"
+git add standards-memory
+save() {
+  git -c core.hooksPath=/dev/null -c user.name=Test \
+    -c user.email=test@example.invalid commit -qm "$1" --no-gpg-sign
+}
+save first
+git clone -q --local . ../other
+echo standards-memory/ > .gitignore
+echo second >> "$note"
+echo local > standards-memory/notes/new.md
+git add .
+save second
+git ls-files standards-memory
+git -C ../other pull -q --ff-only
+test "$(tail -1 "../other/$note")" = second
+git rm -r --cached standards-memory
+save third
+git -C ../other pull -q --ff-only
+test ! -e "../other/$note"
+test -f "$note"
+test -z "$(git ls-files standards-memory)"
+git show "HEAD^:$note"
+```
+
 ## Findings
+
+All four findings below concern the first documentation pass. Each
+correction was checked against the original behavior and the related
+paths where the same assumption could have misled a reader.
 
 ### F-001 — Ignoring the folder can leave later edits in Git
 
-`Severity`: `P2` `Status`: `OPEN` `Owner`: `Documenter`
+`Severity`: `P2` `Status`: `RESOLVED` `Owner`: `Documenter`
 `FailureType`: `DOCUMENTATION`
 
 - **Where** — AC-031 and AC-032. At `9067f69b`, `faq.md:260-269,282-287`
@@ -284,10 +396,19 @@ performed no actual uninstall. The suite covers real removal.
   committed entries in `faq.md:308-309`, `reference/runtime-files.md:183`
   and `guides/cancelling-and-new-cycles.md:124-125`. Keep the settled
   guidance for genuinely ignored files and leave Git choices to the user.
+- **Resolved at `59c91926`.** `guides/project-memory.md:215-236` and
+  `faq.md:291-302` now distinguish ignored entries from tracked ones,
+  earlier commits and rules in shared Auditor context. I verified the
+  new untracking instructions with two local copies. The files stayed
+  with the author and the clean second copy lost its tracked file on
+  pull. History retained the rule. The merge passages in
+  `faq.md:320-325`, `reference/runtime-files.md:191-196` and
+  `guides/cancelling-and-new-cycles.md:132-139` now refer to committed
+  entries. The folder README describes the genuinely ignored case.
 
 ### F-002 — The FAQ promises an unchanged entry after cancellation
 
-`Severity`: `P2` `Status`: `OPEN` `Owner`: `Documenter`
+`Severity`: `P2` `Status`: `RESOLVED` `Owner`: `Documenter`
 `FailureType`: `DOCUMENTATION`
 
 - **Where** — AC-031 and AC-032. At `9067f69b`, `faq.md:182-198`
@@ -307,10 +428,18 @@ performed no actual uninstall. The suite covers real removal.
   treatment of the current entry. Explain what silence and a skip do,
   including preservation of direct additions. Keep the one offer and the
   separate approval for destructive commands.
+- **Resolved at `59c91926`.** I traced the unanswered offer and explicit
+  skip through both cancellation routes and the reset and uninstall
+  instructions. `faq.md:191-207`, `guides/project-memory.md:238-264`
+  and `guides/cancelling-and-new-cycles.md:54-77` now explain when to
+  request a skip, which facts remain and when an empty entry goes away.
+  With no answer, a retained draft becomes history after success. A
+  command run alone leaves it unfinished. The reset preview still needs
+  separate approval. The offer to save cannot hold up cancellation.
 
 ### F-003 — The interactive uninstall preview omits the promised advice
 
-`Severity`: `P2` `Status`: `OPEN` `Owner`: `Documenter`
+`Severity`: `P2` `Status`: `RESOLVED` `Owner`: `Documenter`
 `FailureType`: `DOCUMENTATION`
 
 - **Where** — AC-032. At `9067f69b`, `INSTALLER.md:188-191` and
@@ -330,10 +459,17 @@ performed no actual uninstall. The suite covers real removal.
   removal and distinguish the interactive preview from the successful
   result in both sources. AC-027 requires the advice on uninstall. The
   design specifies pre-confirmation timing for the loss warning only.
+- **Resolved at `59c91926`.** `INSTALLER.md:188-192` and
+  `getting-started/installation.md:355-361` distinguish the confirmation
+  prompt from a dry run and a successful result. The guide at
+  `guides/project-memory.md:266-271` directs users to `--dry-run`.
+  I reproduced the difference with zero records and checked the output
+  after removal in the uninstall test. The interactive tests with two
+  records still show one loss warning before confirmation.
 
 ### F-004 — The tool reference overstates conflict checks
 
-`Severity`: `P2` `Status`: `OPEN` `Owner`: `Documenter`
+`Severity`: `P2` `Status`: `RESOLVED` `Owner`: `Documenter`
 `FailureType`: `DOCUMENTATION`
 
 - **Where** — AC-032. At `9067f69b`, `reference/runtime-files.md:57-66`
@@ -349,13 +485,20 @@ performed no actual uninstall. The suite covers real removal.
 - **Correction** — Describe the tool's state and mode checks and the
   separate workflow check. Preserve the destination safeguards and the
   agent's duty to stop. The design does not require a new tool gate.
+- **Resolved at `59c91926`.** `reference/runtime-files.md:57-78` now
+  names the two files checked for cycle selection. It gives the exact
+  context counterexample and tells a manual caller to run `check` first.
+  I reproduced both outcomes and checked the unmerged index regression.
+  The distinction concerns workflow validation. The common installation
+  check in `runtime/lib/core.mjs:39-46` still requires the protocol
+  marker. The selected destination also has its own safety checks.
 
 ## Questions, Limitations, and Later Dependencies
 
-No blocking user question or outstanding obligation. No work can be
-deferred to synchronization to satisfy this gate. F-001 through F-004
-remain with Documenter. AC-043 and AC-038 need no further work on the
-assessed content.
+No pending dependencies, material gaps, user questions or outstanding
+obligations. The documentation evidence for AC-031, AC-032, AC-043
+and AC-038 satisfies all four dependencies in the verification and
+implementation review reports.
 
 The scope asks for one approved example per live case. I did not repeat
 those trials or exercise a real sign-off. The results establish the
@@ -370,14 +513,12 @@ These limits do not leave a required case unassessed.
 
 ## Progress and Conclusion
 
-**Final review is blocked.** All 48 current conditions were assessed.
-The four documentation defects can lead users to share edits they think
-are private, keep a draft they expected to stay pending, or rely on a
-preview or write safeguard that is absent. The implementation corrections
-hold and the discovery change passes independently.
+**Final review passed.** No material findings or assessment gaps remain.
+All 48 current conditions have sufficient evidence. The first pass at
+`9067f69b` stopped for four documentation errors. I verified the
+corrections to Git sharing, cancellation, uninstall output and the
+memory tool's conflict checks. The discovery limit passed separately.
 
-Documenter should correct the affected sources, update the evidence
-and recheck the built site and links. On return, compare current inputs
-with these identities, recheck the four cases and affected pages, and
-reassess the full gate. State and the recovery route are in
-`.standards/STATE.md`. This review changes no product file.
+Continue to Synchronizer for independent reconciliation of the assembled
+work and the evidence above. The cycle still needs that check and the
+user's explicit sign-off.
