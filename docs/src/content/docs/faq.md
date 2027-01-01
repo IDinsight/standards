@@ -23,8 +23,8 @@ workflow. New projects always use standard work. See
 [Project and Cycle Modes](../concepts/project-modes/#choose-the-cycle-mode).
 
 If you only want to understand something in the project, use
-[Navigator](../roles/navigator/). It answers questions without changing any
-files or starting a cycle.
+[Navigator](../roles/navigator/). It answers questions without changing your
+code or starting a cycle.
 
 ### Which coding agents does STANDARDS support?
 
@@ -194,6 +194,18 @@ cancelling runs a reset instead, after you approve it.
 None of these undo changes to your code, tests, or documentation. Reverting
 those is up to you.
 
+No `standards` command changes or deletes
+[project memory](../guides/project-memory/) in `standards-memory/`. Anything in
+the cycle records that is not saved there is lost when a reset or uninstall
+deletes the records.
+
+When an agent cancels, resets, or uninstalls for you, it also finishes the
+current cycle's memory entry, if there is one. It corrects the draft to describe
+what happened, adds how the cycle ended, and keeps the draft as part of the
+entry, even if you say nothing about it. If you ask the agent to skip the draft,
+it removes the draft and keeps the facts that you asked to add separately. See
+[What happens when you cancel, reset, or uninstall](../guides/project-memory/#what-happens-when-you-cancel-reset-or-uninstall).
+
 The commands are:
 
 ```sh
@@ -223,7 +235,7 @@ branch holds one active cycle at a time.
 Not unless you ask. When a role finishes a meaningful set of changes, it
 suggests a commit message in the Conventional Commits format, such as
 `feat(search): add search by name`. You decide when and what to commit.
-Navigator never suggests one, because it doesn't change anything.
+Navigator never suggests one, even after it adds something to project memory.
 
 ### Can I use my own requirements or design document?
 
@@ -265,6 +277,30 @@ lives in `.standards/`, so committing it lets anyone who checks out the branch,
 including you on another device, continue where the work left off. See
 [Branches and merges](../reference/runtime-files/#branches-and-merges).
 
+### How do I keep the reasons behind a change after the cycle ends?
+
+Save them in [project memory](../guides/project-memory/). The last role before
+sign-off drafts an entry for the cycle, and you can correct, accept, or skip it.
+You can also say "add this to project memory" in any chat. The entries are in
+`standards-memory/`, which cancellation, reset, and uninstall leave in place.
+
+If your project already has its decisions in other files, such as a style guide,
+name those files and ask an agent to
+[write project memory from them](../guides/project-memory/#save-decisions-from-existing-files).
+
+### Can I keep project memory private?
+
+Yes. Add `standards-memory/` to `.gitignore` before any of its files are added
+to Git. The entries then stay on one machine without a copy in Git, and people
+and agents who work in another copy of the project do not see them.
+
+If Git already tracks some of the files, later changes to them still go into
+your commits, and earlier commits keep what they contain. Auditor also lists
+relevant rules from the entries in `.standards/CONTEXT.md`, which is normally
+committed. See
+[Commit the folder or keep it private](../guides/project-memory/#commit-the-folder-or-keep-it-private)
+for what to check.
+
 ### Can my team use it together, or run more than one cycle at a time?
 
 Yes, one cycle per branch. Each branch carries at most one active cycle, so
@@ -284,7 +320,9 @@ If `main` has STANDARDS installed, finish or cancel the feature branch's cycle,
 run `standards reset` in that branch, commit the resulting changes, and then
 merge. The main branch keeps a clean installation with no cycle in progress, and
 every new branch starts fresh. The command deletes the branch's workflow state,
-project context, and cycle records.
+project context, and cycle records. Project memory in `standards-memory/` stays.
+Entries that you committed merge like your other files, and entries that Git
+ignores are not part of the merge.
 
 If you merge two branches that both changed `.standards/` without resetting, git
 will usually report a conflict in `.standards/STATE.md`. Resolve it by keeping
@@ -306,8 +344,8 @@ records, user styles, or project references you want to keep outside
 with `--dry-run`, then run it on the feature branch and commit the removal.
 Review the pull request diff to confirm that no STANDARDS installation files
 will be added to `main`. Your implementation, tests, and project documentation
-outside the installation remain. Use `standards reset` instead when you want
-STANDARDS to remain installed on `main`.
+outside the installation remain, and so does `standards-memory/`. Use
+`standards reset` instead when you want STANDARDS to remain installed on `main`.
 
 ### Can I edit `STATE.md` or the workflow records by hand?
 

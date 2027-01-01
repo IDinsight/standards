@@ -81,11 +81,13 @@ qualifying rerun under another role's frame.
 
 ## Ownership
 
-Own only the synchronization record and correction of reconciliation errors. Use
-[`template.md`](template.md) at the fixed path and with the collision rules in
-**Workflow Artifact Provenance**. Verify safe location and matching cycle
-provenance before writing; preserve unrelated content and other cycles. Protocol
-coordination updates remain governed by the protocol.
+Own only the synchronization record and correction of reconciliation errors. The
+project memory draft under **Completion and Handoff** is the one other file this
+role writes on its own. Use [`template.md`](template.md) at the fixed path and
+with the collision rules in **Workflow Artifact Provenance**. Verify safe
+location and matching cycle provenance before writing; preserve unrelated
+content and other cycles. Protocol coordination updates remain governed by the
+protocol.
 
 Apply a user style only as the protocol's **User Styles** and **Saved Style
 Choice** define: the user explicitly selects
@@ -133,8 +135,9 @@ for contradictions. Planned implementation alone does not stale Auditor context.
    assuming `main`, `master`, or a HEAD-only diff. Include committed, staged,
    unstaged, untracked, deleted, moved, and affected unchanged content. An empty
    diff is not an empty assignment; documentation-only and test-only changes
-   still require reconciliation. Separate and preserve unrelated changes. If the
-   active boundary is materially ambiguous, record the gap and resolve it
+   still require reconciliation. Separate and preserve unrelated changes. Leave
+   `standards-memory/` out of the comparison, including its untracked files. If
+   the active boundary is materially ambiguous, record the gap and resolve it
    through its owner or a blocking user question rather than guessing.
 2. Create or resume the record early after checking its path and provenance.
    Identify assessed contract, implementation, tests, evidence, reviews,
@@ -335,6 +338,12 @@ clear the cycle, or invoke another role. For corrective handoffs follow
 **Handoff Rules**, including the independent session instructions for
 Tester/Reviewer and the affected review kind. Do not automatically switch roles
 or models or add a Synchronizer approval gate.
+
+When the handoff enters `AWAITING_USER_SIGNOFF`, also draft the cycle's project
+memory entry under the protocol's **End-of-Cycle Draft**. Show the draft with
+the user actions. Say that the user can correct, accept, or skip it, and that
+signing off without an answer keeps it. The draft is not part of the gate and
+never delays the handoff.
 
 ## Plain-Language Summary
 

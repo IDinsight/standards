@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, readlink, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -375,4 +375,28 @@ test('an unrelated skill with a symlinked SKILL.md does not block uninstall', ()
   const result = await uninstallProject({ projectRoot: root });
   assert.equal(result.paths.some((entry) => entry.path === '.claude/skills/shared'), false);
   assert.equal(await read(root, '.claude/skills/shared/SKILL.md'), '# Shared skill\n');
+}));
+
+test('uninstall prints memory advice without a loss warning when there are no records', () => fixture(async (root) => {
+  await write(root, 'AGENTS.md', '# Local instructions\n');
+  await write(root, 'CLAUDE.md', '# Local preferences\n');
+  await mkdir(path.join(root, 'standards-memory'));
+  await write(root, 'standards-memory/README.md', '# Unmarked\n');
+  const before = await snapshot(root);
+  await installProject({ projectRoot: root });
+  let output = '';
+  assert.equal(await runCli(['uninstall'], {
+    cwd: root,
+    stdout: { write(chunk) { output += chunk; } },
+    stderr: { write(chunk) { throw new Error(chunk); } },
+  }), 0);
+  assert.doesNotMatch(output, /not saved in project memory/);
+  assert.ok(output.includes(path.join(await realpath(root), 'standards-memory')), output);
+  assert.match(output, /AGENTS\.md \(Codex\) and CLAUDE\.md \(Claude Code\)/);
+  const advice = 'Before you plan or make a change, read the **Still applies** and **Rejected** sections '
+    + 'of every file in `standards-memory/cycles/` and `standards-memory/notes/`. If the request conflicts with a line '
+    + 'that is not marked as replaced, tell the user which entry it is and ask before you continue. To add an entry, '
+    + 'follow `standards-memory/README.md`.';
+  assert.equal(output.split(advice).length, 2, output);
+  assert.deepEqual(await snapshot(root), before);
 }));

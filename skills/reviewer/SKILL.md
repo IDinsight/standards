@@ -101,11 +101,13 @@ protocol's **Project References** defines.
 
 ## Ownership
 
-Own the review reports and correction of Reviewer findings. Use
-[`template.md`](template.md) at the fixed paths and with the provenance in
-**Workflow Artifact Provenance**. Check cycle, kind, and path before writing;
-block dependent work on collisions without adopting or overwriting unrelated
-content. Preserve other cycles and the other kind's report.
+Own the review reports and correction of Reviewer findings. The project memory
+draft under **Completion and Handoff** is the one other file this role writes on
+its own. Use [`template.md`](template.md) at the fixed paths and with the
+provenance in **Workflow Artifact Provenance**. Check cycle, kind, and path
+before writing; block dependent work on collisions without adopting or
+overwriting unrelated content. Preserve other cycles and the other kind's
+report.
 
 Do not edit application code, tests, fixtures, scope/spec completion markers,
 acceptance wording or IDs, development plans, context, or user documentation to
@@ -143,10 +145,11 @@ observations alone do not block documentation review.
    Identify its baseline or comparison range from evidence, not an assumed
    branch name or HEAD-only diff. Include committed, staged, unstaged,
    untracked, deleted, and affected unchanged content. An empty diff is not an
-   empty assignment. Separate unrelated changes; preserve them. If the active
-   boundary cannot be established and that prevents a sound assessment, record a
-   material gap and resolve it through the appropriate owner or blocking user
-   question.
+   empty assignment. Separate unrelated changes; preserve them. Leave
+   `standards-memory/` out of the assessment, including its untracked files. If
+   the active boundary cannot be established and that prevents a sound
+   assessment, record a material gap and resolve it through the appropriate
+   owner or blocking user question.
 2. Create or resume the report early. Record paths and content identities for
    the contract, implementation, tests, evidence, documentation, dependencies,
    and configuration used. Include the baseline/range and relevant dirty-tree
@@ -401,6 +404,12 @@ satisfy the selected completion contract, including a current `ELIGIBLE`
 assessment for shorter standard completion. Persist the report before the state
 transition; follow protocol handoff/session rules for any target and do not
 perform its work.
+
+When the handoff enters `AWAITING_USER_SIGNOFF`, as it does for `EXPEDITED` and
+`IMPLEMENTATION_REVIEWED`, also draft the cycle's project memory entry under the
+protocol's **End-of-Cycle Draft**. Show the draft with the user actions. Say
+that the user can correct, accept, or skip it, and that signing off without an
+answer keeps it. The draft is not part of the gate and never delays the handoff.
 
 ## Plain-Language Summary (ELI5)
 

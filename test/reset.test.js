@@ -76,6 +76,19 @@ test('reset deletes workflow data, keeps the installation, user styles, and proj
   assert.deepEqual((await resetProject({ projectRoot: root })).paths, []);
 }));
 
+test('reset counts a directory link named standards-memory as project content', () => fixture(async (root) => {
+  await mkdir(path.join(root, '.github'));
+  const installed = await installProject({ projectRoot: root });
+  assert.equal(installed.mode, 'GREENFIELD');
+  const link = path.join(root, 'standards-memory');
+  await symlink('.github', link, 'dir');
+
+  const preview = await resetProject({ projectRoot: root, dryRun: true });
+  assert.equal(preview.mode, 'BROWNFIELD');
+  assert.match(await read(root, '.standards/MODE.md'), /`GREENFIELD`/);
+  assert.equal(await readlink(link), '.github');
+}));
+
 test('reset takes an explicit mode and a dry run changes nothing', () => fixture(async (root) => {
   await projectWithWork(root);
   const before = await snapshot(root);
@@ -143,10 +156,12 @@ test('CLI reset previews with --dry-run and resets with --yes', () => fixture(as
   assert.match(text, /Would reset STANDARDS/);
   assert.match(text, /Remove: \.standards\/docs/);
   assert.match(text, /Warning: Deletes 1 cycle record/);
+  assert.equal(text.match(/not saved in project memory.*lost with the cycle records/g)?.length, 1, text);
   assert.equal(await read(root, '.standards/CONTEXT.md'), '# Project Context\n');
   text = '';
   assert.equal(await runCli(['reset', '--project', root, '--yes'], { cwd: root, stdout, stderr }), 0);
   assert.match(text, /Reset STANDARDS/);
+  assert.equal(text.match(/not saved in project memory.*lost with the cycle records/g)?.length, 1, text);
   assert.match(text, /Removed: \.standards\/CONTEXT\.md/);
   assert.equal((await readdir(path.join(root, '.standards'))).includes('CONTEXT.md'), false);
   text = '';

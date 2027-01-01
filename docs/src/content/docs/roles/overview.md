@@ -41,7 +41,8 @@ automatically run it. Tester and Reviewer require
 [separate assessment conversations](../../reference/protocol/#independent-assessment-sessions).
 
 Navigator is available at any point, even without an active cycle. It explains
-existing work without changing files or workflow state. For a standalone
+existing work without changing it or the workflow state. Its only writing is in
+[project memory](../../guides/project-memory/), when you ask. For a standalone
 documentation assignment, Documenter can initialize the Brownfield route before
 handing off to Auditor; see
 [Updating Documentation on Its Own](../../guides/updating-documentation/).

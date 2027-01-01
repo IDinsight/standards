@@ -16,7 +16,9 @@ An `EXPEDITED` cycle provides a deliberately narrower completion contract:
    change the expedited path or its guarantees.
 3. Existing project context may be consulted as prior evidence but is not
    refreshed by default. Prior-cycle non-baseline entries are stale for the
-   current cycle.
+   current cycle. No audit reads project memory for this cycle, so Developer
+   checks it under **Project Memory** before the cycle starts and each time it
+   resumes.
 4. Active-cycle implementation remains tentative and does not become established
    baseline, even after promotion.
 5. Developer owns implementation and normal implementation-level self-checks;

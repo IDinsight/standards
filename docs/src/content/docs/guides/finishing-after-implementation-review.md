@@ -121,9 +121,12 @@ result alone is not enough.
 ## Accept the finished work
 
 Read Reviewer's summary and decide whether to sign off, request changes, or
-cancel. You can also return to the full workflow as described above. Before
-recording sign-off, the agent checks that the assessment still applies to the
-current files. Changed inputs may require new evidence and review.
+cancel. You can also return to the full workflow as described above. Reviewer
+shows a draft of the cycle's
+[project memory](../project-memory/#review-the-draft-at-the-end-of-a-cycle)
+entry too, which you can correct, accept, or skip. Before recording sign-off,
+the agent checks that the assessment still applies to the current files. Changed
+inputs may require new evidence and review.
 
 The report keeps the assessment and omitted checks after the cycle ends. A new
 standard cycle defaults to `FULL_DELIVERABLE` unless you choose otherwise for

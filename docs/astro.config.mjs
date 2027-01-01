@@ -98,6 +98,9 @@ export default defineConfig({
             {
               slug: "guides/cancelling-and-new-cycles",
             },
+            {
+              slug: "guides/project-memory",
+            },
           ],
         },
         {

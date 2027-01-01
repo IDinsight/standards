@@ -339,8 +339,9 @@ The installed helper has no npm dependencies. Its validator reads the adjacent
 schema and supports only the Draft-07 keywords used there; unsupported schema
 keywords fail explicitly. Skill/style directory anchors must be normal
 directories, and resolved files must remain inside their allowed folder.
-Discovery limits individual Markdown reads to 2 MiB and reports larger inputs as
-unavailable instead of silently truncating them.
+Discovery reads individual Markdown files up to and including 4 MiB, the same
+limit as the workflow checker. It reports larger inputs as unavailable instead
+of silently truncating them.
 
 ## Examples
 

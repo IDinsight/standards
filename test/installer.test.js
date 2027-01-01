@@ -82,6 +82,15 @@ test('brownfield install preserves project instructions and compatible unowned s
   assert.equal(await read(root, 'src/app.js'), 'export const app = true;\n');
 }));
 
+test('a program named standards-memory counts as an existing implementation on install', () => fixture(async (root) => {
+  const program = '#!/bin/sh\necho labels\n';
+  await writeFile(path.join(root, 'standards-memory'), program, { mode: 0o755 });
+  const result = await installProject({ projectRoot: root });
+  assert.equal(result.mode, 'BROWNFIELD');
+  assert.match(await read(root, '.standards/MODE.md'), /`BROWNFIELD`/);
+  assert.equal(await read(root, 'standards-memory'), program);
+}));
+
 test('a package manifest and lockfile alone do not imply a brownfield implementation', () => fixture(async (root) => {
   await write(root, 'package.json', '{"name":"new-project"}\n');
   await write(root, 'pnpm-lock.yaml', 'lockfileVersion: "9.0"\n');
@@ -470,3 +479,73 @@ test('upgrade removes retired hooks while preserving custom handlers through dis
 test('the cross-major error explains that uninstall and reinstall is the only route', () => {
   assert.throws(() => checkUpgrade('1.4.0', '2.0.0'), /no migration between major versions[\s\S]*standards uninstall[\s\S]*install again/);
 });
+
+// Check the installed entry points. These assertions cover which instructions
+// reach the clients. Following those instructions takes a separate live trial.
+test('both clients receive the shared memory rules and the instructions for each role', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const instructions = async (file) => (await read(root, file)).replace(/\s+/g, ' ');
+  const agents = await instructions('AGENTS.md');
+  assert.match(agents, /standards-memory\/cycles\/.*standards-memory\/notes\//);
+  assert.match(agents, /Git ignores.*Still applies.*Rejected/);
+  assert.match(agents, /Project Memory.*\.standards\/PROTOCOL\.md/);
+  assert.match(await instructions('CLAUDE.md'), /@AGENTS\.md/);
+
+  const protocol = await instructions('.standards/PROTOCOL.md');
+  assert.match(protocol, /## Project Memory .*### Checking Memory .*### Adding to Memory .*### End-of-Cycle Draft /);
+  assert.match(protocol, /memory\.mjs new --title/);
+  assert.match(protocol, /<!-- standards:memory-draft -->.*<!-- standards:memory-draft-end -->/);
+  assert.match(protocol, /Navigator's only write.*standards-memory\//);
+  assert.match(await instructions('.standards/protocol/expedited.md'), /Project Memory.*resumes/);
+  const decisions = await instructions('.standards/protocol/user-decisions.md');
+  assert.match(decisions, /## Sign off .*End-of-Cycle Draft/);
+  assert.match(decisions, /## Cancel an active cycle .*offer once.*project memory/i);
+  assert.match(decisions, /## Greenfield Bootstrap Cancellation .*memory offer/);
+  assert.match(await instructions('.standards/protocol/installation.md'), /offer once.*project memory.*End-of-Cycle Draft/);
+
+  for (const base of ['.agents/skills', '.claude/skills']) {
+    const skill = (role) => instructions(`${base}/${role}/SKILL.md`);
+    assert.match(await skill('auditor'), /Every audit.*standards-memory\/.*Conventions and Constraints.*path.*conflict/);
+    assert.match(await skill('developer'), /expedited cycle.*standards-memory\/.*resume.*planning or editing/);
+    assert.match(await skill('navigator'), /only in `standards-memory\/`.*Ask before.*replaced.*Never rewrite/);
+    assert.match(await instructions(`${base}/navigator/modes/assess.md`), /assessment is informal and read-only/);
+    assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /Checking Memory.*replaced.*gap/);
+    for (const role of ['reviewer', 'synchronizer']) {
+      const text = await skill(role);
+      assert.match(text, /standards-memory\/.*untracked files/, role);
+      assert.match(text, /End-of-Cycle Draft.*correct, accept, or skip.*signing off/, role);
+    }
+  }
+}));
+
+test('both clients receive instructions for writing memory from existing files', () => fixture(async (root) => {
+  await installProject({ projectRoot: root });
+  const instructions = async (file) => (await read(root, file)).replace(/\s+/g, ' ');
+  assert.match(await instructions('AGENTS.md'), /project memory from existing files that they name/);
+  const protocol = await instructions('.standards/PROTOCOL.md');
+  const [procedure, draft] = protocol.split('#### Memory from Existing Files ')[1]?.split('### End-of-Cycle Draft ') ?? [];
+  assert.ok(procedure && draft, 'Missing instructions for existing files or the cycle draft');
+  assert.match(procedure, /all six labels.*ask before you save either side.*memory\.mjs new --title "[^"]+" --note/i);
+  assert.match(procedure, /leave out a fact that memory already holds\. [^.]*includes [^.]*draft [^.]*whether or not the user has accepted the draft/i,
+    'A draft fact must count as saved even in a chat that has no record of acceptance.');
+  assert.match(procedure, /leave the draft as it is[^.]*do not copy or move the fact/i,
+    'Importing a matching fact must leave its only copy in the draft.');
+  assert.match(procedure, /skips the draft[^.]*fact is removed with it\. [^.]*every chat, including Navigator/i,
+    'A skip must remove the matched fact regardless of which chat imported the file.');
+  assert.doesNotMatch(procedure, /draft holds it[^.]*saved outside the draft/i);
+  assert.doesNotMatch(draft, /draft holds one of its facts|Navigator [^.]*outside the draft/i,
+    'The draft instructions must not require a second copy after an import.');
+  assert.match(draft, /skipping it removes the two comments and the text between them[^.]*\. [^.]*added outside the comments stays/i,
+    'A separate addition must survive a skip.');
+  assert.match(procedure, /add `Source`.*Never change, move, or delete a named file/);
+  const guide = await instructions('.standards/bin/project-memory.md');
+  assert.match(guide, /--note.*Source: `[^`]+`/);
+  assert.match(guide, /do not write it in a note, even if nobody has accepted the proposal/i,
+    'The project memory guide must also exclude draft facts from new notes.');
+  assert.match(guide, /leave the proposal as it is\. [^.]*proposal is removed[^.]*fact goes with it/i);
+  assert.match(guide, /do not create a note for a file with nothing to save/i);
+  for (const base of ['.agents/skills', '.claude/skills']) {
+    assert.match(await instructions(`${base}/navigator/SKILL.md`), /writing notes.*Memory from Existing Files/);
+    assert.match(await instructions(`${base}/navigator/modes/catch-up.md`), /`Source`.*when the note was saved/);
+  }
+}));

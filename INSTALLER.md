@@ -112,6 +112,10 @@ After ownership checks:
   role-owned, not installer-owned.
 - Preserve `.standards/user-styles/`; its files are user-owned.
 - Preserve `.standards/project-references/`; its files are project-owned.
+- Never create, change, or delete anything in `standards-memory/`. Its files are
+  project-owned, and the first saved entry creates the folder. When choosing the
+  project mode from the project's contents, treat a directory with that name as
+  metadata. A file or a symlink with that name is project content.
 - Preserve project-level instructions. When they materially conflict with the
   protocol, integration contract, workflow artifacts, or other authoritative
   constraints, follow **Instruction Layering and Conflicts**.
@@ -137,7 +141,8 @@ revert project work. The globally installed CLI is unaffected.
   directory. When `.standards/docs/` holds cycle records,
   `.standards/user-styles/` holds user styles, or
   `.standards/project-references/` holds project references, the preview must
-  warn with their counts.
+  warn with their counts. When it counts cycle records, it must also warn once
+  that anything not saved in project memory is lost with them.
 - Require the runtime ownership marker and a valid, supported
   `.standards/INSTALLATION.json` before removal. Do not infer settings ownership
   from current values. Unknown ownership records require an uninstaller that
@@ -180,6 +185,11 @@ revert project work. The globally installed CLI is unaffected.
   interrupted process may leave a partial operation; retain a mapping from
   backups to original paths and block install, reset, and uninstall until it is
   resolved. Do not claim atomicity across process interruption.
+- When a `standards-memory/` directory exists, print its location, with text
+  that the user can add to `AGENTS.md` for Codex and `CLAUDE.md` for Claude Code
+  so that agents still read the entries. Print both in the `--dry-run` output
+  and after a successful removal. The interactive preview before confirmation
+  does not include them. Do not add that text to either file.
 - Delete the cycle records under `.standards/docs/` with the runtime. Preserve
   implementation, tests, documentation, and reused project scope or design
   documents outside the removed runtime and verified skill directories. A later

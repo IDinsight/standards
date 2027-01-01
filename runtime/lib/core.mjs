@@ -219,6 +219,15 @@ export function git(root, args) {
   });
 }
 
+// The files at or under a project path that Git lists as unmerged. Git keeps this
+// record until someone resolves the conflict, even when the working copy has no
+// conflict marks. Empty when git() cannot run here.
+export async function unmergedFiles(root, relative) {
+  const listed = await git(root, ['ls-files', '-u', '--', relative]);
+  // Git prints a line for each version it holds, with the path after a tab.
+  return [...new Set((listed ?? '').split('\n').filter(Boolean).map((line) => line.split('\t')[1]))];
+}
+
 // Read only the immutable blob whose mode and size we checked. A symlink's
 // blob contains its target name, which is not a historical workflow record.
 async function committedFile(root, file, revision, maxBytes) {

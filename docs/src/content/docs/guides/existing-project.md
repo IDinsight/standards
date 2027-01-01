@@ -18,6 +18,20 @@ Check
 [when expedited entry is allowed](../../concepts/project-modes/#choose-the-cycle-mode),
 especially after cancellation. Expedited work follows its own shorter sequence.
 
+## Save the decisions you already have
+
+If the project has files that record its rules and reasons, such as a style
+guide or a decision log, you can save them in
+[project memory](../project-memory/#save-decisions-from-existing-files) before
+the first cycle. Name the files:
+
+```text
+Write project memory from docs/style-guide.md and docs/decisions.md.
+```
+
+Agents then check those rules before every change. This step is optional, needs
+no active cycle, and leaves the files as they are.
+
 ## Give Auditor a concrete request
 
 Invoke Auditor with your request. The agent handles
@@ -26,7 +40,8 @@ and generating its ID. Auditor then checks the existing code, behavior, and
 project rules needed to understand the change.
 
 Auditor chooses an [inspection mode](../../roles/auditor/#modes) based on how
-much reliable project context already exists.
+much reliable project context already exists. It also checks project memory for
+rules and rejected ideas that matter for the request.
 
 ## Scope the change against the baseline
 

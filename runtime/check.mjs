@@ -9,7 +9,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
+import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile, unmergedFiles } from './lib/core.mjs';
 import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, acceptanceNumber, bareIds, developmentSteps, fixedPath, fixedRecords, greaterIdentifierNumber, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles, withoutStyleName } from './lib/records.mjs';
 import { modeFromFile, parseState, validateState } from './lib/state.mjs';
 import { checkVerificationWorkflow } from './lib/verification.mjs';
@@ -61,8 +61,7 @@ const ownersOf = (failureType) => FAILURE_OWNER[failureType] ?? [];
 const referenceText = ({ text, provenance }) => (
   HEADER_RECORDS.has(provenance?.artifact) ? withoutStyleName(text) : text);
 
-function checkState(state, { committed, mode, report }) {
-  const problem = (message) => report(STATE_FILE, message);
+function checkState(state, { committed, mode, problem }) {
   const workflowState = state.WorkflowState;
   const cycleMode = state.CycleMode;
   const { id } = state.active;
@@ -328,6 +327,24 @@ function checkState(state, { committed, mode, report }) {
   if (workflowState === 'AWAITING_USER_SIGNOFF' && ['STANDARD', 'DOCUMENTATION'].includes(cycleMode) && baseline.entries?.length) {
     problem(`A ${cycleMode} cycle cannot await sign-off while BaselineReconciliation is unresolved.`);
   }
+}
+
+// What is wrong with the values in a STATE.md that validateState accepts, one
+// message for each problem. `state` comes from parseState. The memory tool uses
+// this too, because these values decide which file it writes. Problems with the
+// records that STATE.md names are left to checkActiveCycle.
+export async function stateProblems(root, state, mode) {
+  // The last committed STATE.md, to catch a finished cycle's ID being reused.
+  let committed = null;
+  try {
+    const text = await committedText(root, STATE_FILE);
+    if (text !== null) committed = validateState(text);
+  } catch {
+    // An unreadable or invalid committed state has nothing to compare.
+  }
+  const problems = [];
+  checkState(state, { committed, mode, problem: (message) => problems.push(message) });
+  return problems;
 }
 
 // Header values still showing the template's choices, e.g. `A | B` or `<name>`.
@@ -887,8 +904,7 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
     else if (text === null) report(`.standards/${name}`, 'is missing, so the runtime is incomplete.');
   }
   // Merge conflicts anywhere in .standards/ stop everything else.
-  const unmerged = await git(root, ['ls-files', '-u', '--', '.standards']);
-  const conflicted = new Set((unmerged ?? '').split('\n').filter(Boolean).map((line) => line.split('\t')[1]));
+  const conflicted = new Set(await unmergedFiles(root, '.standards'));
   let standardsFiles = [];
   try {
     standardsFiles = (await readdir(path.join(root, '.standards'))).filter((name) => name.endsWith('.md'));
@@ -928,17 +944,7 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
       report(STATE_FILE, within(STATE_FILE)(error.message));
     }
   }
-  if (state) {
-    // The last committed STATE.md, to catch a finished cycle's ID being reused.
-    let committed = null;
-    try {
-      const text = await committedText(root, STATE_FILE);
-      if (text !== null) committed = validateState(text);
-    } catch {
-      // An unreadable or invalid committed state has nothing to compare.
-    }
-    checkState(state, { committed, mode, report });
-  }
+  if (state) for (const message of await stateProblems(root, state, mode)) report(STATE_FILE, message);
 
   const activeCycle = state && state.active.id !== 'UNSET' && !TERMINAL_STATES.has(state.WorkflowState)
     ? state.active.id : null;

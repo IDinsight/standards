@@ -37,6 +37,11 @@ In standard work, Developer uses the completed scope, design, and valid Auditor
 context. In expedited work, the saved request defines the change. If safe
 completion needs a skipped role, the cycle moves to the standard workflow.
 
+Expedited work has no audit, so Developer checks
+[project memory](../../guides/project-memory/) itself before it starts and each
+time it resumes. If your request conflicts with a rule or a rejected idea there,
+it asks you before it continues.
+
 Alongside code changes, Developer saves a
 [development plan](../../reference/templates/developer/) at
 `.standards/docs/development/<Active Work.Id>.md`. The path is recorded in

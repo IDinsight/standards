@@ -16,8 +16,8 @@
 
 Use the shared Navigator procedure and boundaries. Assess a user-named area,
 such as a service, app, pipeline, or the whole project, against a named lens,
-and report the result in the conversation. ASSESS is an informal, read-only
-assessment. It persists nothing, creates no workflow finding or record, is not a
+and report the result in the conversation. The assessment is informal and
+read-only. It saves no result, creates no workflow finding or record, is not a
 Tester or Reviewer gate, and never satisfies an acceptance condition, readiness
 claim, or sign-off.
 

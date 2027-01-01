@@ -63,8 +63,28 @@ try {
 
   const project = path.join(temporary, 'project');
   await mkdir(project);
+  // Even an unmarked folder belongs to the project throughout the lifecycle.
+  const memory = path.join(project, 'standards-memory');
+  await mkdir(path.join(memory, 'notes'), { recursive: true });
+  const note = path.join(memory, 'notes/keep.md');
+  await writeFile(note, 'Keep this note.\n');
+  const original = await stat(note);
+  async function checkMemory() {
+    assert.deepEqual(await readdir(memory), ['notes']);
+    assert.deepEqual(await readdir(path.join(memory, 'notes')), ['keep.md']);
+    assert.equal(await readFile(note, 'utf8'), 'Keep this note.\n');
+    const current = await stat(note);
+    assert.equal(current.ino, original.ino);
+    assert.equal(current.mtimeMs, original.mtimeMs);
+  }
   const first = await run(process.execPath, [executable, 'install', '--project', project]);
   assert.match(first.stdout, /Installed STANDARDS/);
+  await checkMemory();
+  const modePath = path.join(project, '.standards/MODE.md');
+  assert.match(await readFile(modePath, 'utf8'), /`GREENFIELD`/);
+  for (const asset of ['memory.mjs', 'project-memory.md']) {
+    await compareTree(path.join(sourceRoot, 'runtime', asset), path.join(project, '.standards/bin', asset));
+  }
   const installedVersion = JSON.parse(await readFile(path.join(project, '.standards/VERSION.json'), 'utf8'));
   assert.equal(installedVersion.version, packageJson.version);
   await stat(path.join(project, '.agents/skills/scoper/SKILL.md'));
@@ -83,11 +103,17 @@ try {
     assert.equal(invocation.complete, true);
     assert.equal(invocation.client, client);
     assert.equal(invocation.groups[0].selected.status, 'conversation');
+    const modes = invocation.groups.find((group) => group.id === 'conversation-mode');
+    assert.equal(modes.defaultForNew, 'EXPLAIN');
+    assert.equal(modes.options.find((option) => option.id === 'CATCH_UP')?.selectability, 'user', client);
+    await compareTree(path.join(sourceRoot, 'skills/navigator/modes/catch-up.md'),
+      path.join(project, client === 'codex' ? '.agents' : '.claude', 'skills/navigator/modes/catch-up.md'));
   }
   const cycle = await run(process.execPath, [path.join(project, '.standards/bin/cycle.mjs'), 'new', '--request', 'Packed test']);
   assert.match(cycle.stdout, /^packed-test-\d{8}T\d{6}Z-[0-9a-f]{8}\n$/);
   const second = await run(process.execPath, [executable, 'install', '--project', project]);
   assert.match(second.stdout, /Verified STANDARDS/);
+  await checkMemory();
   await stat(path.join(project, '.claude/skills/scoper/SKILL.md'));
   await assert.rejects(stat(path.join(project, '.claude/skills/scoper/evals')));
 
@@ -95,6 +121,8 @@ try {
   await writeFile(contextPath, '# Project Context\n');
   const reset = await run(process.execPath, [executable, 'reset', '--project', project]);
   assert.match(reset.stdout, /Reset STANDARDS/);
+  assert.match(await readFile(modePath, 'utf8'), /`GREENFIELD`/);
+  await checkMemory();
   await assert.rejects(stat(contextPath));
   // A packed Brownfield install supports standalone documentation coordination
   // in both clients, including its new architecture mode and omitted-owner guard.
@@ -133,6 +161,7 @@ try {
   }, null, 2)}\n`);
   const upgraded = await run(process.execPath, [executable, 'install', '--project', project]);
   assert.match(upgraded.stdout, /Updated STANDARDS/);
+  await checkMemory();
   assert.equal(JSON.parse(await readFile(path.join(project, '.standards/VERSION.json'), 'utf8')).version,
     nextVersion);
   assert.equal(await readFile(contextPath, 'utf8'), context);
@@ -141,6 +170,7 @@ try {
   assert.equal(await readFile(contextPath, 'utf8'), context);
   const removed = await run(process.execPath, [executable, 'uninstall', '--project', project]);
   assert.match(removed.stdout, /Uninstalled STANDARDS/);
+  await checkMemory();
   assert.equal((await readdir(project)).includes('.standards'), false);
   assert.equal((await readdir(project)).includes('.agents'), false);
   assert.equal((await readdir(project)).includes('.claude'), false);

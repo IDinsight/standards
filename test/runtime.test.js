@@ -3333,3 +3333,219 @@ test('a reused recovery frame with a latest FULL assignment cannot use an older 
   await write(root, plan, (await read(root, plan)).replace('`Status`: `PENDING`', '`Status`: `DONE`'));
   assert.deepEqual(messages(await check(root)), []);
 }));
+
+const memoryId = 'keep-codes-20251128T235955Z-cafebabe';
+const memoryEntry = `standards-memory/cycles/2025-11-28-${memoryId}.md`;
+
+test('memory creates one dated entry at the installed root and keeps later additions', () => project(async (root) => {
+  await editStateFields(root, { Id: memoryId, Request: 'Keep shelf codes', CycleMode: 'STANDARD',
+    CompletionPolicy: 'FULL_DELIVERABLE' });
+  const before = await read(root, '.standards/STATE.md');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+  const create = () => run(process.execPath, [path.join(root, '.standards/bin/memory.mjs'),
+    'new', '--title', 'Keep shelf codes'], path.join(root, '.standards'));
+  assert.deepEqual(await create(), { code: 0, stdout: `created ${memoryEntry}\n`, stderr: '' });
+  const guide = await read(root, 'standards-memory/README.md');
+  assert.equal(guide, await read(root, '.standards/bin/project-memory.md'));
+  assert.ok(guide.startsWith('<!-- standards:project-memory -->'));
+  assert.match(guide, /Never save secrets or personal data/i);
+  assert.match(guide, /one machine, and Git keeps no copy/);
+  assert.match(guide, /memory\.mjs new --title/);
+  assert.match(guide, /Without that tool/);
+  const header = await read(root, memoryEntry);
+  assert.equal(header, `# Keep shelf codes\n\nCycle: ${memoryId}\n\nLinks: none\n`);
+  const saved = header + '\n**Still applies:**\n\n- Keep zeros because they identify shelves.\n';
+  await write(root, memoryEntry, saved);
+  assert.deepEqual(await create(), { code: 0, stdout: `existing ${memoryEntry}\n`, stderr: '' });
+  assert.equal(await read(root, memoryEntry), saved);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(memoryEntry)]);
+  assert.equal(await read(root, '.standards/STATE.md'), before);
+}));
+
+test('memory saves separate notes for repeated titles after a cycle ends', () => project(async (root) => {
+  await editStateFields(root, { WorkflowState: 'CANCELLED', Id: memoryId, Request: 'Keep shelf codes',
+    Kind: 'CANCEL', From: 'DEVELOPING', Reason: 'Canceled by request.' });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const start = today();
+  const create = () => tool(root, 'memory', 'new', '--title', '棚');
+  const first = await create();
+  assert.equal(first.code, 0, first.stderr);
+  const file = first.stdout.trim().slice('created '.length);
+  assert.match(first.stdout, /^created standards-memory\/notes\/\d{4}-\d{2}-\d{2}-note\.md\n$/);
+  const day = path.basename(file).slice(0, 10);
+  assert.ok(day === start || day === today());
+  const saved = '# 棚\n\n**Done:**\n\n- Printed labels.\n';
+  await write(root, file, saved);
+  const second = await create();
+  assert.equal(second.code, 0, second.stderr);
+  // A call across UTC midnight starts a new day's names.
+  const next = file.replace('.md', '-2.md');
+  const end = today();
+  assert.ok(second.stdout === `created ${next}\n`
+    || (day !== end && second.stdout === `created standards-memory/notes/${end}-note.md\n`), second.stdout);
+  assert.equal(await read(root, second.stdout.trim().slice('created '.length)), '# 棚\n');
+  assert.equal(await read(root, file), saved);
+  assert.equal((await readdir(path.join(root, 'standards-memory'))).includes('cycles'), false);
+}));
+
+test('memory refuses a conflicting cycle identity at the requested historical path', () => project(async (root) => {
+  await write(root, 'standards-memory/README.md', '<!-- standards:project-memory -->\n');
+  const original = '# Stock\n\nCycle: other-20251128T235955Z-cafebabe\n\nLinks: none\n';
+  await write(root, memoryEntry, original);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /Cycle:/);
+  assert.ok(result.stderr.includes(memoryEntry));
+  assert.equal(result.stdout, '');
+  assert.equal(await read(root, memoryEntry), original);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(memoryEntry)]);
+}));
+
+test('memory leaves an unmarked folder untouched even if its guide mentions the marker', () => project(async (root) => {
+  const unrelated = '# Archives\n\n<!-- standards:project-memory -->\n';
+  await write(root, 'standards-memory/README.md', unrelated);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels');
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /README\.md.*does not start/);
+  assert.equal(result.stdout, '');
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory')), ['README.md']);
+  assert.equal(await read(root, 'standards-memory/README.md'), unrelated);
+}));
+
+test('memory refuses a malformed retained cycle ID before creating a note', () => project(async (root) => {
+  await editStateFields(root, { WorkflowState: 'CANCELLED', Id: 'incomplete', Request: 'Keep shelf codes',
+    Kind: 'CANCEL', From: 'DEVELOPING', Reason: 'Canceled by request.' });
+  hasProblem(await check(root), /Active Work\.Id.*not in the form/);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels');
+  assert.notEqual(result.code, 0, result.stdout);
+  assert.match(result.stderr, /cycle ID|Active Work\.Id|STATE\.md/i);
+  assert.equal(result.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+}));
+
+test('memory refuses a new cycle handoff with no cycle ID instead of saving a note', () => project(async (root) => {
+  await editStateFields(root, { Kind: 'NEW_CYCLE', From: 'SIGNED_OFF', Reason: 'Start the shelf label change.' });
+  hasProblem(await check(root), /Handoff\.Kind must still be INITIAL/);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels');
+  assert.equal((await readdir(root)).includes('standards-memory'), false, result.stdout);
+  assert.notEqual(result.code, 0, result.stdout);
+  assert.match(result.stderr, /STATE\.md|Handoff|cycle ID/i);
+  assert.equal(result.stdout, '');
+}));
+
+test('memory --cycle creates the entry only after Git marks MODE.md as resolved', () => project(async (root) => {
+  const mode = '.standards/MODE.md';
+  const original = await read(root, mode);
+  await git(root, 'checkout', '-q', '-b', 'other');
+  await write(root, mode, original + '\nOther branch.\n');
+  await commit(root);
+  await git(root, 'checkout', '-q', 'main');
+  await write(root, mode, original + '\nMain branch.\n');
+  await commit(root);
+  const merge = await git(root, 'merge', '-q', 'other');
+  assert.equal(merge.code, 1, merge.stderr);
+
+  // The file has no conflict markers, but Git still holds both versions.
+  await write(root, mode, original);
+  const unmerged = () => git(root, 'ls-files', '-u', '--', mode);
+  const conflict = await unmerged();
+  assert.ok(conflict.stdout.includes(mode), conflict.stderr);
+  const create = () => tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
+  const refused = await create();
+  assert.notEqual(refused.code, 0, refused.stdout);
+  assert.match(refused.stderr, /MODE\.md.*(?:unmerged|merge conflict)/i);
+  assert.equal(refused.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+  assert.deepEqual(await unmerged(), conflict);
+
+  const staged = await git(root, 'add', '--', mode);
+  assert.equal(staged.code, 0, staged.stderr);
+  assert.equal((await unmerged()).stdout, '');
+  assert.deepEqual(await create(), { code: 0, stdout: `created ${memoryEntry}\n`, stderr: '' });
+  assert.equal(await read(root, memoryEntry), `# Labels\n\nCycle: ${memoryId}\n\nLinks: none\n`);
+  assert.equal(await read(root, mode), original);
+}, { withGit: true }));
+
+async function assertAmbiguousEntryRefused(root, original) {
+  await write(root, 'standards-memory/README.md', '<!-- standards:project-memory -->\n');
+  await write(root, memoryEntry, original);
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
+  assert.equal(await read(root, memoryEntry), original);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(memoryEntry)]);
+  assert.notEqual(result.code, 0, result.stdout);
+  assert.match(result.stderr, /\bcycle\b|ambiguous|identity/i);
+  assert.ok(result.stderr.includes(memoryEntry));
+  assert.equal(result.stdout, '');
+}
+
+test('memory refuses conflicting cycle headers even when the second has extra space', () => project(async (root) => {
+  const original = `# Labels\n\nCycle: ${memoryId}\n\nCycle:  other-20251128T235955Z-cafebabe\n\nLinks: none\n`;
+  await assertAmbiguousEntryRefused(root, original);
+}));
+
+test('memory refuses a second cycle ID inside an indented code block', () => project(async (root) => {
+  const original = `# Labels\n\nCycle: ${memoryId}\n\nLinks: none\n\n**Done:**\n\n`
+    + '  ~~~\n  Cycle: other-20251128T235955Z-cafebabe\n  ~~~\n';
+  await assertAmbiguousEntryRefused(root, original);
+}));
+
+test('memory --note creates a separate file beside a draft awaiting sign-off', () => project(async (root) => {
+  await documentationCycle(root);
+  const state = await read(root, '.standards/STATE.md');
+  const entry = await tool(root, 'memory', 'new', '--title', 'Greeting guide');
+  assert.equal(entry.code, 0, entry.stderr);
+  assert.match(entry.stdout, /^created standards-memory\/cycles\/[^/]+\.md\n$/);
+  const file = entry.stdout.trim().slice('created '.length);
+  const draft = await read(root, file) + '\n<!-- standards:memory-draft -->\n\n**Done:**\n\n'
+    + '- Documented the greeting.\n\n<!-- standards:memory-draft-end -->\n';
+  await write(root, file, draft);
+
+  const result = await tool(root, 'memory', 'new', '--title', 'Print layout', '--note');
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.match(result.stdout, /^created standards-memory\/notes\/\d{4}-\d{2}-\d{2}-print-layout\.md\n$/);
+  const note = result.stdout.trim().slice('created '.length);
+  assert.equal(await read(root, note), '# Print layout\n');
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/notes')), [path.basename(note)]);
+  assert.deepEqual(await readdir(path.join(root, 'standards-memory/cycles')), [path.basename(file)]);
+  assert.equal(await read(root, file), draft);
+  assert.equal(await read(root, '.standards/STATE.md'), state);
+}));
+
+test('memory --note refuses a simultaneous request for a historical entry', () => project(async (root) => {
+  const result = await tool(root, 'memory', 'new', '--note', '--title', 'Labels', '--cycle', memoryId);
+  assert.notEqual(result.code, 0);
+  assert.doesNotMatch(result.stderr, /^Usage:/);
+  assert.match(result.stderr, /--cycle/);
+  assert.match(result.stderr, /--note/);
+  assert.equal(result.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+}));
+
+test('memory --note still checks for an incomplete cycle handoff before writing', () => project(async (root) => {
+  await editStateFields(root, { Kind: 'NEW_CYCLE', From: 'SIGNED_OFF', Reason: 'Start the shelf label change.' });
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--note');
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /STATE\.md/);
+  assert.match(result.stderr, /Handoff\.Kind|NEW_CYCLE/);
+  assert.equal(result.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+}));
+
+test('memory --note cannot write through a linked notes folder', () => project(async (root) => {
+  const guide = '<!-- standards:project-memory -->\n';
+  await write(root, 'standards-memory/README.md', guide);
+  const target = path.join(root, 'guides');
+  await mkdir(target);
+  const notes = path.join(root, 'standards-memory/notes');
+  await symlink(target, notes, process.platform === 'win32' ? 'junction' : 'dir');
+
+  const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--note');
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /notes/);
+  assert.equal(result.stdout, '');
+  assert.equal(await realpath(notes), target);
+  assert.deepEqual(await readdir(target), []);
+  assert.equal(await read(root, 'standards-memory/README.md'), guide);
+  assert.deepEqual((await readdir(path.join(root, 'standards-memory'))).sort(), ['README.md', 'notes']);
+}));

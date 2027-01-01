@@ -47,6 +47,11 @@ Its output is `.standards/CONTEXT.md`, following the
 roles enough information to work without repeating the investigation. Planned
 design stays separate from facts about what already exists.
 
+Every audit also checks [project memory](../../guides/project-memory/). Auditor
+lists the rules and rejected ideas that matter for the work in the context, with
+the path of each entry. If one conflicts with your request, it asks you which
+applies.
+
 You can select a [user style](../../reference/runtime-files/#user-styles) from
 `.standards/user-styles/auditor/<name>.md`. The agent saves your choice for
 [later handoffs](../../reference/runtime-files/#name-a-style-once-per-cycle)

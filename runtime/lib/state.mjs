@@ -1,8 +1,9 @@
 // Parsing for `.standards/STATE.md` and `.standards/MODE.md`. The installer
 // imports the basic validators from here too, so installs, upgrades, and
 // `check` read these files the same way.
+import { DOCUMENTATION_PHASES, FULL_DELIVERABLE_PHASES, requiredCompletionPhases } from './completion.mjs';
 import {
-  COMPLETION_POLICIES, CYCLE_MODES, MODES, STATES, VERIFICATION_CADENCES,
+  COMPLETION_POLICIES, CYCLE_MODES, GENERATED_CYCLE_ID, HANDOFF_KINDS, MODES, STATES, TERMINAL_STATES, VERIFICATION_CADENCES,
   blankFieldValues, fieldPairs, fieldSpans, validStyleId, withoutBom, withoutComments, withoutFieldPairs, wrappedValue,
 } from './core.mjs';
 
@@ -209,4 +210,33 @@ export function parseState(input) {
       items: numberedEntries(obligations, 'Obligation'),
     },
   };
+}
+
+// Stop when STATE.md does not describe a possible cycle. validateState accepts
+// each value on its own. Here the cycle ID, workflow state, modes, and
+// completion policy must also fit together, including the ID that a finished
+// cycle leaves behind. `result` comes from validateState and `parsed` from
+// parseState. `check` reports the same problems one by one.
+export function requireConsistentState({ text, result, parsed }, projectMode) {
+  const { id, workflowState, cycleMode, pendingMode, completionPolicy } = result;
+  const kind = field(stateSection(text, 'Handoff'), 'Kind', '.standards/STATE.md');
+  if (!HANDOFF_KINDS.has(kind)) throw new Error('Invalid Handoff.Kind');
+  const terminal = TERMINAL_STATES.has(workflowState);
+  if ((projectMode === 'GREENFIELD' && [cycleMode, pendingMode].some((value) => ['EXPEDITED', 'DOCUMENTATION'].includes(value)))
+      || (id === 'UNSET' && workflowState !== (projectMode === 'GREENFIELD' ? 'SCOPING' : 'AUDITING'))) {
+    throw new Error('Project mode conflicts with the cycle state');
+  }
+  if ((id !== 'UNSET' && !GENERATED_CYCLE_ID.test(id))
+      || (id === 'UNSET' && (cycleMode !== 'UNSET' || completionPolicy !== 'NONE'))
+      || (id !== 'UNSET' && !terminal && cycleMode === 'UNSET')
+      || requiredCompletionPhases(cycleMode, completionPolicy) === null) {
+    throw new Error('Inconsistent cycle identity, state, or completion policy');
+  }
+  if ((cycleMode === 'DOCUMENTATION' && ![...DOCUMENTATION_PHASES, 'AWAITING_USER_SIGNOFF'].includes(workflowState))
+      || (cycleMode === 'EXPEDITED' && !['DEVELOPING', 'REVIEWING_IMPLEMENTATION', 'AWAITING_USER_SIGNOFF'].includes(workflowState))
+      || (cycleMode === 'STANDARD' && completionPolicy === 'IMPLEMENTATION_REVIEWED'
+        && FULL_DELIVERABLE_PHASES.includes(workflowState) && !parsed.recovery.active)) {
+    throw new Error('WorkflowState is outside the cycle route');
+  }
+  return { kind, terminal };
 }

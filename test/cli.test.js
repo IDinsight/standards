@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,6 +133,21 @@ async function temporaryProject(run) {
   try { await run(root); } finally { await rm(root, { recursive: true, force: true }); }
 }
 
+async function addRecords(root) {
+  const docs = path.join(root, '.standards/docs/scope');
+  await mkdir(docs, { recursive: true });
+  await writeFile(path.join(docs, 'first.md'), '# First change\n');
+  await writeFile(path.join(docs, 'second.md'), '# Second change\n');
+}
+
+function checkLossPreview(prompts, result) {
+  const preview = prompts.calls.find(([name]) => name === 'note')[2];
+  assert.match(preview, /Deletes 2 cycle records/);
+  assert.equal(preview.match(/not saved in project memory/g)?.length, 1, preview);
+  assert.equal(prompts.calls.filter(([name]) => name === 'confirm').length, 1);
+  assert.doesNotMatch(result, /not saved in project memory|Project memory stays in/);
+}
+
 test('interactive install asks for project, mode, and clients, then writes only after confirmation', () => temporaryProject(async (root) => {
   const stdout = output();
   stdout.stream.isTTY = true;
@@ -186,8 +201,10 @@ test('interactive uninstall previews full removal and preserves files when decli
   assert.match(preview[2], /cycle records/);
   assert.deepEqual(decline.calls.filter(([name]) => name === 'confirm').length, 1);
 
+  await addRecords(root);
   const approve = fakePrompts([true]);
   assert.equal(await runCli(['uninstall', '--project', root], { ...environment, prompts: approve }), 0);
+  checkLossPreview(approve, stdout.read());
   assert.equal((await readdir(root)).includes('.standards'), false);
   assert.match(stdout.read(), /Uninstalled STANDARDS/);
   assert.equal(stderr.read(), '');
@@ -245,8 +262,10 @@ test('interactive reset asks for the mode, previews, and changes nothing when de
   assert.equal(decline.calls.find(([name]) => name === 'confirm')[1].initialValue, false);
   assert.equal((await readdir(path.join(root, '.standards'))).includes('CONTEXT.md'), true);
 
+  await addRecords(root);
   const approve = fakePrompts(['GREENFIELD', true]);
   assert.equal(await runCli(['reset', '--project', root], { ...environment, prompts: approve }), 0);
+  checkLossPreview(approve, stdout.read());
   assert.equal((await readdir(path.join(root, '.standards'))).includes('CONTEXT.md'), false);
   assert.match(stdout.read(), /Reset STANDARDS/);
   assert.equal(stderr.read(), '');

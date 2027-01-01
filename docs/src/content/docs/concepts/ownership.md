@@ -108,11 +108,21 @@ must resolve the problem, or ask you when no role has authority to settle it. A
 priority list does not authorize silently ignoring the conflict. See
 [instruction conflicts](../../reference/protocol/#instruction-layering-and-conflicts).
 
-## Navigator explains without changing anything
+## Navigator explains without changing the work
 
 Navigator has no workflow state or saved report. It can explain a problem and
 its likely owner, but cannot fix it, change workflow records, run another role,
-or approve work. Quiz feedback is about your understanding of the chosen topic.
-It is not a test result or review verdict.
+or approve work. It writes only to
+[project memory](../../guides/project-memory/), and only when you ask. Quiz
+feedback is about your understanding of the chosen topic. It is not a test
+result or review verdict.
 
 See [Navigator](../../roles/navigator/) for its modes and boundaries.
+
+## Project memory belongs to the project
+
+The entries in `standards-memory/` are project files, not workflow records. Any
+role, and a chat with no role, can add what you ask it to add. The last role
+before sign-off drafts the cycle's entry. Changing only this folder changes no
+workflow state, and it never makes an earlier approval or assessment out of
+date. See [Using Project Memory](../../guides/project-memory/).

@@ -173,6 +173,11 @@ the work. You can:
 - **Request changes** to return work to the responsible role.
 - **Cancel** to end the cycle without accepting it.
 
+Synchronizer also shows you a short draft for
+[project memory](../../guides/project-memory/), with the reasons and rules from
+this cycle that later work needs. You can correct it, accept it, or skip it.
+Signing off without mentioning the draft keeps it.
+
 Sign-off requires the checks to remain valid for the current files, with no
 unfinished corrections or blocking questions. Cancellation does not undo project
 changes. See [Human Decisions](../../concepts/human-decisions/).

@@ -24,6 +24,10 @@ choose a template or fill one out yourself. Each template page comes from
 Navigator has no template or saved report. Its explanations and quiz feedback
 stay in the conversation.
 
+[Project memory](../../guides/project-memory/) entries are project files, not
+workflow records, so they are not in this list. Their format is in
+`standards-memory/README.md`.
+
 ## How roles use the templates
 
 The agent keeps each document as short as the work allows while retaining its

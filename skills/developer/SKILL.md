@@ -75,6 +75,10 @@ Existing `.standards/CONTEXT.md` may be consulted as prior evidence, but
 Developer does not refresh Auditor-owned baseline context or fabricate skipped
 scope/design artifacts. If safe completion requires an omitted standard
 guarantee, apply **Expedited Promotion** in `.standards/protocol/expedited.md`.
+An expedited cycle has no audit, so check the entries in `standards-memory/`
+yourself under the protocol's **Project Memory**. Do this before you start the
+cycle and each time you resume it, before planning or editing. If the request
+conflicts with an entry, ask the user before you continue.
 
 When recovery is active:
 

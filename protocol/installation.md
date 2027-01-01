@@ -58,19 +58,36 @@ fresh installation.
 
 Agents run the `standards` CLI only when the user explicitly asks, except that
 they run reset for **Greenfield Bootstrap Cancellation** in
-`.standards/protocol/user-decisions.md`, which adds its own steps to these.
-`standards reset` and `standards uninstall` delete workflow data, so for either
-command:
+`.standards/protocol/user-decisions.md`, which adds its own steps to these. No
+`standards` command creates, changes, or deletes anything in
+`standards-memory/`. `standards reset` and `standards uninstall` delete workflow
+data, so for either command:
 
 1. Pass `--project` with the project's absolute path and run the command with
    `--dry-run` first. Show the user the target, the planned changes, any
-   warnings, and the exact command with `--yes`.
+   warnings, and the exact command with `--yes`. In the same message, offer once
+   to save anything from the cycle records or an active cycle in project memory.
+   Leave the offer out when a cancellation already made it, or when the user has
+   already said what to save, or to save nothing.
 2. Run that command only after the user explicitly approves it. Outside a
    terminal the CLI does not ask for confirmation, so the approval must come
    from the user in the conversation.
 3. If the preview changes before the command runs, show it again and get fresh
    approval. If the command refuses or fails, stop and report it with any
    backups it lists; do not delete or rewrite the files yourself.
+
+The memory offer is not part of the approval and never holds up the command. If
+the user approves the command without answering the offer, save nothing new.
+
+- Before the command runs, save what the user asked for under **Adding to
+  Memory**. If an active cycle has an entry, note its path and the cycle ID, and
+  use the records to correct a draft that does not describe what happened. The
+  command deletes the records, and uninstall also deletes the memory tool.
+- If the first saved entry creates `standards-memory/`, uninstall also prints
+  advice about it. That alone is not a changed preview.
+- After the command succeeds, finish the active cycle's entry, if it has one,
+  under **End-of-Cycle Draft**, by editing its file. If the command refuses or
+  fails, the cycle has not ended, so leave its entry unfinished.
 
 ### Project Reset
 
@@ -86,13 +103,14 @@ allows.
   that matches the CLI's version, because the fresh files come from the CLI's
   templates. Missing or invalid workflow files do not prevent a reset.
 - Delete `.standards/CONTEXT.md` and `.standards/docs/`, warning with the count
-  of cycle records, and write fresh `.standards/STATE.md` and
-  `.standards/MODE.md`. Take the mode from `--mode`, otherwise choose it from
-  the project's contents as a first installation would.
+  of cycle records and once that anything not saved in project memory is lost
+  with them, and write fresh `.standards/STATE.md` and `.standards/MODE.md`.
+  Take the mode from `--mode`, otherwise choose it from the project's contents
+  as a first installation would.
 - Keep everything else: `PROTOCOL.md`, `protocol/`, `VERSION.json`,
   `INSTALLATION.json`, `bin/`, `.standards/user-styles/`,
-  `.standards/project-references/`, the skills, hooks, client settings, and
-  managed blocks.
+  `.standards/project-references/`, the skills, hooks, client settings, managed
+  blocks, and `standards-memory/`.
 - Refuse symlinks in the paths it deletes. Keep backups during the operation and
   restore them on an ordinary failure. If recovery fails, keep the backups and
   report their location. An interrupted operation blocks install, reset, and
@@ -106,8 +124,14 @@ the STANDARDS hooks, installer-added settings whose values are unchanged, client
 files and folders the installer created once nothing else is in them, and the
 entire `.standards/` directory: saved workflow state, Auditor context, cycle
 records, user styles, project references, and any other content in it. It keeps
-project work outside those paths, including reused scope or design documents,
-settings the user changed, and a globally installed CLI. It is allowed in either
-project mode, with or without an active cycle, and does not complete, sign off,
-cancel, or revert project work. There is no force removal or client-only
-uninstall.
+project work outside those paths, including `standards-memory/`, reused scope or
+design documents, settings the user changed, and a globally installed CLI. It is
+allowed in either project mode, with or without an active cycle, and does not
+complete, sign off, cancel, or revert project work. There is no force removal or
+client-only uninstall.
+
+When it deletes cycle records, it warns as a reset does. When
+`standards-memory/` exists, it also prints the folder's location and text that
+the user can add to `AGENTS.md` for Codex and `CLAUDE.md` for Claude Code, so
+that agents still read the entries. Show the user that text. Add it to either
+file only when they ask.
