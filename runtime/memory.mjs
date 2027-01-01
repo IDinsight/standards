@@ -18,7 +18,7 @@ import path from 'node:path';
 
 import { stateProblems } from './check.mjs';
 import { slugFor } from './cycle.mjs';
-import { GENERATED_CYCLE_ID, UsageError, exists, isMain, printProblem, projectRootFor, readExistingDestination, readText, readWorkflowFile, writeNew } from './lib/core.mjs';
+import { GENERATED_CYCLE_ID, UsageError, exists, isMain, printProblem, projectRootFor, readExistingDestination, readText, readWorkflowFile, unmergedFiles, withoutBom, writeNew } from './lib/core.mjs';
 import { modeFromFile, parseState, requireConsistentState, validateState } from './lib/state.mjs';
 
 const USAGE = 'Usage: node .standards/bin/memory.mjs new --title "<short title>" [--cycle <cycle ID> | --note]';
@@ -31,13 +31,16 @@ const MEMORY_MARKER = '<!-- standards:project-memory -->';
 // The handoff that ends a cycle, and the state it leaves behind.
 const ENDINGS = { SIGNOFF: 'SIGNED_OFF', CANCEL: 'CANCELLED' };
 // An entry's header ends at its first section label or draft comment.
-const SECTION_START = /^(?:\*\*(?:Done|Why|Still applies|Learned|Rejected|Left for later):\*\*|<!-- standards:memory-draft)/m;
+const SECTION_START = /^(?:\*\*(?:Done|Why|Still applies|Learned|Rejected|Left for later):\*\*|<!-- standards:memory-draft)/;
 // Lines that name a cycle, however they are written. The header holds only a few
 // fixed lines, so any line there that starts with the word counts. A fact in the
 // sections can be about some other kind of cycle, so there the line must start
-// with the label itself.
-const HEADER_CYCLE = /^[^\p{L}\r\n]*cycle(?![\p{L}\p{N}]).*$/gimu;
-const SECTION_CYCLE = /^[*_`]*cycle[^\p{L}\p{N}\r\n]*:.*$/gimu;
+// with the label itself. It can be indented, quoted, a heading, or emphasized.
+const HEADER_CYCLE = /^[^\p{L}]*cycle(?![\p{L}\p{N}])/iu;
+const SECTION_CYCLE = /^[ \t]*(?:>[ \t]*)*(?:#+[ \t]+)?[*_`]*cycle[^\p{L}\p{N}]*:/iu;
+// A formatter indents the wrapped text of a list item, so an indented line right
+// after one of these lines continues a fact, whatever word it starts with.
+const ITEM_TEXT = /^(?:[ \t]+|[-*+][ \t]|\d+[.)][ \t])/;
 
 function parseArgs(args) {
   if (args[0] !== 'new') throw new UsageError(USAGE);
@@ -76,6 +79,11 @@ async function coordinationFile(root, name) {
   const text = await readWorkflowFile(root, relative);
   if (text === null) throw new UsageError(`${relative} is missing; the runtime is incomplete.`);
   if (/^(<<<<<<< |>>>>>>> )/m.test(text)) throw new UsageError(`${relative} has unresolved merge conflicts.`);
+  // The working copy can hold one side of a merge that is not resolved yet. Its
+  // cycle may be the one that the user drops.
+  if ((await unmergedFiles(root, relative)).length) {
+    throw new UsageError(`Git still lists ${relative} as unmerged. Nothing was written. Ask the user to finish resolving the merge conflict.`);
+  }
   return text;
 }
 
@@ -143,24 +151,31 @@ async function prepareFolder(root) {
   await writeNew(root, README, contents);
 }
 
-// Every line of an entry that names a cycle. The title is left out, because it
-// can be about any subject.
-function cycleLines(text) {
-  const body = text.replace(/^# .*$/m, '');
-  const start = body.search(SECTION_START);
-  const header = start === -1 ? body : body.slice(0, start);
-  return [...header.matchAll(HEADER_CYCLE), ...body.slice(header.length).matchAll(SECTION_CYCLE)]
-    .map(([line]) => line.replace(/[ \t]+$/, ''));
+// Whether an entry belongs to the cycle. Only the first line after the title can
+// say so. The same line further down can be an example or part of another entry,
+// and there it leaves the cycle in doubt.
+function belongsToCycle(text, id) {
+  const lines = withoutBom(text).split(/\r?\n/).map((line) => line.replace(/[ \t]+$/, ''));
+  const title = lines.findIndex((line) => line);
+  const identity = lines.findIndex((line, index) => line && index > title);
+  if (!lines[title]?.startsWith('# ') || lines[identity] !== `Cycle: ${id}`) return false;
+  const rest = lines.slice(identity + 1);
+  const start = rest.findIndex((line) => SECTION_START.test(line));
+  const headerEnd = start === -1 ? rest.length : start;
+  return !rest.some((line, index) => {
+    if (index < headerEnd) return HEADER_CYCLE.test(line);
+    const continuesItem = /^[ \t]/.test(line) && ITEM_TEXT.test(rest[index - 1] ?? '');
+    return SECTION_CYCLE.test(line) && !continuesItem;
+  });
 }
 
-// Whether the cycle already has its entry. Only this cycle's `Cycle` line may be
-// in the file. A second or differently written one leaves its cycle in doubt.
+// Whether the cycle already has its entry. A file at that path that does not
+// clearly belong to the cycle is an error.
 async function hasCycleEntry(root, relative, id) {
   const text = await readMemoryFile(root, relative);
   if (text === null) return false;
-  const lines = cycleLines(text);
-  if (lines.length !== 1 || lines[0] !== `Cycle: ${id}`) {
-    throw new UsageError(`${relative} already exists, but its cycle is not clear. It needs the line "Cycle: ${id}" and no other line that names a cycle. `
+  if (!belongsToCycle(text, id)) {
+    throw new UsageError(`${relative} already exists, but its cycle is not clear. It needs the line "Cycle: ${id}" right after its title and no other line that names a cycle. `
       + 'Leave it unchanged and ask the user how to resolve this.');
   }
   return true;

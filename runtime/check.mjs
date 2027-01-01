@@ -9,7 +9,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile } from './lib/core.mjs';
+import { FAILURE_TYPES, GENERATED_CYCLE_ID, HANDOFF_KINDS, STATES, TERMINAL_STATES, UsageError, committedText, exists, git, isMain, printProblem, projectRootFor, readWorkflowFile, unmergedFiles } from './lib/core.mjs';
 import { LOCAL_PREFIX, QUALIFIED_PREFIXES, acceptanceInventory, acceptanceMentions, acceptanceNumber, bareIds, developmentSteps, fixedPath, fixedRecords, greaterIdentifierNumber, headerFields, headingIds, isUnfilledHeaderValue, parseProvenance, qualifiedReferences, recordName, recordSection, requiredCompletionRecords, scanArtifacts, withoutLinkLabels, withoutPreviousCycles, withoutStyleName } from './lib/records.mjs';
 import { modeFromFile, parseState, validateState } from './lib/state.mjs';
 import { checkVerificationWorkflow } from './lib/verification.mjs';
@@ -904,8 +904,7 @@ export async function runCheck(root, { atTurnEnd = false } = {}) {
     else if (text === null) report(`.standards/${name}`, 'is missing, so the runtime is incomplete.');
   }
   // Merge conflicts anywhere in .standards/ stop everything else.
-  const unmerged = await git(root, ['ls-files', '-u', '--', '.standards']);
-  const conflicted = new Set((unmerged ?? '').split('\n').filter(Boolean).map((line) => line.split('\t')[1]));
+  const conflicted = new Set(await unmergedFiles(root, '.standards'));
   let standardsFiles = [];
   try {
     standardsFiles = (await readdir(path.join(root, '.standards'))).filter((name) => name.endsWith('.md'));

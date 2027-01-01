@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -185,9 +185,56 @@ Result, on the working tree after `152b08db`, with SHA-256 prefixes
 - All 418 tests passed, in parallel parts: 184 in `test/runtime.test.js`, 233 in
   the other files, and the package test. ESLint reported no issues.
 
+**Third Correction**
+
+Reopened by recovery frame 1 (`Memory accepts merge conflicts and false headers.
+Setup skips a program.`), for `.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-001`
+and
+`.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`
+(AC-003, AC-011, AC-014, AC-041, AC-044).
+
+- Common cause: the tool took a sign of the answer for the answer itself. Text
+  without conflict marks stood for a resolved merge, and a `Cycle` line anywhere
+  in the file stood for the entry's header.
+- Correction for a merge: `unmergedFiles` in `runtime/lib/core.mjs` reads what
+  Git lists as unmerged. The checker already had this code, and now both use it.
+  The tool refuses when `STATE.md` or `MODE.md` is in that list, on every route
+  and before it prepares the folder. Other unmerged files do not stop it. A
+  project outside Git works as before.
+- Correction for an entry: only the first line after the title can name the
+  entry's cycle. Any other line that names one is refused, also when it is
+  indented, quoted or a heading. List items stay facts, including the lines that
+  a formatter wrapped. The same check serves reuse and a creation race.
+- An entry whose `Cycle` line is not directly after the title is now refused.
+  The tool always writes it there.
+
+Result, on the working tree after `390d8968`, with SHA-256 prefixes
+`c23f9c3d0b01` (`runtime/memory.mjs`), `91f1604314e7` (`runtime/check.mjs`) and
+`11d98f5e58a9` (`runtime/lib/core.mjs`), on macOS with Node 23.10.0:
+
+- A throwaway script tried 48 unmerged states: `STATE.md` or `MODE.md`, four sets
+  of versions in Git, the project at the root or in a folder of the repository,
+  and all three routes. Before the change the tool saved a file in all 48. Now it
+  refuses them and writes nothing. After `git add`, it creates the file. It also
+  works without Git and with an unmerged source file.
+- A real `git merge` of two branches with different cycles gave the same result
+  with either version in the working copy. The checker reported the conflict as
+  before.
+- 17 valid entries were accepted and 25 others refused, and no file changed.
+  Before the change, 16 of the 25 were accepted, including both examples from the
+  review. The valid ones include `- Cycle: 14 days.`, a wrapped fact, CRLF line
+  endings, a byte order mark and a title that starts with `Cycle:`. An entry
+  formatted by Prettier was still found.
+- All 188 tests in `test/runtime.test.js` and the 234 in the other files passed.
+  The package test is part of DEV-009. ESLint reported no issues.
+- Limits: when Git cannot run, the tool sees only conflict marks, like the
+  checker. Eight calls at the same moment create one file, but some of the other
+  calls can exit with an error instead of `existing`. The version before this
+  change did the same.
+
 ### DEV-002 — Any chat can use project memory
 
-`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
 `AC-003, AC-005, AC-009, AC-010, AC-011, AC-012, AC-014, AC-016, AC-017,
 AC-018, AC-019, AC-020`
 
@@ -484,7 +531,7 @@ Result, on the working tree after `36f7dff2`, with SHA-256 prefix `d6aa9cc23edb`
 
 ### DEV-006 — The CLI keeps memory and says so
 
-`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`:
+`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`:
 `AC-023, AC-024, AC-026, AC-027`
 
 **Goal**
@@ -690,7 +737,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `PENDING` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1372,6 +1419,18 @@ from the repository root on macOS with Node 23.10.0:
 
 ## Plan Notes
 
+- Recovery frame 1 (`Memory accepts merge conflicts and false headers. Setup
+  skips a program.`) reopened DEV-001, DEV-002, DEV-006 and DEV-009, in that
+  order. The approved outcomes and dependencies are unchanged, so the plan needs
+  no new approval. The other steps stay `DONE`. The findings are:
+  - `.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-001`:
+    DEV-001.
+  - `.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`:
+    DEV-001 for the memory tool, and DEV-002 for the edits that agents make
+    themselves.
+  - `.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-003`:
+    DEV-006.
+  - DEV-009 repeats the final checks for all three.
 - Recovery frame 2 (`Ignore draft facts during import. A skip removes them with
   the draft.`) reopened DEV-011 and DEV-009, in that order. It carries out a
   decision by the user, and the approved outcomes and dependencies are
