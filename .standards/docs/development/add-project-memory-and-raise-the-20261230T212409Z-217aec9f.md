@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -800,7 +800,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `PENDING` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1065,6 +1065,52 @@ Result, at `1d7575f8`, with no source change in this step, on macOS with Node
   prefixes `991273f01660` (`PROTOCOL.md`) and `33e725bed88a`
   (`runtime/project-memory.md`). The other five files in the list under **Repeat
   After DEV-011** still have the same prefixes. Part 2 did not change.
+
+**Repeat After the Review Corrections**
+
+Reopened because the corrections of DEV-001, DEV-002 and DEV-006 change shipped
+files. Repeat the self-check. The results above describe the source before those
+changes.
+
+Result, at `b32070fc`, with no source change in this step, on macOS with Node
+23.10.0:
+
+- All 423 tests passed, in parallel parts: 188 in `test/runtime.test.js`, 234 in
+  the other files, and the package test. None were skipped or canceled.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The 140 packed files other than `package.json` match the source. In a
+  throwaway installation made from them, the runtime, protocol and chapters match
+  too.
+- The three corrections were tried with the packed files:
+  - After a real `git merge` that left `STATE.md` unmerged, all three routes were
+    refused with exit status 1, also with a valid `STATE.md` in the working copy.
+    Nothing was written. After `git add`, the tool created the note.
+  - An entry with its only `Cycle:` line in an example, and one with a second
+    line in its text, were refused. `- Cycle: 14 days.` was accepted.
+  - A file named `standards-memory` gave `BROWNFIELD`, and a folder gave
+    `GREENFIELD`.
+- `--note` created two notes, and `--note` with `--cycle` and a damaged
+  `STATE.md` were refused. Both clients have `CATCH_UP`, and an uninstall left
+  the memory files unchanged.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- Six shipped files changed since Tester's last pass at `f7538373`, with SHA-256
+  prefixes:
+  - `PROTOCOL.md`: `57be0ca9b684`
+  - `lib/installer.js`: `f552dd782456`
+  - `runtime/check.mjs`: `91f1604314e7`
+  - `runtime/lib/core.mjs`: `11d98f5e58a9`
+  - `runtime/memory.mjs`: `c23f9c3d0b01`
+  - `runtime/project-memory.md`: `2caf65563a27`
+- `runtime/lib/invocation.mjs` still has `a7351950f58e`, so the reader for part
+  2 did not change. It imports `runtime/lib/core.mjs`, which has one new
+  function.
 
 ### DEV-010 — The tool creates a note during a cycle
 
@@ -1494,6 +1540,23 @@ from the repository root on macOS with Node 23.10.0:
   - `.standards/docs/reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-003`:
     DEV-006.
   - DEV-009 repeats the final checks for all three.
+- All four steps are done again. Tester reruns before the return to Reviewer,
+  because the corrections change behavior that the verification report assesses,
+  and no permanent test covers them. No scope, design or context changed.
+- For Tester, about this rerun, these cases have only Developer's own checks:
+  - The memory tool refuses while Git lists `STATE.md` or `MODE.md` as unmerged,
+    although the file has no conflict marks. This holds for a cycle's entry, a
+    new note and `--cycle`, and nothing is written. An unmerged file elsewhere
+    does not stop it.
+  - An existing entry is refused when its `Cycle:` line is not directly after the
+    title, or when another line names a cycle: plain, indented, quoted, a heading
+    or in a code block. A list item such as `- Cycle: 14 days.` and its wrapped
+    text are accepted.
+  - Setup and the reset preview give `BROWNFIELD` for a file or a link named
+    `standards-memory`, and `GREENFIELD` for a real folder.
+  - Rule 3 in **Changing Memory Files**, and the same rule in the README source,
+    changed after the last live trial. Nobody tested whether agents follow it. A
+    live trial needs the user's approval.
 - Recovery frame 2 (`Ignore draft facts during import. A skip removes them with
   the draft.`) reopened DEV-011 and DEV-009, in that order. It carries out a
   decision by the user, and the approved outcomes and dependencies are
