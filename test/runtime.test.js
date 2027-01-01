@@ -3433,9 +3433,41 @@ test('memory refuses a new cycle handoff with no cycle ID instead of saving a no
   assert.equal(result.stdout, '');
 }));
 
-test('memory refuses conflicting cycle headers even when the second has extra space', () => project(async (root) => {
+test('memory --cycle creates the entry only after Git marks MODE.md as resolved', () => project(async (root) => {
+  const mode = '.standards/MODE.md';
+  const original = await read(root, mode);
+  await git(root, 'checkout', '-q', '-b', 'other');
+  await write(root, mode, original + '\nOther branch.\n');
+  await commit(root);
+  await git(root, 'checkout', '-q', 'main');
+  await write(root, mode, original + '\nMain branch.\n');
+  await commit(root);
+  const merge = await git(root, 'merge', '-q', 'other');
+  assert.equal(merge.code, 1, merge.stderr);
+
+  // The file has no conflict markers, but Git still holds both versions.
+  await write(root, mode, original);
+  const unmerged = () => git(root, 'ls-files', '-u', '--', mode);
+  const conflict = await unmerged();
+  assert.ok(conflict.stdout.includes(mode), conflict.stderr);
+  const create = () => tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
+  const refused = await create();
+  assert.notEqual(refused.code, 0, refused.stdout);
+  assert.match(refused.stderr, /MODE\.md.*(?:unmerged|merge conflict)/i);
+  assert.equal(refused.stdout, '');
+  assert.equal((await readdir(root)).includes('standards-memory'), false);
+  assert.deepEqual(await unmerged(), conflict);
+
+  const staged = await git(root, 'add', '--', mode);
+  assert.equal(staged.code, 0, staged.stderr);
+  assert.equal((await unmerged()).stdout, '');
+  assert.deepEqual(await create(), { code: 0, stdout: `created ${memoryEntry}\n`, stderr: '' });
+  assert.equal(await read(root, memoryEntry), `# Labels\n\nCycle: ${memoryId}\n\nLinks: none\n`);
+  assert.equal(await read(root, mode), original);
+}, { withGit: true }));
+
+async function assertAmbiguousEntryRefused(root, original) {
   await write(root, 'standards-memory/README.md', '<!-- standards:project-memory -->\n');
-  const original = `# Labels\n\nCycle: ${memoryId}\n\nCycle:  other-20251128T235955Z-cafebabe\n\nLinks: none\n`;
   await write(root, memoryEntry, original);
   const result = await tool(root, 'memory', 'new', '--title', 'Labels', '--cycle', memoryId);
   assert.equal(await read(root, memoryEntry), original);
@@ -3444,6 +3476,17 @@ test('memory refuses conflicting cycle headers even when the second has extra sp
   assert.match(result.stderr, /\bcycle\b|ambiguous|identity/i);
   assert.ok(result.stderr.includes(memoryEntry));
   assert.equal(result.stdout, '');
+}
+
+test('memory refuses conflicting cycle headers even when the second has extra space', () => project(async (root) => {
+  const original = `# Labels\n\nCycle: ${memoryId}\n\nCycle:  other-20251128T235955Z-cafebabe\n\nLinks: none\n`;
+  await assertAmbiguousEntryRefused(root, original);
+}));
+
+test('memory refuses a second cycle ID inside an indented code block', () => project(async (root) => {
+  const original = `# Labels\n\nCycle: ${memoryId}\n\nLinks: none\n\n**Done:**\n\n`
+    + '  ~~~\n  Cycle: other-20251128T235955Z-cafebabe\n  ~~~\n';
+  await assertAmbiguousEntryRefused(root, original);
 }));
 
 test('memory --note creates a separate file beside a draft awaiting sign-off', () => project(async (root) => {
