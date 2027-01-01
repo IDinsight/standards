@@ -46,8 +46,11 @@ this cycle's workflow state and records.`
 `.standards/docs/scope/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
 `Architecture`:
 `.standards/docs/specs/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
-`Development`: `NONE` `PromotionReason`: `NONE`
-`AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
+`Development`:
+`.standards/docs/development/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
+`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
+`Do you approve the proposed development plan (DEV-001 to DEV-003, AUTONOMOUS
+mode, user style tony)?` `PendingVerificationCadence`:
 `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
