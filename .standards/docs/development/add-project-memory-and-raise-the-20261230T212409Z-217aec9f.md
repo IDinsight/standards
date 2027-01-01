@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -273,6 +273,51 @@ Result, on the working tree after `1c268910`, with SHA-256 prefix `e6fe9f8c24be`
     code block in the same item, it refuses the entry.
   - Wrapped text in a list item stays a fact, also when it holds a cycle ID.
   - The creation race was not repeated, because its code did not change.
+
+**Fifth Correction**
+
+Reopened by recovery frame 2 (`A deeply indented fence can hide a second cycle ID
+in a code block.`), for AC-003, AC-011, AC-014 and AC-041.
+
+- Cause: the tool had its own small Markdown reader, which decided whether an
+  indented `Cycle:` line was wrapped text or part of a code block. Each place
+  where it differed from real Markdown could hide a second cycle ID. The reported
+  fence is one such place. A comparison with markdown-it 15.0.3 on random entries
+  found more: HTML blocks, empty list items, underlined headings, and a code block
+  that ends with its list item.
+- Correction: the reader is gone. `sectionLineNamesCycle` in `runtime/memory.mjs`
+  looks only at the line. A line that starts with the label counts when it holds
+  a cycle ID, when nothing follows the label, or when it is not indented. An
+  indented line such as `cycle: 14 days` stays allowed, because a formatter
+  writes it when it wraps a fact. Quotes and headings always count.
+- A line break made of a single CR also ends a line now, as it does in Markdown.
+- Reuse and a creation race still share this check. The header check, the message
+  and the rule for direct edits did not change.
+
+Result, on the working tree after `ba4e9adb`, with SHA-256 prefix `1a065c605bb2`
+(`runtime/memory.mjs`), on macOS with Node 23.10.0:
+
+- A throwaway script ran the installed tool before and after the change on 36
+  entries, each with LF and CRLF line endings, and each for reuse and for a
+  simulated creation race. In the race, the first lookup of the file reports that
+  it is missing. The old tool was wrong for 12 entries: it accepted 10 of the 24
+  that must be refused, including the reported one, and refused 2 of the 12 valid
+  ones. The new tool was right for all 36 in all four groups. A refusal exits
+  with status 1, names the path and prints nothing on stdout. No file changed.
+- In the comparison with markdown-it, about 187,000 of the random entries had a
+  second cycle ID outside the wrapped text of a list item. The new check missed
+  none of them.
+- An entry that Prettier wrapped before `cycle: 14 days` was still found.
+- All 426 tests outside the package test passed, in parallel parts: 190 in
+  `test/runtime.test.js` and 236 in the other files. None were skipped or
+  canceled. ESLint reported no issues. The package test is part of DEV-009.
+- Limits, which replace the ones of the fourth correction:
+  - Wrapped text that starts with the label and holds a cycle ID is refused. It
+    was accepted before. The user can move a word to the line before it.
+  - An indented line with the label and other text, such as `Cycle: <cycle ID>`
+    in an example, is accepted also inside a code block. It was refused before.
+    It names no cycle, so the entry's own cycle stays clear. The rule for direct
+    edits in DEV-002 is stricter and still refuses it.
 
 ### DEV-002 — Any chat can use project memory
 
@@ -842,7 +887,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `DONE` `Depends On`:
+`Status`: `IN_PROGRESS` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1612,6 +1657,15 @@ from the repository root on macOS with Node 23.10.0:
 
 ## Plan Notes
 
+- Recovery frame 2 (`A deeply indented fence can hide a second cycle ID in a code
+  block.`) reopened DEV-001 and DEV-009, in that order. The approved outcomes and
+  dependencies are unchanged, so the plan needs no new approval. The other steps
+  stay `DONE`. DEV-001 is done again. Frame 1 stays open until Tester has finished
+  its rerun.
+- For Tester, about this return: the note below on the fourth correction of
+  DEV-001 no longer describes the tool. See **Fifth Correction** and its limits.
+  The repository has no test for the reported entry, for wrapped text, or for a
+  creation race with a second cycle ID.
 - Recovery frame 2 (`Memory accepts a second cycle ID inside an indented code
   block.`) reopened DEV-001 and DEV-009, in that order. The approved outcomes and
   dependencies are unchanged, so the plan needs no new approval. The other steps
