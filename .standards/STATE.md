@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `ARCHITECTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -44,7 +44,9 @@ this cycle's workflow state and records.`
 
 `Scope`:
 `.standards/docs/scope/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
-`Architecture`: `NONE` `Development`: `NONE` `PromotionReason`: `NONE`
+`Architecture`:
+`.standards/docs/specs/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
+`Development`: `NONE` `PromotionReason`: `NONE`
 `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
 `NONE` `UserStyle`: `tony.md`
 
@@ -58,8 +60,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `SCOPING` `FailureType`: `NONE` `Reason`:
-`The scope is complete, with AC-001 to AC-024. No scope question is open.`
+`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
+`The installer path design covers all 24 conditions and is ready for planning.`
 
 ## Recovery
 
