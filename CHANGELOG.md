@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/IDinsight/standards/compare/v0.16.0...v0.17.0) (2027-01-01)
+
+
+### Features
+
+* add project memory and raise the discovery read limit to 4 MiB ([#120](https://github.com/IDinsight/standards/issues/120)) ([598340a](https://github.com/IDinsight/standards/commit/598340a38703800d6863da6ba4a13a72f3d283ca))
+
 ## [0.16.0](https://github.com/IDinsight/standards/compare/v0.15.2...v0.16.0) (2026-12-28)
 
 
