@@ -82,6 +82,15 @@ test('brownfield install preserves project instructions and compatible unowned s
   assert.equal(await read(root, 'src/app.js'), 'export const app = true;\n');
 }));
 
+test('a program named standards-memory counts as an existing implementation on install', () => fixture(async (root) => {
+  const program = '#!/bin/sh\necho labels\n';
+  await writeFile(path.join(root, 'standards-memory'), program, { mode: 0o755 });
+  const result = await installProject({ projectRoot: root });
+  assert.equal(result.mode, 'BROWNFIELD');
+  assert.match(await read(root, '.standards/MODE.md'), /`BROWNFIELD`/);
+  assert.equal(await read(root, 'standards-memory'), program);
+}));
+
 test('a package manifest and lockfile alone do not imply a brownfield implementation', () => fixture(async (root) => {
   await write(root, 'package.json', '{"name":"new-project"}\n');
   await write(root, 'pnpm-lock.yaml', 'lockfileVersion: "9.0"\n');

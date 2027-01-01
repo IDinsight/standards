@@ -6,10 +6,41 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 # Verification Report
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f`
-`Mode`: `REVERIFY` `Status`: `COMPLETE` `User Style`: `tony`
+`Mode`: `REVERIFY` `Status`: `BLOCKED` `User Style`: `tony`
 `Assessment Purpose`: `FULL` `Assessment Target`: `NONE`
 
 ## Assessed Inputs
+
+### Implementation review recovery
+
+Full REVERIFY, target NONE. Frame 1 returns to REVIEWING_IMPLEMENTATION
+after TESTING. Developer owns the correction. See
+`../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-001`,
+`../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`
+and
+`../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-003`.
+No pending cadence or outstanding obligations. No Developer work visible
+in this chat. Session metadata cannot certify freshness. Project
+references loaded are NONE.
+
+- Clean start on `tz6/feature-adds` at
+  `75d48ee21ae8a73e027a3dbcc919783086806ccf`, macOS arm64,
+  Node 23.10.0 and pnpm 10.34.5. Since `f7538373` the six shipped
+  files and hashes match DEV-009 **Repeat After the Review Corrections**.
+  No deletions, dependency, CI, test or configuration changes at entry.
+- Same paths as Initial inputs. SHA-256 prefixes for scope, design,
+  Auditor context and local brief are `5e97a93a5362`, `c2a2e574dfc0`,
+  `0035c39fcad8` and `22afc45675ac`. Review `0afbadfd0624`, plan
+  `48043c171b21`, COMPLETE with eleven DONE steps, AFTER_IMPLEMENTATION,
+  no increment. Reconcile DEV-001, DEV-002, DEV-006 and DEV-009 with
+  the unchanged contract, including DEV-010 and DEV-011.
+- The new uncommitted versions of `test/installer.test.js` and
+  `test/reset.test.js` have SHA-256 prefixes `131e3c9895a7` and
+  `ee5e1e2da8d7`. No application edits.
+- All eight entry test hashes match the prior pass, including runtime
+  `71314675d9d7` and installer `480001983d76`. Reopen the earlier
+  conclusions for identity, state, mode selection and combined checks.
+  The earlier inputs and executions below are historical.
 
 ### Return from the draft import decision
 
@@ -198,8 +229,8 @@ behaviors were observed in live chats.
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
 | AC-001 — first write | Pass. Runtime active entry test starts with no folder and verifies the marked guide at the installed root from another working directory. The guide covers manual and tool additions and the Git warning. |
-| AC-041 — allocation | Pass. Seven existing runtime cases pass including creation from another directory, reuse, repeated note titles, mismatched identity and both former failures. New selector checks below. |
-| AC-003 — shared Markdown | Pass. Header, labels, UTC dates and reasons agree. The corrected procedure leaves the matched fact in one item. See Draft import decision checks. |
+| AC-041 — allocation | Partial. Creation, reuse, repeated titles and the original review refusals pass. See the remaining header and Git checks in Open Findings and Dependencies. |
+| AC-003 — shared Markdown | Partial. The first nonblank line after the title must identify the cycle. The guide and protocol agree on extra declarations. An indented code block exposes a gap in the writer. Labels, dates, reasons and draft handling still agree. |
 | AC-004 — marker and ownership | Pass for folder ownership. Unmarked guide is refused unchanged. Reviewed missing guide, explicit consent and marker checks in prepareFolder and Changing Memory Files. The identity checks are under AC-041. |
 | AC-005 — privacy | Pass by guide test and Entry Format inspection. Omit and disclose unsafe text, including title, ID and links. No save if nothing safe remains. |
 | AC-006 — route and presentation | Pass. Installed instructions and route table assign full and documentation to Synchronizer, shorter and expedited to implementation Reviewer. The expedited trial produced and showed its own draft. |
@@ -207,10 +238,10 @@ behaviors were observed in live chats.
 | AC-008 — actual outcome | Pass by inspection. Readiness after rework and direct recovery preserve corrections. Sign-off and cancellation finish retained entries only after success. Reset and uninstall retain the path before deletion and use the same direct editing checks afterward. |
 | AC-009 — cross-mode limits | Pass. Inspected shared permissions, documentation exception and Changing Memory Files. Direct edits require marker, ordinary unlinked target, identity and current contents. Live additions stayed inside the folder. See AC-041 for allocation. |
 | AC-010 — freshness | Pass. State-update and freshness rules, Reviewer and Synchronizer exclude memory-only changes including untracked files. The two live additions left workflow files unchanged. |
-| AC-011 — addition routing | Pass. Both live additions used the right destination without changing state. Rechecked refusal of contradictory state and ambiguous entries. A fact that mentions a file stays on this route. |
+| AC-011 — addition routing | Partial. Both live destinations and the unmerged STATE.md refusals pass. Reuse depends on the same header check as AC-041. A fact that mentions a file stays on this route. |
 | AC-012 — unclear intent | Pass. Managed block and Adding to Memory require clarification. Trial asked first with no writes. |
 | AC-013 — Navigator | Pass. Installed boundary, skill, assessment mode and evaluation cases 66 and 80 agree on the sole exception. Navigator must ask before marking a replacement and preserve previous lines. The direct addition trial appended just the requested text and reason. The installed import procedure leaves matches untouched. |
-| AC-014 — historical requests | Pass. Terminal state creates a note. Only an explicit past ID requests the old entry. Rechecked rejection of a malformed retained ID, mismatched historical entry and second conflicting header. |
+| AC-014 — historical requests | Partial. Terminal state produces a note. The explicit selector refused the original invalid entries. Its remaining identity and merge checks are under AC-041. |
 | AC-015 — audits | Pass by installed instruction test and Auditor Inputs inspection. Every audit records relevant current items, paths, conflicts and answers in Conventions and Constraints. |
 | AC-016 — preflight | Pass. Managed block directs every chat to Checking Memory. Expedited Developer covers initial entry and resumption. The no-role trial checked memory first. |
 | AC-017 — conflict and history | Pass. New live conflict identified the path, rule and consequence and asked before proceeding. Inspected exception versus changed-rule handling, successor before annotation and editing checks. Original CATCH_UP kept the adjacent rule current. |
@@ -220,11 +251,11 @@ behaviors were observed in live chats.
 | AC-021 — history | Pass. Both packaged catalogs expose selectable CATCH_UP and retain EXPLAIN. The live answer identified sources, changes, reasons, supersession and rejection. |
 | AC-022 — gaps | Pass. Mode covers no entries and unavailable answers. Trial disclosed missing printer information and wrote nothing. |
 | AC-023 — preservation | Pass. Packed unmarked tree survived install, reinstall, reset, compatible upgrade and uninstall. No installer operation targets it. A separate uninstall restored original instructions. |
-| AC-024 — mode | Pass. Memory-only install and reset inferred GREENFIELD. Reviewed inferMode and explicit mode handling alongside existing installer tests. |
+| AC-024 — mode | Pass. A real directory alone yielded GREENFIELD. The executable and directory link yielded BROWNFIELD. Both regressions failed on f7538373. Inspected explicit choices and upgrades. |
 | AC-025 — offer | Pass by inspection. Brownfield cancellation makes one offer, proceeds in the same turn and accepts a later historical request. The greenfield preview carries the offer across reset approval and resumption. Reset and uninstall retain separate approval. |
 | AC-026 — warning | Pass. Two interactive previews warn once for two records and confirm once. Reset dry run and confirmed output warn once. No loss warning on ordinary removal without records. |
 | AC-027 — uninstall advice | Pass. Checked real path, both client filenames, exact agreed text and restoration of the original files even with an unmarked directory and zero records. No advice in the absence case. |
-| AC-028 — automated coverage | Pass. Runtime, CLI, package, catalogs and installed instructions passed. The old protocol fails the revised check for handling draft facts. |
+| AC-028 — automated coverage | Partial. Current runtime, CLI, package, catalog and instruction checks passed. Two mode regressions added. Further writer coverage awaits the budget decision. |
 | AC-029 — live trial | Pass across the four approved reruns and two unaffected initial cases. See both trial records. |
 | AC-030 — trial record | Pass. Trial records include client, model, runs, results, file effects and limitations. |
 | AC-031, AC-032 — documentation | Pending Documenter. See dependencies below. |
@@ -233,7 +264,7 @@ behaviors were observed in live chats.
 
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
-| AC-041, AC-044 — note route | Pass for allocation and routing. The installed writer separates notes and refuses bad selectors, inconsistent state and linked notes. Navigator follows the same comparison as other chats. See AC-042 for the live run. |
+| AC-041, AC-044 — note route | Pass for separate notes, bad selectors, unmerged STATE.md, linked notes and the shared comparison including Navigator. The shared MODE.md check is still under assessment. See AC-042 for the live run. |
 | AC-042 — mixed file | Pass. One approved chat saved two attributed notes, filtered the mixed input and left the matched rule only in the original draft. See Live import after the decision. |
 | AC-043 — site | Pending Documenter. Cover the request, note location and brownfield use. |
 | AC-045 — attribution and reading | Pass. Both notes named the source and the normal scan read their decisions. By installed text and inspection, CATCH_UP uses the saved entry and distinguishes the save date from actual event dates. |
@@ -258,7 +289,7 @@ behaviors were observed in live chats.
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
 | AC-039 — checkout | Pass. Compared against ede3490f, including untracked work. Only active records, context and state under the installation changed. No memory folder here. Git ignores the private design and only the saved request names it as plain text. |
-| AC-040 — tests and lint | Pass. All 423 tests, 23 focused cases on each of three local Node versions and four lint checks passed. |
+| AC-040 — tests and lint | Pass for the assessed tree. All 425 tests, 26 focused cases on each of three local Node versions and four lint checks passed. |
 
 ## Scenario Budget
 
@@ -345,6 +376,28 @@ approvals are exhausted. On 2026-12-31 UTC the user approved one
 further no-role Codex CLI chat with two synthetic files on the
 corrected procedure.
 
+### Review corrections
+
+Carry every allocation forward. Before adding coverage for AC-024
+and AC-028, allocate two cases to `lib/installer.js` (4 total).
+Install with an executable named `standards-memory` and preview a
+reset with that name linked to a real directory. Count the second
+case also against `lib/reset.js` (5 total). Reuse the packed test for
+a real directory. No expansion of live trials or discovery.
+
+The writer already has 11 allocated cases. Rerun the two existing
+diagnostics in the implementation review without changing their inputs
+or adding scenarios. They cover a Git conflict with clean working text
+and four existing-entry decisions. Prior results are controls only.
+
+The writer has no unused allocation. To check AC-003, AC-011, AC-014,
+AC-028, AC-041 and the shared validation for AC-044, request three
+more cases only for `runtime/memory.mjs` (11 to 14). Count an unmerged
+`MODE.md` with `--cycle` and its resolved control separately. Both
+would also count against `runtime/lib/core.mjs` (2 of 5). The third
+is a second identifier inside an indented code block under a section.
+No new coverage for these cases until approved.
+
 ### Part 2 — Discovery read limit
 
 | Changed source | Scenarios allocated | Existing coverage reused |
@@ -353,6 +406,116 @@ corrected procedure.
 | `runtime/schemas/invocation-metadata.md` | 0 — inspect against the reader | Existing schema checks |
 
 ## Execution Evidence
+
+### Implementation review rerun
+
+Repository root on 2027-01-01 UTC at `75d48ee2` with the two test edits
+listed above. Installed check passed on entry and after reopening.
+The control scripts come from the implementation review in Assessed
+Inputs. No commands here operate on memory in this checkout.
+
+#### Memory diagnostics and setup
+
+Ran **Unresolved merge diagnostic** and **File and directory
+diagnostic** verbatim (`node --input-type=module` per block). Both
+wrappers exited 0. Read the child results independently.
+
+- The sample check passed before Git initialization. With stages 2 and
+  3 for STATE.md, both checks exited 1. Both versions on disk looked
+  valid. The three saves (active, explicit note, inactive) all exited 1
+  naming STATE.md as unmerged, with no returned path. Both stages
+  remained. The former run had created three files. The wrappers do
+  not inspect the folder after refusal or resolve the index.
+- The historical calls returned 0, 1, 1, 1. The ordinary list fact
+  was accepted. The extra spaced identifier, standalone indented
+  identifier and matching example without a header were refused with
+  the path and required header. The earlier results were 0, 1, 0, 0.
+- Install and reset preview both reported BROWNFIELD for the program,
+  as did inference after renaming it. The two new permanent tests
+  compare a file and a link with real metadata directories. Used
+  `git archive f7538373 bin lib runtime templates skills protocol
+  PROTOCOL.md package.json test` in a temporary directory with local
+  dependencies and only the two new test files substituted. There,
+  `node --test --test-reporter=spec --test-name-pattern='named standards-memory'
+  test/installer.test.js test/reset.test.js` failed 2/2 as expected.
+  Both saw GREENFIELD instead of BROWNFIELD. Node exited 1, the
+  comparison wrapper exited 0 and discarded the sample.
+
+Repeated both examples with the same inputs and calls. Observed
+`existsSync('standards-memory')` after each refused save, false all
+three times. Read back the historical path and listed its directory
+after each call. All four files retained their original bytes and
+each directory listing had only the expected file. Replayed **Section
+reader diagnostic** verbatim under `python3 -B -` using the shell
+block from the shipped protocol. The two-section and six-label scans
+distinguished history, wrapped text, hidden files and empty inputs.
+All wrappers exited 0.
+
+For an independent control, ran the two Node examples unmodified
+under `node --input-type=module` in the same temporary archive setup
+as above, omitting `test` and the substitutions. Reproduced all three
+writes, the two wrong identity decisions and GREENFIELD before the
+rename. Wrappers exited 0. Temporary directories removed.
+
+#### Focused run and discovery
+
+Ran the **Named-file automation** loop with `set -e` instead of its
+exit echo. Appended `|named standards-memory|merge conflict in a cycle record`
+to its pattern. All 26 passed on each of Node 23.10.0, 24.2.0 and
+22.23.3, exit 0 each. No skips, cancellations or todos. Includes the
+eleven writer cases, an unmerged record check, installed instructions,
+both new cases, warnings, advice and catalogs.
+
+Separately, all five discovery size cases passed on each version.
+The checker accepted the 3 MiB and exact 4 MiB plans. Both exposed
+STEPWISE, concise and locked. A contained linked mode read through
+EOF. At 4,194,305 bytes the plan left the settings unknown and the
+mode disabled the catalog, both with the path and limit. The new
+helper in core leaves the shared limit unchanged. The reader and
+schema match the last pass. Retain the earlier 2 MiB controls.
+
+#### Combined execution and applicability
+
+- `pnpm test` on Node 23.10.0 passed 425/425 in 205.2 seconds,
+  exit 0, no skips, cancellations or todos. Includes the packed
+  installation and upgrade, both clients, real directory preservation
+  through reset and removal, CLI output, workflow and discovery.
+- Ran the four read-only lint commands in **Initial combined execution
+  and inspection**. ESLint, tracked Markdown formatting, offline
+  zizmor and Markdown lint on 381 files all passed, exit 0.
+  `node scripts/check-release.mjs` skipped unchanged 0.16.0, exit 0.
+  No hosted CI or exact Node 22.12 run.
+- `git diff --check ede3490f`, `git diff --name-status ede3490f --
+  .agents .claude .codex .standards`, `git ls-files -u -- .standards`
+  and `git status --short --untracked-files=all` confirmed the source
+  boundary. No unmerged paths. Reviewed the commit range, ignored
+  brief and tracked references. No new link, closing instruction for
+  issue 88 or local memory folder. Repeated Git checks outside the
+  read-only sandbox to avoid macOS cache warnings.
+- Compared scope definitions before the retired list, design references
+  and evidence row labels. All 48 current IDs match. Verified the
+  eleven DONE entries against the changes from `ede3490f`. Navigator's
+  evaluation file has 76 unique cases. Inspected 66 and 80.
+- DEV-001 and DEV-010 share `activeCycle` before destination selection
+  and folder creation. Both coordination paths call `unmergedFiles`.
+  The checker queries the entire runtime. The writer queries only
+  the two relevant files. Without Git the helper returns an empty
+  list. The existing non-Git cases passed. No claim about Git index
+  detection when Git cannot run. Both reuse and an exclusive create
+  collision call `hasCycleEntry`. The two shipped texts for direct
+  edits require the same identity rule. See the remaining gap below.
+- DEV-006 now checks the directory entry type without following a
+  link. Explicit mode and installed mode still precede inference.
+  The CLI count, preview and advice logic and DEV-007's single offer
+  are unchanged. Reconciled DEV-009 against the results above.
+- Reuse the four approved reruns and two initial cases for AC-029
+  and **Live import after the decision** for AC-042. Their projects
+  had no unresolved merge, false header or name collision. The tool
+  already wrote the required first line. DEV-002 changed the checks for
+  invalid entries. The procedures for DEV-003 through DEV-005 and
+  DEV-011 still apply to those inputs. No new live run. The observations
+  do not establish how agents handle damaged entries, other clients or
+  an actual sign-off. Earlier superseded draft outcomes stay historical.
 
 ### Draft import decision checks
 
@@ -1198,7 +1361,35 @@ env -u GH_TOKEN -u GITHUB_TOKEN pnpm exec prek run zizmor --all-files
 
 ## Open Findings and Dependencies
 
-Only Documenter work remains pending in the acceptance evidence.
+The original examples now behave correctly. Remaining writer checks
+need the targeted increase under Scenario Budget. The question is
+
+> Raise the runtime/memory.mjs scenario limit from 11 to 14 only for
+> --cycle with an unmerged MODE.md, allocation after resolution and a
+> second Cycle line inside an indented code block?
+
+Inspection only, related to
+`../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`
+and AC-003, AC-011, AC-014 and AC-041. In `runtime/memory.mjs:40-43,157-169`,
+after a section label, any preceding indented line satisfies
+`ITEM_TEXT`. An indented
+opening fence can therefore make a second indented `Cycle:` line
+look like a wrapped list item even when there is no list. Both
+ordinary reuse and a creation race trust this result through
+`hasCycleEntry` (lines 174-195). The caller can then edit the file
+without repeating the check. Rule 3 in **Changing Memory Files** and
+the guide require refusal. Developer owns the distinction between
+actual list text and a second declaration.
+
+Tester has not run these three cases because the writer allocation
+is exhausted. For the header, check refusal with a diagnostic, no
+path on stdout and unchanged contents. For
+`../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-001`,
+use valid working text with MODE.md unmerged in Git. Check that no folder appears,
+then resolve the index and check creation at the expected path.
+
+Review corrections are under reassessment. These later dependencies
+remain with Documenter.
 
 - AC-031 and AC-032 require the memory guide, Navigator coverage,
   consistent site and root guides, and passing build and link checks.
@@ -1209,17 +1400,13 @@ Only Documenter work remains pending in the acceptance evidence.
 
 ## Resume or Handoff
 
-Full verification passed. All six suspended assignments have resumed.
-All eleven implementation outcomes and the combined package checks
-were assessed. The decision on matching draft facts resolves the
-last open finding. No Tester check, user question, recovery frame
-or outstanding obligation remains. See **Draft import decision checks**
-for this revision and **Acceptance Evidence** for the full mapping.
-The four documentation conditions above remain with Documenter.
-
-Next is an independent IMPLEMENTATION review of the current inputs,
-including the revised installer test. The review must use a fresh
-chat separate from the authoring conversations.
+FULL verification is paused in TESTING on the budget question above.
+Frame 1 remains active. Incorporate the decision and record any
+increase before adding coverage. Reconcile the assessed inputs,
+check the remaining writer behavior and route any confirmed defect
+to Developer before returning to implementation review. The suite,
+lint, controls and retained live evidence are in Implementation
+review rerun. The six earlier suspended assignments have resumed.
 
 ### Suspended Assignment 1
 
