@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `TESTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -86,8 +86,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `RESUME` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
-`The memory tool refuses a second cycle ID in any code block. Checks repeated.`
+`Kind`: `FAILURE` `From`: `TESTING` `FailureType`: `IMPLEMENTATION` `Reason`:
+`The memory tool and direct edits disagree on indented Cycle lines.`
 
 ## Recovery
 
@@ -99,6 +99,13 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 `IMPLEMENTATION` `Reason`:
 `Memory accepts merge conflicts and false headers. Setup skips a program.`
 `ResumeAt`: `REVIEWING_IMPLEMENTATION` `RerunThrough`: `TESTING`
+
+### Frame 2
+
+`From`: `TESTING` `Owner`: `DEVELOPING` `FailureType`: `IMPLEMENTATION`
+`Reason`:
+`The memory tool and direct edits disagree on indented Cycle lines.`
+`ResumeAt`: `TESTING` `RerunThrough`: `NONE`
 
 ## Outstanding Obligations
 

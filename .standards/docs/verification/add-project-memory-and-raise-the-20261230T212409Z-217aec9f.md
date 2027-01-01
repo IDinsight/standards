@@ -11,6 +11,29 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 ## Assessed Inputs
 
+### Return from the premature fence correction
+
+Restored Suspended Assignment 8 on RESUME from DEVELOPING. Frame 2
+has returned. Frame 1 still requires FULL verification, target NONE,
+through TESTING before implementation review resumes. No obligation,
+pending cadence or user question. No Developer work is visible here.
+Session metadata cannot certify independence. Project references
+loaded are NONE.
+
+- Clean on `tz6/feature-adds` at
+  `3cae79cfd5d0e95e5e6ed046b150295b6b44d36d`, 2027-01-01 UTC,
+  macOS arm64, Node 23.10.0 and pnpm 10.34.5.
+- Since `fc4cb6d6` only the plan (`11fae7db174d`), this report, state
+  and `runtime/memory.mjs` (`1a065c605bb2` at `360218ec`) changed.
+  No deletions. Scope, architecture, context, private brief, review
+  and all eight test hashes match the preceding assessment. The
+  dependencies, configuration and CI are unchanged.
+- Same 48 current conditions. The plan remains COMPLETE with eleven
+  DONE steps, AFTER_IMPLEMENTATION and no increment. Reconcile DEV-001
+  and DEV-009 with DEV-002 and both ways to reuse an entry. Retain
+  the allocations, including all 14 writer cases. Earlier executions
+  and the fence finding below refer to the preceding versions.
+
 ### Return from the indented code block correction
 
 Restored Suspended Assignment 7 on RESUME from DEVELOPING. Frame 2
@@ -258,19 +281,19 @@ behaviors were observed in live chats.
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
 | AC-001 — first write | Pass. Runtime active entry test starts with no folder and verifies the marked guide at the installed root from another working directory. The guide covers manual and tool additions and the Git warning. |
-| AC-041 — allocation | Blocked on reuse. Creation, note paths and both merge refusals pass. The indented block regression passes. Inspection found a separate way to overlook a second ID. See Premature end of a code block. |
-| AC-003 — shared Markdown | Blocked. The required first line and ordinary list facts work. The closing fence check can misclassify text inside a code block as part of a list. |
+| AC-041 — allocation | Partial. Both merge refusals, valid reuse, allocation and the second-ID refusal pass. The tool and direct checks disagree about which existing files can be edited. See Different decisions on the same entry. |
+| AC-003 — shared Markdown | Blocked on consistent identity checks. A real second ID is detected independently of fences. An indented placeholder in code passes the tool and fails the written edit rule. |
 | AC-004 — marker and ownership | Pass for folder ownership. Unmarked guide is refused unchanged. Reviewed missing guide, explicit consent and marker checks in prepareFolder and Changing Memory Files. The identity checks are under AC-041. |
 | AC-005 — privacy | Pass by guide test and Entry Format inspection. Omit and disclose unsafe text, including title, ID and links. No save if nothing safe remains. |
 | AC-006 — route and presentation | Pass. Installed instructions and route table assign full and documentation to Synchronizer, shorter and expedited to implementation Reviewer. The expedited trial produced and showed its own draft. |
-| AC-007 — user choices | Pass. The reader sees just the two-line limit after skip. Inspected the separate addition, correction, acceptance, default retention and damaged boundaries. A match alone does not preserve a draft item. |
-| AC-008 — actual outcome | Pass by inspection. Readiness after rework and direct recovery preserve corrections. Sign-off and cancellation finish retained entries only after success. Reset and uninstall retain the path before deletion and use the same direct editing checks afterward. |
+| AC-007 — user choices | Partial. See Different decisions on the same entry for a later skip. The reader sees just the two-line limit after an ordinary skip. Inspected the separate addition, correction, acceptance, default retention and damaged boundaries. A match alone does not preserve a draft item. |
+| AC-008 — actual outcome | Partial. See Different decisions on the same entry for finalization. Readiness after rework and direct recovery preserve corrections. Sign-off and cancellation finish retained entries only after success. Reset and uninstall retain the path before deletion and use the same direct editing checks afterward. |
 | AC-009 — cross-mode limits | Pass. Inspected shared permissions, documentation exception and Changing Memory Files. Direct edits require marker, ordinary unlinked target, identity and current contents. Live additions stayed inside the folder. See AC-041 for allocation. |
 | AC-010 — freshness | Pass. State-update and freshness rules, Reviewer and Synchronizer exclude memory-only changes including untracked files. The two live additions left workflow files unchanged. |
 | AC-011 — addition routing | Partial. The live additions and unmerged STATE.md refusals pass. The active entry uses the affected identity check in AC-041. |
 | AC-012 — unclear intent | Pass. Managed block and Adding to Memory require clarification. Trial asked first with no writes. |
 | AC-013 — Navigator | Pass. Installed boundary, skill, assessment mode and evaluation cases 66 and 80 agree on the sole exception. Navigator must ask before marking a replacement and preserve previous lines. The direct addition trial appended just the requested text and reason. The installed import procedure leaves matches untouched. |
-| AC-014 — historical requests | Blocked. The terminal note, explicit request and MODE.md checks pass. Historical reuse shares the same identity check as active reuse. |
+| AC-014 — historical requests | Partial. The terminal note, explicit request and MODE.md checks pass. Historical reuse shares the inconsistent edit check with active reuse. |
 | AC-015 — audits | Pass by installed instruction test and Auditor Inputs inspection. Every audit records relevant current items, paths, conflicts and answers in Conventions and Constraints. |
 | AC-016 — preflight | Pass. Managed block directs every chat to Checking Memory. Expedited Developer covers initial entry and resumption. The no-role trial checked memory first. |
 | AC-017 — conflict and history | Pass. New live conflict identified the path, rule and consequence and asked before proceeding. Inspected exception versus changed-rule handling, successor before annotation and editing checks. Original CATCH_UP kept the adjacent rule current. |
@@ -318,7 +341,7 @@ behaviors were observed in live chats.
 | AC and technical criterion | Evidence and disposition |
 | --- | --- |
 | AC-039 — checkout | Pass. Compared against ede3490f, including untracked work. Only active records, context and state under the installation changed. No memory folder here. Git ignores the private design and only the saved request names it as plain text. |
-| AC-040 — tests and lint | Pass. All 427 tests and four linters passed. The separate identity finding comes from source inspection. |
+| AC-040 — tests and lint | Pass. All 427 tests and four linters passed. The inconsistency in the edit instructions was found by inspection. |
 
 ## Scenario Budget
 
@@ -439,6 +462,104 @@ as well (2 of 5). No other increase or live trial.
 | `runtime/schemas/invocation-metadata.md` | 0 — inspect against the reader | Existing schema checks |
 
 ## Execution Evidence
+
+### Recheck after the writer stopped parsing fences
+
+Repository root at `3cae79cf`, 2027-01-01 UTC. The installed
+`node .standards/bin/check.mjs` passed at entry and after reopening
+this report. No new allocations, fixtures or live runs.
+
+#### Part 1 — Entry reuse and setup
+
+- Ran the **Named-file automation** loop with `set -e` instead of
+  the exit echo. Used both extra pattern alternatives in **Focused
+  run and discovery**. All 28 tests passed on each of Node 23.10.0,
+  24.2.0 and 22.23.3, exit 0 each. None skipped, canceled or marked
+  todo. Includes all 13 writer tests. The unmerged MODE.md case
+  refused the request before resolution and created the expected
+  entry after it. Valid reuse kept the existing additions.
+- Compared the entire second declaration from **Premature end of a
+  code block** with `test/runtime.test.js:3488`, including its two
+  leading spaces. Identical. The test required a nonzero exit, empty
+  stdout, the path in the diagnostic, unchanged bytes and no extra
+  file. The negative control at `1c268910` still applies to this test.
+- Inspected `runtime/memory.mjs:34-45,156-202` against the original
+  finding. The input now splits on CR, LF or CRLF. After Done, each
+  line is evaluated independently. The reported line matches both
+  SECTION_CYCLE and CYCLE_ID_END, so neither the earlier fence nor
+  the apparent list can suppress detection. The ID suffix is present
+  in every ID generated under `runtime/lib/core.mjs`. A matching
+  first line is still required. Both initial lookup and the EEXIST
+  path use hasCycleEntry. This resolves the fence finding. The
+  particular fence layout and the race were checked by inspection,
+  without adding a new runtime case.
+- Replayed **Unresolved merge diagnostic** and **File and directory
+  diagnostic** from the implementation report cited above with
+  `node --input-type=module` and the same inputs. Checked child
+  status, output and file effects. Both wrappers exited 0. All
+  three writes with an unmerged STATE.md exited 1, named the file
+  and printed no path. No memory folder appeared. Both Git stages
+  remained. Install, reset preview and detection after rename all
+  gave BROWNFIELD for the program. Historical entry calls exited
+  0, 1, 1, 1. The ordinary list item passed. Extra spacing, a second
+  indented ID and a body example without the header failed. The
+  original bytes and sole path remained intact on every call.
+  Replayed **Section reader diagnostic** unchanged with
+  `python3 -B -`, exit 0. The scans retained hidden and wrapped
+  items, distinguished the two sets of labels and respected removal.
+
+#### Part 2 — Discovery byte limit
+
+The five size tests passed in each 28-test run. The 3 MiB and
+4 MiB plans passed the checker and returned STEPWISE, concise and
+a locked selection. Discovery read the metadata at the end of the
+linked 4 MiB mode. At 4,194,305 bytes the plan left settings and
+lock unknown and the mode made its catalog unavailable. Both
+diagnostics named the path and limit. Rechecked all boundedFile
+callers, the shared constant, state extraction and specification.
+The strict size check precedes decoding. Access-only style checks,
+containment and the other limits match baseline. The original
+negative controls on the 2 MiB reader still apply.
+
+#### Combined checks and retained evidence
+
+- `env npm_config_offline=true pnpm test` on Node 23.10.0 passed
+  427/427 in 441.4 seconds, exit 0. None skipped, canceled or marked
+  todo. The package test compared the packed assets, both installed
+  catalogs and preservation through installation, reinstall, reset,
+  upgrade and uninstall. The initial `pnpm store path` probe hit
+  EPERM in the read-only workspace. It passed with temporary writes
+  enabled before the offline suite. No hosted CI or exact Node 22.12
+  run.
+- Ran the four read-only lint commands under **Initial combined
+  execution and inspection** with `set -eo pipefail`. ESLint,
+  tracked Markdown formatting, Markdown lint on 381 files and
+  offline zizmor passed, exit 0. `node scripts/check-release.mjs`
+  exited 0 and skipped the unchanged version 0.16.0.
+- Compared the scope definitions before retired IDs, architecture
+  coverage and verification table labels. All sets contain the same
+  48 IDs. Checked the eleven DONE steps against the changes from
+  `ede3490f`. Navigator's 76 evaluation IDs are unique. Cases 66
+  and 80 preserve its one permitted write. No model evaluation ran.
+- Checked `git diff --check ede3490f`, `git diff --name-status`
+  from that baseline and from `ba4e9adb`, untracked and unmerged
+  files, commit messages, ignored brief and tracked references.
+  Repeated the boundary checks with macOS Git cache access. Only
+  this cycle's records, context and coordination changed under
+  the installation. No local memory, link to the brief or request
+  to close issue 88. The saved request names the brief as plain text.
+- Markdown lint later reported MD038 on the indented example in
+  this report. Moved the indentation description outside the code
+  span. `node_modules/.bin/markdownlint-cli2` then passed on 381
+  files. The installed check also passed, exit 0.
+- Retain **Project memory trial reruns**, the original clarification
+  and CATCH_UP observations and **Live import after the decision**.
+  No trial entry had a second declaration. Valid list additions
+  and the note route retain their behavior. The instructions for
+  the tried actions, input files and dependencies are unchanged
+  since the preceding assessment. The trials do not show later
+  editing of a damaged entry, reliability across clients or actual
+  sign-off. No further live approval remains.
 
 ### Recheck of the indented code block
 
@@ -1545,17 +1666,16 @@ previous indented line as a list item and returned the existing path.
 three versions. That example did not contain a possible closing fence
 before the second ID.
 
-## Open Findings and Dependencies
-
 ### Premature end of a code block
 
-**Developer, IMPLEMENTATION.** AC-003, AC-011, AC-014 and AC-041.
+Historical at `fc4cb6d6`. Resolved in **Recheck after the writer
+stopped parsing fences**. AC-003, AC-011, AC-014 and AC-041.
 DEV-001, **Creating an entry** and **Folder ownership and contents**.
 Related to
 `../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/implementation.md#F-002`.
-The original examples now pass. The remaining problem is in the new
-closing fence check. DEV-002 already requires refusal for an extra
-`Cycle:` line inside code.
+At that revision the original examples passed, but the check for a
+closing fence overlooked a second ID. DEV-002 already required
+refusal for an extra `Cycle:` line inside code.
 
 **Source inspection at `fc4cb6d6`.** In the entry from
 `test/runtime.test.js:3486`, consider a code block under Done that
@@ -1598,6 +1718,49 @@ from inspection alone. No new fixture was run or added. A separate
 regression would need one more allocation for `runtime/memory.mjs`.
 The code establishes the defect. No user decision blocks the handoff.
 
+## Open Findings and Dependencies
+
+### Different decisions on the same entry
+
+**Developer, IMPLEMENTATION.** AC-003 and AC-041, affecting AC-007,
+AC-008, AC-011 and AC-014. DEV-001 and DEV-002. See the design's
+**Creating an entry**, **Folder ownership and contents** and
+**At the end of a cycle**. This concerns the consistency of the
+two edit paths. The previous second-ID examples are resolved.
+
+- Compare the limit recorded in DEV-001 **Fifth Correction** with
+  `PROTOCOL.md:2277-2285` and `runtime/project-memory.md:156-161`.
+  Use the existing example of a valid cycle header and a code block
+  under Done. The block contains the literal placeholder
+  `Cycle: <cycle ID>` preceded by two spaces. This line is in code,
+  outside any list item. See DEV-001 lines 317-320.
+- At `runtime/memory.mjs:40-45,160-175` the line matches SECTION_CYCLE
+  and WRAPPED_TEXT because it is indented and has letters after the
+  colon. It has no generated ID suffix. The check therefore returns
+  false for the extra line and accepts the file. It has no information
+  about whether the text continues a list. The same decision applies
+  to an indented declaration with a damaged ID missing its last hex
+  digit. Both lookup paths return the existing path. The tool itself
+  leaves the file unchanged.
+- The shared instructions say an additional `Cycle:` line in code
+  fails the check. They explicitly say the tool already made that
+  check and to omit it for the immediate edit. Thus an addition or
+  draft can go ahead at that path. On a later skip or finalization,
+  the caller checks directly and must leave the entry untouched,
+  even if the example has not changed. See `PROTOCOL.md:2293-2299`,
+  `2395-2397` and `2417-2453`. The proposal can remain after a skip
+  or be left without its ending. The workflow action still proceeds.
+- Reconcile the writer, direct-edit rule and guide so the same entry
+  gets the same decision before and after the immediate edit. Keep
+  ambiguous identities out of both paths and preserve ordinary list
+  facts, including wrapped text. Check both lookup paths and the
+  later edit rule.
+
+This is an inspection finding. Compared the shipped sources with the
+declared limit. No additional writer input was run. All 14 approved
+scenarios are allocated. A separate new regression would need an
+additional allocation. No user decision is needed to route the defect.
+
 ### Documentation dependencies
 
 Documenter still owns the following work.
@@ -1611,16 +1774,16 @@ Documenter still owns the following work.
 
 ## Resume or Handoff
 
-The first seven assignments resumed. FULL remains blocked on
-**Premature end of a code block**. Return to Developer, preserving
-frame 1 and its TESTING boundary for implementation review. No
-Reviewer conclusion was changed. The documentation work above remains
-with Documenter.
+Assignments 1 through 8 resumed. FULL is blocked on **Different
+decisions on the same entry**. Return to Developer for the writer
+and the shipped edit instructions. Preserve the outer implementation
+review recovery through TESTING. No review finding was edited. The
+four documentation conditions remain with Documenter.
 
-On RESUME, reconcile DEV-001 and DEV-009 and recheck how the writer
-distinguishes actual list text from code through the closing fence.
-Repeat the allocated writer checks, review diagnostics and affected
-regressions before the full gate.
+On RESUME, compare DEV-001, DEV-002 and DEV-009 with the corrected
+sources. Trace the same entry through lookup, immediate edit and
+subsequent skip or finalization. Repeat affected checks and reconcile
+the full assessment.
 
 ### Suspended Assignment 1
 
@@ -1701,3 +1864,13 @@ regressions before the full gate.
 `fc4cb6d6, writer e6fe9f8c24be, runtime tests 8ed82588c24d and inputs above`
 `Next Action`:
 `Recheck fence closure, rerun writer tests and reconcile FULL evidence.`
+
+### Suspended Assignment 9
+
+`Recovery Frame`: `2` `Recovery Reason`:
+`The memory tool and direct edits disagree on indented Cycle lines.`
+`Purpose`: `FULL` `Target`: `NONE`
+`Assessed Inputs`:
+`3cae79cf, writer 1a065c605bb2, protocol 57be0ca9b684, guide 2caf65563a27`
+`Next Action`:
+`Compare tool and direct edits across the draft lifecycle and resume FULL.`
