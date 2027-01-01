@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -62,9 +62,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `REVIEWING_IMPLEMENTATION` `FailureType`: `NONE`
+`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
 `Reason`:
-`Implementation review passed. Document project containment in INSTALLER.md.`
+`Documentation passed. INSTALLER.md states project containment. Review kind FINAL_DELIVERABLE.`
 
 ## Recovery
 
