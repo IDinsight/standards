@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DEVELOPING` `CycleMode`: `STANDARD` `PendingCycleMode`:
+`WorkflowState`: `TESTING` `CycleMode`: `STANDARD` `PendingCycleMode`:
 `UNSET` `PendingCycleRequest`: `UNSET` `PendingCycleBlockedOn`: `NONE`
 
 ## Active Work
@@ -48,10 +48,8 @@ this cycle's workflow state and records.`
 `.standards/docs/specs/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
 `Development`:
 `.standards/docs/development/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
-`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`:
-`Do you approve the proposed development plan (DEV-001 to DEV-003, AUTONOMOUS
-mode, user style tony)?` `PendingVerificationCadence`:
-`NONE` `UserStyle`: `tony.md`
+`PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
+`PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
 
@@ -63,8 +61,8 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `ARCHITECTING` `FailureType`: `NONE` `Reason`:
-`The installer path design covers all 24 conditions and is ready for planning.`
+`Kind`: `FORWARD` `From`: `DEVELOPING` `FailureType`: `NONE` `Reason`:
+`All three development steps are done and ready for full verification.`
 
 ## Recovery
 

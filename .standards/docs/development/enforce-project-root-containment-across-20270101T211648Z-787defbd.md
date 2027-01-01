@@ -6,8 +6,8 @@ Cycle: enforce-project-root-containment-across-20270101T211648Z-787defbd
 # Development Plan
 
 `Cycle`: `enforce-project-root-containment-across-20270101T211648Z-787defbd`
-`Mode`: `AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `false`
-`Status`: `PROPOSED` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`Mode`: `AUTONOMOUS` `User Style`: `tony` `User Style Locked`: `true`
+`Status`: `COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -24,7 +24,7 @@ Cycle: enforce-project-root-containment-across-20270101T211648Z-787defbd
 
 ### DEV-001 — One path check, used by inspection, reads and counts
 
-`Status`: `PENDING` `Depends On`: `NONE` `Acceptance`: `AC-001`, `AC-002`,
+`Status`: `DONE` `Depends On`: `NONE` `Acceptance`: `AC-001`, `AC-002`,
 `AC-003`, `AC-004`, `AC-005`, `AC-006`, `AC-007`, `AC-008`, `AC-009`, `AC-010`,
 `AC-014`, `AC-015`
 
@@ -61,6 +61,15 @@ components, and `inspectPath`, `readProjectFile` and `countMarkdownFiles`.
 - In a temporary folder, `readProjectFile` refuses `../outside.txt` and a
   sibling folder's file, and still reads a valid nested file.
 - `pnpm run test:installer` and `pnpm exec eslint lib`.
+- Result on 2027-01-01, from the repository root, with uncommitted changes to
+  `lib/install-files.js` on top of `0b5d1cf4`: a temporary Node script printed
+  the table for 18 inputs under POSIX rules, 29 under Windows rules and 15
+  prefixes, and each answer was the expected one. It also passed for 8 POSIX and
+  5 Windows spellings of the root, and for a real root given as an absolute
+  path, with a trailing slash, as a relative path and through a link. Refused
+  reads gave no outside contents. `test/installer.test.js` passed 35 of 35,
+  `test/reset.test.js` 7 of 7 and `test/uninstaller.test.js` 38 of 38. ESLint
+  reported nothing.
 
 **Implementation Notes**
 
@@ -72,7 +81,7 @@ components, and `inspectPath`, `readProjectFile` and `countMarkdownFiles`.
 
 ### DEV-002 — Directory checks and listings take the project root
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`: `AC-010`, `AC-011`,
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`: `AC-010`, `AC-011`,
 `AC-014`, `AC-016`, `AC-017`, `AC-018`
 
 **Goal**
@@ -109,10 +118,25 @@ path themselves, and keep reads of package assets separate.
 - Before and after the change, run the install, upgrade, reset and uninstall
   previews on the same temporary project and compare the output.
 - `pnpm run test:installer`, `pnpm run test:cli` and `pnpm exec eslint lib`.
+- Result on 2027-01-01, from the repository root, with uncommitted changes to
+  the four `lib/` files on top of `0b5d1cf4`:
+  - In the three callers, the only `node:fs` calls left read package assets,
+    list the root (`inferMode`) or resolve its real path. `lib/cli.js` only
+    selects the root and prints one joined path.
+  - A temporary Node script ran install, reinstall, upgrade, reset and uninstall
+    with the old and the new `lib/` on the same project folders and the same
+    package assets. All 39 plans, results, errors and final folder contents were
+    identical. The projects included linked skills, a linked `standards-memory`,
+    marked skill folders named `..dots`, `back\slash` and `C:x`, and links
+    inside managed folders.
+  - A second script confirmed that the four root-based helpers refuse paths
+    outside the root, a sibling folder, the root itself and linked parents.
+  - Tests passed: installer 35 of 35, reset 7 of 7, uninstaller 38 of 38 and CLI
+    14 of 14. ESLint reported nothing.
 
 ### DEV-003 — Transactions check every path before the first change
 
-`Status`: `PENDING` `Depends On`: `DEV-001` `Acceptance`: `AC-005`, `AC-010`,
+`Status`: `DONE` `Depends On`: `DEV-001` `Acceptance`: `AC-005`, `AC-010`,
 `AC-012`, `AC-013`, `AC-014`, `AC-015`, `AC-016`, `AC-017`, `AC-018`
 
 **Goal**
@@ -152,6 +176,28 @@ or the folder prefix is invalid.
   `pnpm test` and `pnpm exec eslint .`.
 - `git status` shows changes only in the four `lib/` files and this cycle's
   records, for `AC-019`.
+- Result on 2027-01-01, from the repository root, for the final content listed
+  under Plan Notes:
+  - A temporary Node script made 339 checks and all passed. It covered 11
+    invalid targets and 2 linked ones for each operation kind, 12 invalid
+    prefixes for 3 spellings of the root, valid work through 4 spellings, late
+    failure, and rollback that could not finish. For each refusal it compared
+    names, contents, modes, inode numbers, and modification and change times of
+    the project, its sibling, the outside file and their parent folder.
+  - The same script against the unchanged code reported 273 failures, so it
+    detects the problem.
+  - The 39 workflow comparisons from DEV-002 were again identical.
+  - Every file that `pnpm test` runs passed, each in its own process: 427 tests,
+    no failures and no skips. That includes the packed package test. After a
+    later change to two comments in `lib/install-files.js`, the installer,
+    reset, uninstaller, CLI and packed package tests passed again (95 tests).
+    The other files do not load `lib/install-files.js` directly and were not
+    repeated.
+  - `pnpm exec eslint .` reported nothing. `git status` listed the four `lib/`
+    files, this plan and `STATE.md`.
+- Limits: the runs used macOS and Node.js 23.10.0. Windows rules were checked
+  through `path.win32` only, without a Windows file system. Network access to
+  the npm registry was blocked, and the packed package test passed without it.
 
 ## Plan Notes
 
@@ -168,3 +214,13 @@ or the folder prefix is invalid.
 - Two existing rollback tests expect `parent is not a normal directory` after an
   earlier operation ran (`test/installer.test.js:245`,
   `test/uninstaller.test.js:314`). DEV-003 keeps that timing and message.
+- Assessed content, as `git hash-object` values, uncommitted on top of
+  `0b5d1cf4`:
+  - `lib/install-files.js`: `0a6e0b6fe3f2ab07e3d90e61f1f862986d197626`
+  - `lib/installer.js`: `dcf5a20fa737c5a904b0da3c1b018dbdd8513821`
+  - `lib/reset.js`: `dab4b45284b104dda237999842fa5dbbaf0671a4`
+  - `lib/uninstaller.js`: `51fc41da207853ff92431b773dcc23471f0a6539`
+- For the tests: `checkProjectPath` is exported and takes `pathRules`, so the
+  Windows cases run on any platform. Comparing the change times of the root and
+  its parent folder shows whether a transaction folder existed for a moment.
+- The temporary scripts are not in the repository. No test file was changed.
