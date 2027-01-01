@@ -44,7 +44,7 @@ this cycle's workflow state and records.`
 
 `Scope`: `NONE` `Architecture`: `NONE` `Development`: `NONE` `PromotionReason`:
 `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE` `PendingVerificationCadence`:
-`NONE` `UserStyle`: `NONE`
+`NONE` `UserStyle`: `tony.md`
 
 `BaselineReconciliation`: `NONE`
 
@@ -56,9 +56,10 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `AUDITING` `FailureType`: `NONE` `Reason`:
-`Project baseline for issue 119 is complete in .standards/CONTEXT.md; Scoper
-defines scope and acceptance conditions.`
+`Kind`: `RESUME` `From`: `AUDITING` `FailureType`: `NONE` `Reason`:
+`CONTEXT.md now records where each scratchPrefix puts the transaction folder for
+each spelling of the root, and how path.win32.resolve treats drive-relative
+paths. No downstream work existed to rerun; Scoper resumes.`
 
 ## Recovery
 

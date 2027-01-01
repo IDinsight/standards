@@ -157,8 +157,10 @@ All of these are reads. Every installer write to a project goes through
 ## Relevant Existing Behavior
 
 Each result below was observed on macOS in a throwaway folder, using the
-unchanged code. `applyOperations` was given a valid operation first and the
-listed target second.
+unchanged code. The root was an absolute path with no trailing slash, as the CLI
+passes it. `applyOperations` was given a valid operation first and the listed
+target second. The `file` results were the same for the other spellings of the
+root that were tried: a trailing slash, `.`, `./`, `proj`, and `../proj`.
 
 | Input                                     | Result today                                                                                                    |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -169,10 +171,33 @@ listed target second.
 | `a/..`                                    | `file` fails with the same `EINVAL`. `remove` does nothing when `a` is absent, and reports success.             |
 | `a\b`, `..\outside.txt`                   | On POSIX, one file name inside the root.                                                                        |
 | `a//b`, `./keep.txt`                      | Accepted, and treated as `a/b` and `keep.txt`.                                                                  |
-| `scratchPrefix` of `../escape-`           | The transaction folder is created outside the root, and the operation succeeds.                                 |
+| `scratchPrefix` of `../escape-`, `../`    | The transaction folder is created in the root's parent, and the operation succeeds.                             |
 | `scratchPrefix` of `sub/x-`               | Fails with `ENOENT` when `sub` is absent.                                                                       |
-| `scratchPrefix` that is empty or `..`     | Accepted. The folder is created in the root with a name that the interruption check does not recognize.         |
+| `scratchPrefix` of `./`, `./x-`, `/x-`    | The folder is created in the root, and the operation succeeds.                                                  |
+| `scratchPrefix` that is empty, `.`, `..`  | The operation succeeds. Where the folder is created depends on how the root is written, as shown below.         |
 
+`applyOperations` passes `path.join(root, scratchPrefix)` to `mkdtemp`, which
+adds six random characters to the end of that text. If the joined path does not
+end in a slash, the characters extend its last name, and the folder is created
+beside that path instead of in it. In this table the project is `/a/proj`, and
+`XXXXXX` stands for the random characters:
+
+| Root as passed                            | Empty prefix              | Prefix `.`                | Prefix `..`                |
+| ----------------------------------------- | ------------------------- | ------------------------- | -------------------------- |
+| `/a/proj` (the form that the CLI passes)  | `/a/projXXXXXX`, outside  | `/a/projXXXXXX`, outside  | `/aXXXXXX`, outside        |
+| `/a/proj/`                                | `/a/proj/XXXXXX`, inside  | `/a/projXXXXXX`, outside  | `/aXXXXXX`, outside        |
+| `.`, with `/a/proj` as the current folder | `/a/proj/.XXXXXX`, inside | `/a/proj/.XXXXXX`, inside | `/a/proj/..XXXXXX`, inside |
+| `/` (the CLI accepts a filesystem root)   | `/XXXXXX`, inside         | `/XXXXXX`, inside         | `/XXXXXX`, inside          |
+
+- The `/` row comes from `path.posix.join`, not from a run. At `/`, `..` stays
+  at the root, so `../escape-` and `../outside.txt` also stay inside.
+- With the relative roots `proj` and `../proj`, an empty prefix and `.` put the
+  folder outside. `..` puts it outside for `proj` and inside for `../proj`.
+- The interruption check recognizes none of the folder names that the prefixes
+  in these two tables produce.
+- The CLI passes an absolute path from `realpath`, and the installer tests pass
+  absolute `mkdtemp` paths. No current caller passes a relative root, and only a
+  filesystem root ends in a slash.
 - Validation inside the transaction is late. `applyOperations` creates the
   scratch folder and stages every file before it looks at any target. It then
   checks each target just before that target's own rename, so earlier operations
@@ -181,10 +206,25 @@ listed target second.
   `scratchPrefix`. It refuses an unsupported `kind` only after it creates the
   scratch folder, which it then removes.
 - Node's Windows rules differ from the POSIX results above. `path.win32` treats
-  `\` as a separator, so `..\x` and `a\..\..\x` leave the root. It reports
-  `C:\x`, `\x`, and `\\srv\share\x` as absolute, but not `C:x`, which is
-  relative to a drive's current folder. `path.join` places all four below the
-  root, while `path.resolve` does not do so for the three absolute forms.
+  `\` as a separator, so `..\x` and `a\..\..\x` leave the root, and so does a
+  `scratchPrefix` of `..\escape-`. It reports `C:\x`, `\x`, and
+  `\\srv\share\x` as absolute. It does not report drive-relative paths as
+  absolute: `C:`, `C:x`, `C:..\x`, and `D:x`.
+- `path.win32.join` places all of these absolute and drive-relative forms below
+  the root. `path.win32.resolve` does not. From the root `C:\proj`:
+
+  | Path                          | `path.win32.resolve` gives     | Position        |
+  | ----------------------------- | ------------------------------ | --------------- |
+  | `C:\x`, `\x`, `\\srv\share\x` | That path, or `C:\x` for `\x`  | Outside         |
+  | `C:x`                         | `C:\proj\x`                    | Inside          |
+  | `C:..\x`                      | `C:\x`                         | Outside         |
+  | `C:`                          | `C:\proj`                      | The root itself |
+  | `D:x`, `D:..\x`, `D:`         | A path based on D's own folder | Outside         |
+
+  The drive that matches the root gets the `C:` results. Every other drive gets
+  the `D:` results, and a root on a network share (`\\srv\share\proj`) matches no
+  drive. For a path on another drive, `path.win32.relative` returns an absolute
+  path, not one that begins with `..`.
 - `inspectPath` and `ensureParents` split only on `/`. On Windows, a path with
   backslashes would be checked as a single component, so a symlink in the middle
   of it would not be examined.
@@ -201,7 +241,9 @@ listed target second.
 - Windows support is neither stated nor ruled out in `README.md`,
   `INSTALLER.md`, or the handwritten docs. The code and tests contain some
   Windows handling, such as `codexHookRoot` and skipped permission tests.
-  Windows behavior above comes from `path.win32`, not from a Windows run.
+  Windows behavior above comes from `path.win32`, not from a Windows run. How
+  Windows treats a joined name that contains a colon, such as `C:\proj\D:x`, was
+  not tested.
 - The package has no `exports` map, so outside code could import
   `lib/install-files.js`. No documentation presents it as a public API.
 
