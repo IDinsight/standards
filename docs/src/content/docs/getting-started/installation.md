@@ -352,11 +352,13 @@ deleting anything manually. The global CLI is unaffected. You can omit
 `--project` when you run the command inside the project; there is no `--client`
 or `--force` option for uninstall.
 
-If the project has a `standards-memory/` folder, it stays, and the preview and
-the final output show where it is. Without STANDARDS, agents read the folder
-only if your own instructions tell them to. The command prints text that you can
-add to `AGENTS.md` for Codex and `CLAUDE.md` for Claude Code. It does not add
-the text itself.
+If the project has a `standards-memory/` folder, it stays. Without STANDARDS,
+agents read the folder only if your own instructions tell them to. The command
+prints the folder's location and text that you can add to `AGENTS.md` for Codex
+and `CLAUDE.md` for Claude Code. It does not add the text itself. Both appear in
+the `--dry-run` output and after a successful removal. The preview that an
+interactive run shows before you confirm does not include them, so use
+`--dry-run` if you want to read them first.
 
 The uninstaller stops before removal if it cannot establish ownership or safely
 read an affected file. Missing workflow records do not prevent removal when

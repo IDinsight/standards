@@ -217,22 +217,47 @@ memory does not have the answer. See
 Commit `standards-memory/` with the project so that everyone who works on it has
 the same memory.
 
-You can add the folder to `.gitignore` to keep it private. The memory then stays
-on one machine, and Git keeps no copy that could restore it. People and agents
-who work in another copy of the project do not see it.
+To keep the entries on your machine instead, add `standards-memory/` to
+`.gitignore` before any of its files are added to Git. Git then keeps no copy
+that could restore them. People and agents who work in another copy of the
+project do not see them.
+
+Ignoring the folder has limits:
+
+- **Files that Git already tracks.** Later changes to these files still go into
+  your commits. Only new files are ignored. `git ls-files standards-memory`
+  lists the tracked files. To stop tracking them and keep your copies, run
+  `git rm -r --cached standards-memory` and commit the result. When other people
+  pull that commit, Git deletes the files from their copies of the project.
+- **Earlier commits.** They keep the entries that they already contain.
+- **Other project files.** Agents can repeat a rule outside the folder. For
+  example, Auditor lists the items that matter for a cycle in
+  `.standards/CONTEXT.md`, with the paths of their entries, and that file is
+  normally committed. Read such files before you share them.
 
 ## What happens when you cancel, reset, or uninstall
 
-Cancellation, reset, and uninstall leave `standards-memory/` in place.
-Reinstalling and upgrading do not change it either. To remove project memory,
-delete the folder yourself.
+`standards-memory/` stays in the project after a cancellation, reset, or
+uninstall. No `standards` command creates, changes, or deletes anything in it,
+and that includes reinstalling and upgrading. To remove project memory, delete
+the folder yourself.
 
 When an agent leads a cancellation, reset, or uninstall, it offers once to save
 what matters from the cycle. You can decline or ignore the offer, and nothing
 waits for your answer. Accepting it does not approve a reset or an uninstall. If
-the cancelled cycle keeps its records, you can also accept the offer later. If
-the cycle already has an entry, the entry stays, and the agent adds how the
-cycle ended.
+the canceled cycle keeps its records, you can also accept the offer later.
+
+If the cycle already has an entry, the agent finishes it once the cancellation,
+reset, or uninstall succeeds. It corrects a draft that does not describe what
+happened, adds the `Ended` line, and removes the draft comments. The draft
+becomes part of the entry unless you ask the agent to skip it. Skipping removes
+only the draft. Facts that you asked to add separately stay, and the file is
+deleted only when nothing else is left in it. See
+[Project memory when you cancel](../cancelling-and-new-cycles/#project-memory)
+for when to say so.
+
+If you run `standards reset` or `standards uninstall` yourself, no agent
+finishes the entry. Its draft and comments stay as they are.
 
 Reset and uninstall delete the cycle records. When there are records to delete,
 the preview reminds you that anything not saved in project memory is lost with
@@ -241,8 +266,9 @@ them.
 After an uninstall, agents no longer have the instructions that tell them to
 check project memory. If the folder exists, the command prints text that you can
 add to `AGENTS.md` and `CLAUDE.md` so that agents keep checking it. Uninstall
-does not add the text for you. You can still add notes by hand with the format
-in `standards-memory/README.md`.
+does not add the text for you. To read the text before you remove anything, run
+the command with `--dry-run`. You can still add notes by hand with the format in
+`standards-memory/README.md`.
 
 For the full rules, see
 [Project Memory in the protocol](../../reference/protocol/#project-memory).

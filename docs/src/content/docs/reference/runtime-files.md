@@ -61,9 +61,21 @@ cycle's entry, and otherwise it creates a new note. Two options change that:
 - `--note` always creates a new note. Agents use it for
   [memory from existing files](../../guides/project-memory/#save-decisions-from-existing-files).
 
-It writes nothing when the workflow files are invalid or have a merge conflict,
-or when `standards-memory/` exists without the `README.md` that marks it as
-project memory. The agent then tells you what was not saved.
+Before it writes, `memory.mjs` checks `STATE.md` and `MODE.md`, because they
+show whether a cycle is active. It writes nothing in these cases, and the agent
+tells you what was not saved:
+
+- One of the two files is missing, is invalid, or has an unresolved merge
+  conflict, or the two contradict each other.
+- `standards-memory/` exists without the `README.md` that marks it as project
+  memory.
+- The cycle's entry exists, but it is not clear that it belongs to that cycle.
+- A file or folder that it needs in `standards-memory/` is a link.
+
+The tool does not check the other files in `.standards/`. For example, it still
+creates a note when `CONTEXT.md` has a merge conflict. `check` reports that
+conflict, and a workflow role that finds one stops and asks you to resolve it.
+If you run `memory.mjs` yourself, run `check` first.
 
 ### File size limit
 
@@ -180,7 +192,8 @@ who checks out a branch continues its workflow where it was left.
   branch before merging. The main branch then keeps a fresh installation instead
   of one branch's workflow state, Auditor context, and cycle records. The reset
   also chooses the project mode from the project's contents, so `MODE.md` stays
-  accurate. Entries in `standards-memory/` stay and merge with the branch.
+  accurate. Files in `standards-memory/` stay, and the entries that you
+  committed merge with the branch.
 - If STANDARDS was installed only on the feature branch, you can
   [uninstall it](../../getting-started/installation/#uninstall-from-a-project)
   before merging into a main branch without STANDARDS. Save any records you need

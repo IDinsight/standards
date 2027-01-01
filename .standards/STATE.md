@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `DOCUMENTING` `CycleMode`: `STANDARD`
+`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -86,18 +86,12 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FAILURE` `From`: `REVIEWING_FINAL` `FailureType`: `DOCUMENTATION`
-`Reason`: `Correct Git, cancellation, uninstall and memory tool guidance.`
+`Kind`: `RESUME` `From`: `DOCUMENTING` `FailureType`: `NONE`
+`Reason`: `Documentation findings corrected; recheck the FINAL_DELIVERABLE review.`
 
 ## Recovery
 
-`Active`: `true`
-
-### Frame 1
-
-`From`: `REVIEWING_FINAL` `Owner`: `DOCUMENTING` `FailureType`: `DOCUMENTATION`
-`Reason`: `Correct Git, cancellation, uninstall and memory tool guidance.`
-`ResumeAt`: `REVIEWING_FINAL` `RerunThrough`: `NONE`
+`Active`: `false`
 
 ## Outstanding Obligations
 

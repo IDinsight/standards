@@ -192,10 +192,19 @@ In a new project where the cycle hasn't created any implementation yet,
 cancelling runs a reset instead, after you approve it.
 
 None of these undo changes to your code, tests, or documentation. Reverting
-those is up to you. None of them change or delete
-[project memory](../guides/project-memory/) in `standards-memory/` either.
-Anything in the cycle records that is not saved there is lost when a reset or
-uninstall deletes the records.
+those is up to you.
+
+No `standards` command changes or deletes
+[project memory](../guides/project-memory/) in `standards-memory/`. Anything in
+the cycle records that is not saved there is lost when a reset or uninstall
+deletes the records.
+
+When an agent cancels, resets, or uninstalls for you, it also finishes the
+current cycle's memory entry, if there is one. It corrects the draft to describe
+what happened, adds how the cycle ended, and keeps the draft as part of the
+entry, even if you say nothing about it. If you ask the agent to skip the draft,
+it removes the draft and keeps the facts that you asked to add separately. See
+[What happens when you cancel, reset, or uninstall](../guides/project-memory/#what-happens-when-you-cancel-reset-or-uninstall).
 
 The commands are:
 
@@ -281,10 +290,16 @@ name those files and ask an agent to
 
 ### Can I keep project memory private?
 
-Yes. Add `standards-memory/` to `.gitignore`. The memory then stays on one
-machine without a copy in Git, and people and agents who work in another copy of
-the project do not see it. See
-[Commit the folder or keep it private](../guides/project-memory/#commit-the-folder-or-keep-it-private).
+Yes. Add `standards-memory/` to `.gitignore` before any of its files are added
+to Git. The entries then stay on one machine without a copy in Git, and people
+and agents who work in another copy of the project do not see them.
+
+If Git already tracks some of the files, later changes to them still go into
+your commits, and earlier commits keep what they contain. Auditor also lists
+relevant rules from the entries in `.standards/CONTEXT.md`, which is normally
+committed. See
+[Commit the folder or keep it private](../guides/project-memory/#commit-the-folder-or-keep-it-private)
+for what to check.
 
 ### Can my team use it together, or run more than one cycle at a time?
 
@@ -305,8 +320,9 @@ If `main` has STANDARDS installed, finish or cancel the feature branch's cycle,
 run `standards reset` in that branch, commit the resulting changes, and then
 merge. The main branch keeps a clean installation with no cycle in progress, and
 every new branch starts fresh. The command deletes the branch's workflow state,
-project context, and cycle records. Project memory in `standards-memory/` stays
-and merges like your other files.
+project context, and cycle records. Project memory in `standards-memory/` stays.
+Entries that you committed merge like your other files, and entries that Git
+ignores are not part of the merge.
 
 If you merge two branches that both changed `.standards/` without resetting, git
 will usually report a conflict in `.standards/STATE.md`. Resolve it by keeping

@@ -59,10 +59,22 @@ for your answer. After a retained cancellation you can still accept the offer
 later. For a bootstrap reset, the offer comes with the preview, and accepting it
 does not approve the reset.
 
-If the cycle already has an entry, the entry stays. The agent corrects its draft
-to describe what happened and records that the cycle was canceled. Tell the
-agent to skip the draft if you don't want to keep it. Neither kind of
-cancellation deletes `standards-memory/`.
+If the cycle already has an entry, the agent finishes it after the cancellation.
+It corrects the draft to describe what happened, records that the cycle was
+canceled, and removes the draft comments. The draft is then part of the entry,
+even if you did not answer the offer.
+
+If you don't want to keep the draft, say so when you ask to cancel, because a
+retained cancellation does not wait for another message:
+
+```text
+Cancel this cycle and skip its project memory draft.
+```
+
+For a bootstrap reset, you can also say it when the agent shows you the preview.
+The agent then removes the draft and keeps the facts that you asked to add
+separately. It deletes the file only when nothing else is left in it. Neither
+kind of cancellation deletes `standards-memory/`.
 
 ### Project changes
 
@@ -123,8 +135,8 @@ If your main branch has STANDARDS installed, run
 [`standards reset`](../../getting-started/installation/#reset-the-workflow) on
 the feature branch before merging. The main branch then keeps a fresh
 installation, and branches created from it start with no cycle. Project memory
-in `standards-memory/` stays on the branch and merges with it. If your main
-branch has no installation, you can instead
+in `standards-memory/` stays, and the entries that you committed merge with the
+branch. If your main branch has no installation, you can instead
 [uninstall STANDARDS](../../getting-started/installation/#uninstall-from-a-project)
 on the feature branch before merging. To start over on a branch that carries a
 cycle, including one created from a branch with an active cycle, cancel the

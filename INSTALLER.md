@@ -185,10 +185,11 @@ revert project work. The globally installed CLI is unaffected.
   interrupted process may leave a partial operation; retain a mapping from
   backups to original paths and block install, reset, and uninstall until it is
   resolved. Do not claim atomicity across process interruption.
-- When a `standards-memory/` directory exists, print its location in the preview
-  and after removal, with text that the user can add to `AGENTS.md` for Codex
-  and `CLAUDE.md` for Claude Code so that agents still read the entries. Do not
-  add that text to either file.
+- When a `standards-memory/` directory exists, print its location, with text
+  that the user can add to `AGENTS.md` for Codex and `CLAUDE.md` for Claude Code
+  so that agents still read the entries. Print both in the `--dry-run` output
+  and after a successful removal. The interactive preview before confirmation
+  does not include them. Do not add that text to either file.
 - Delete the cycle records under `.standards/docs/` with the runtime. Preserve
   implementation, tests, documentation, and reused project scope or design
   documents outside the removed runtime and verified skill directories. A later

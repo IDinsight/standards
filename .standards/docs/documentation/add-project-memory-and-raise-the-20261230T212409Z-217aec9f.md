@@ -13,9 +13,11 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 The comparison range is `f9ca74e2..9e05652c` on `tz6/feature-adds`. `f9ca74e2`
 is the merge base with `main`, and `9e05652c` is the implementation that passed
-review. No source, skill, protocol, template or test file has an uncommitted
-change. The only uncommitted files are this record, the documentation listed
-below and, at handoff, `.standards/STATE.md`.
+review. The first documentation pass is committed in `9067f69b`, and the
+final-deliverable review that blocked it in `aeff8697`. No source, skill,
+protocol, template or test file differs from `9e05652c`. The uncommitted files
+are this record, the six files named in **Corrections after the final review**
+and, at handoff, `.standards/STATE.md`.
 
 | Input                                                                         | SHA-256 prefix |
 | ----------------------------------------------------------------------------- | -------------- |
@@ -24,6 +26,7 @@ below and, at handoff, `.standards/STATE.md`.
 | Development plan, `.standards/docs/development/<cycle ID>.md`                 | `a07441f507ba` |
 | Verification report, `.standards/docs/verification/<cycle ID>.md`             | `38526660224e` |
 | Implementation review, `.standards/docs/reviews/<cycle ID>/implementation.md` | `3c32afe804a4` |
+| Final review, `.standards/docs/reviews/<cycle ID>/final-deliverable.md`       | `1dde310a7cac` |
 | Project context, `.standards/CONTEXT.md`                                      | `0035c39fcad8` |
 | User style, `.standards/user-styles/documenter/tony.md`                       | `e93537bf4a93` |
 
@@ -96,6 +99,41 @@ criteria in the design's **Technical Acceptance Criteria** section describe
 code, skill text and tests. They add no documentation need beyond the conditions
 above.
 
+### Corrections after the final review
+
+Reviewer closes these findings. The corrected files are `INSTALLER.md`,
+`faq.md`, `getting-started/installation.md`,
+`guides/cancelling-and-new-cycles.md`, `guides/project-memory.md` and
+`reference/runtime-files.md`.
+
+- [Git and ignored folders](../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/final-deliverable.md#F-001)
+  (`AC-031`, `AC-032`): the guide and the FAQ say to ignore the folder before its
+  files are added to Git. They name the limits, which are tracked files, earlier
+  commits, and rules that Auditor lists in `.standards/CONTEXT.md`. The guide
+  says how to find and untrack files, and that a pull then deletes them from
+  other copies. The merge text in the FAQ, the runtime reference and the
+  cancellation guide covers committed entries only.
+- [Drafts after a cancellation](../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/final-deliverable.md#F-002)
+  (`AC-031`, `AC-032`): the FAQ separates what the commands guarantee from how an
+  agent finishes the current entry. The guides say that the draft is kept without
+  an answer, what a skip removes, and that separate additions stay. The
+  cancellation guide says to ask for the skip in the cancellation request. The
+  memory guide adds that a command the user runs leaves the draft as it is.
+- [Uninstall preview](../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/final-deliverable.md#F-003)
+  (`AC-032`): `INSTALLER.md` and the installation page say that the location and
+  the text appear with `--dry-run` and after a successful removal, and not in the
+  interactive preview. The memory guide also names `--dry-run`.
+- [Memory tool checks](../reviews/add-project-memory-and-raise-the-20261230T212409Z-217aec9f/final-deliverable.md#F-004)
+  (`AC-032`): the runtime reference lists what `memory.mjs` checks, says that it
+  does not check other files in `.standards/`, and points to `check` and to the
+  role's duty to stop.
+
+**Assessed without a change:** `runtime/project-memory.md`, section **If Git
+ignores this folder**, and the same text in the installed guide. It describes a
+folder that Git ignores, follows the design's settled wording, and belongs to
+Developer. It does not mention files that Git already tracks. The site guide
+does. This does not block the documentation gate.
+
 ### Pages assessed without a change
 
 These pages do not contradict the new behavior: `guides/new-project.md`,
@@ -115,25 +153,25 @@ Paths without a prefix are in `docs/src/content/docs/`.
 
 | File                                              | SHA-256 prefix |
 | ------------------------------------------------- | -------------- |
-| `INSTALLER.md`                                    | `064c745f592d` |
+| `INSTALLER.md`                                    | `461eda80517e` |
 | `README.md`                                       | `7f1907960480` |
 | `docs/astro.config.mjs`                           | `3e54bce6c016` |
 | `concepts/human-decisions.md`                     | `f585a541ba08` |
 | `concepts/ownership.md`                           | `8b215f322cd7` |
 | `contributing/repository-structure.md`            | `6eb520c89a76` |
-| `faq.md`                                          | `de9d386d3c80` |
+| `faq.md`                                          | `3b65a6987e98` |
 | `getting-started/first-workflow.md`               | `bcad810860d7` |
-| `getting-started/installation.md`                 | `43e9833b5b77` |
+| `getting-started/installation.md`                 | `a437a135612d` |
 | `getting-started/introduction.md`                 | `1f5d4e2ecbc8` |
-| `guides/cancelling-and-new-cycles.md`             | `4514c2c70968` |
+| `guides/cancelling-and-new-cycles.md`             | `ec2fe99c2440` |
 | `guides/existing-project.md`                      | `35a2946e6b78` |
 | `guides/finishing-after-implementation-review.md` | `74796578f7ca` |
 | `guides/overview.md`                              | `6022dc17e030` |
-| `guides/project-memory.md`                        | `464cc58316e8` |
+| `guides/project-memory.md`                        | `f411f65df4fd` |
 | `index.md`                                        | `48f3c8623998` |
 | `reference/artifact-templates.md`                 | `13483b152a60` |
 | `reference/glossary.md`                           | `b318f01ef2a2` |
-| `reference/runtime-files.md`                      | `9bd4cdaa80e5` |
+| `reference/runtime-files.md`                      | `88816fa757bb` |
 | `roles/auditor.md`                                | `6098544a1822` |
 | `roles/developer.md`                              | `5edd1e186e2c` |
 | `roles/navigator.md`                              | `916ae5d946ba` |
@@ -156,7 +194,44 @@ the saved content above, unless a line says otherwise.
 | `EVAL_ENV_FILE=/dev/null pnpm test`                                                   | Exit 1: 426 of 427 passed. `test/packed-install.test.js` failed because the sandbox blocked the npm registry |
 | `EVAL_ENV_FILE=/dev/null node test/packed-install.test.js`, with the registry allowed | Exit 0                                                                                                       |
 
-Trials in temporary projects installed from this source, outside the repository:
+The table above is from the first pass, and so are the trials and the browser
+inspection at the end of this section. They still apply to the 19 files whose
+hashes did not change. These checks ran on 2027-01-01 after the corrections, on
+the saved content above:
+
+| Check                                                                      | Result                                              |
+| -------------------------------------------------------------------------- | --------------------------------------------------- |
+| `just docs-build`                                                          | Exit 0, 55 pages, local links and fragments checked |
+| `git ls-files -z -- '*.md' \| xargs -0 node_modules/.bin/prettier --check` | Exit 0                                              |
+| `node_modules/.bin/markdownlint-cli2`                                      | Exit 0                                              |
+| `node_modules/.bin/eslint .`                                               | Exit 0                                              |
+| `node --test` with `EVAL_ENV_FILE=/dev/null`, all but the two files below  | Exit 0, 423 passed                                  |
+| `node --test test/docs-versions.test.js`                                   | Exit 0, 3 passed                                    |
+| `node test/packed-install.test.js`, with the npm registry allowed          | Exit 0                                              |
+
+One script ran the corrected behavior in temporary projects:
+
+- **Git:** after a note was committed and the folder was then ignored, a later
+  line in that note went into the next commit, and a new note was ignored. After
+  `git rm -r --cached` and a commit, the local files stayed and the earlier
+  commit still held the line. A pull deleted the folder from a second clone.
+- **Memory tool:** with a conflict in `CONTEXT.md`, `check` exited 1 and
+  `memory.mjs new` exited 0 and created a note. With a conflict in `STATE.md` or
+  `MODE.md`, `memory.mjs new --note` exited 1.
+- **Uninstall:** with zero records and with one, `--dry-run` printed the location
+  and the text, and the interactive preview did not. A confirmed removal printed
+  both and kept all three notes. The loss warning appeared only with a record, in
+  both previews.
+
+The cancellation text was compared with **Cancel an active cycle** in
+`protocol/user-decisions.md`, **End-of-Cycle Draft** in `PROTOCOL.md` and
+**Running the CLI** in `protocol/installation.md`. No live cancellation was run.
+The corrected sections were read in the built HTML, not in a browser. A search
+of the handwritten pages, `README.md` and `INSTALLER.md` for statements about
+Git, privacy, merging and previews found no remaining contradiction.
+
+Trials from the first pass, in temporary projects installed from this source,
+outside the repository:
 
 - **Memory tool:** `memory.mjs new` with no active cycle created two notes with
   the same title, the second with `-2`. `--note` created a third. The first run
@@ -195,8 +270,12 @@ version menu or the pages of a released version.
 
 ## Resume and Conclusion
 
-- **Next action:** final Reviewer assesses the deliverable in a separate chat.
-  If any input above changes, compare it with the recorded identities first.
+- **Next action:** final Reviewer rechecks its four findings and the full gate in
+  a separate chat. If any input above changes, compare it with the recorded
+  identities first.
+- **Recovery:** the corrections change documentation only, so they invalidate no
+  completed work other than the interrupted final review. No synchronization
+  record exists yet. The frame returns directly to `REVIEWING_FINAL`.
 - **Blocking question:** `NONE`.
 - **Conclusion:** the `ACTIVE_CHANGE` target and the full Documenter gate are
   complete. `AC-031`, `AC-032`, `AC-038` and `AC-043` have checked documentation
