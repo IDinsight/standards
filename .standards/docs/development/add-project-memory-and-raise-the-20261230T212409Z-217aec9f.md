@@ -7,7 +7,7 @@ Cycle: add-project-memory-and-raise-the-20261230T212409Z-217aec9f
 
 `Cycle`: `add-project-memory-and-raise-the-20261230T212409Z-217aec9f` `Mode`:
 `STEPWISE` `User Style`: `tony` `User Style Locked`: `true` `Status`:
-`IN_PROGRESS` `Verification Cadence`: `AFTER_IMPLEMENTATION`
+`COMPLETE` `Verification Cadence`: `AFTER_IMPLEMENTATION`
 `Current Increment`: `NONE`
 
 ## Implementation Contract
@@ -887,7 +887,7 @@ Result, on the working tree after `b8c7fc9b`:
 
 ### DEV-009 — Both parts work in the packed package
 
-`Status`: `IN_PROGRESS` `Depends On`:
+`Status`: `DONE` `Depends On`:
 `DEV-001, DEV-002, DEV-003, DEV-004, DEV-005, DEV-006, DEV-007, DEV-008,
 DEV-010, DEV-011` `Acceptance`: `AC-039, AC-040`
 
@@ -1238,6 +1238,48 @@ Result, at `4006bf90`, with no source change in this step, on macOS with Node
   88.
 - One shipped file changed since Tester stopped at `1c268910`, with SHA-256
   prefix `e6fe9f8c24be` (`runtime/memory.mjs`). The other five files in the list
+  under **Repeat After the Review Corrections** still have the same prefixes, and
+  so does `runtime/lib/invocation.mjs`. Part 2 did not change.
+
+**Repeat After the Fifth DEV-001 Correction**
+
+Reopened because the fifth correction of DEV-001 changes `runtime/memory.mjs`.
+Repeat the self-check. The results above describe the source before that change.
+
+Result, at `360218ec`, with no source change in this step, on macOS with Node
+23.10.0:
+
+- All 427 tests passed, in parallel parts: 190 in `test/runtime.test.js`, 236 in
+  the other files, and the package test. None were skipped or canceled.
+- The package test failed three times before that, while it installed the
+  dependencies. The sandbox blocks the npm registry and writes to the local pnpm
+  store. It passed when pnpm ran offline with a temporary copy of that store.
+  Nothing was downloaded.
+- ESLint, Prettier on the tracked Markdown, markdownlint and zizmor reported no
+  issues. `zizmor` ran directly from the hook cache, offline, with the arguments
+  from the hook configuration. The documentation site built, and its link check
+  passed on 54 pages.
+- The 140 packed files other than `package.json` match the source. In a throwaway
+  installation made from them, the runtime, protocol and chapters match too.
+- Throwaway scripts tried the corrections with the packed files:
+  - The 36 entries of the fifth correction gave the same results, with LF and
+    CRLF, for reuse and for a simulated creation race: 24 refused and 12 found.
+    No entry changed.
+  - After a real `git merge` that left `STATE.md` unmerged, all three routes were
+    refused, also with a valid `STATE.md` in the working copy, and nothing was
+    written. After `git add`, the tool created the note.
+  - A file named `standards-memory` gave `BROWNFIELD`, and a folder gave
+    `GREENFIELD`.
+- `--note` created two notes, and `--note` with `--cycle` and a damaged
+  `STATE.md` were refused. Both clients have `CATCH_UP`, and an uninstall left
+  the memory files unchanged.
+- The boundary holds. Since `ede3490f`, only this cycle's context, state and
+  records changed under `.standards/`, and nothing under `.claude/`, `.agents/`
+  or `.codex/`. Only the saved request in `STATE.md` names the local design
+  file. This repository has no `standards-memory/`, and no commit closes issue
+  88.
+- One shipped file changed since Tester stopped at `fc4cb6d6`, with SHA-256
+  prefix `1a065c605bb2` (`runtime/memory.mjs`). The other five files in the list
   under **Repeat After the Review Corrections** still have the same prefixes, and
   so does `runtime/lib/invocation.mjs`. Part 2 did not change.
 
@@ -1660,8 +1702,9 @@ from the repository root on macOS with Node 23.10.0:
 - Recovery frame 2 (`A deeply indented fence can hide a second cycle ID in a code
   block.`) reopened DEV-001 and DEV-009, in that order. The approved outcomes and
   dependencies are unchanged, so the plan needs no new approval. The other steps
-  stay `DONE`. DEV-001 is done again. Frame 1 stays open until Tester has finished
-  its rerun.
+  stay `DONE`. Both steps are done again, and the work returns to Tester, which
+  resumes its full assessment. Frame 1 stays open until Tester has finished its
+  rerun.
 - For Tester, about this return: the note below on the fourth correction of
   DEV-001 no longer describes the tool. See **Fifth Correction** and its limits.
   The repository has no test for the reported entry, for wrapped text, or for a
