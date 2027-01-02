@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/IDinsight/standards/compare/v0.17.0...v0.18.0) (2027-01-02)
+
+
+### Features
+
+* **installer:** enforce project-root containment across filesystem operations ([#122](https://github.com/IDinsight/standards/issues/122)) ([6736790](https://github.com/IDinsight/standards/commit/6736790e28f5bb896dec8898021bcf93a95eb7cd))
+
 ## [0.17.0](https://github.com/IDinsight/standards/compare/v0.16.0...v0.17.0) (2027-01-01)
 
 
