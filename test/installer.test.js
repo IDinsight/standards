@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { installProject } from '../lib/install.js';
-import { applyOperations } from '../lib/install-files.js';
+import { applyOperations, checkProjectPath, readProjectFile } from '../lib/install-files.js';
 import { checkUpgrade, inspectInstallTarget } from '../lib/installer.js';
 import { runCli } from '../lib/cli.js';
 
@@ -240,6 +240,54 @@ test('replacement preserves the group that has read access', { skip: process.pla
   const updated = await stat(settings);
   assert.equal(updated.gid, otherGroup);
   assert.equal(updated.mode & 0o777, 0o640);
+}));
+
+for (const [root, input, reason] of [
+  ['C:\\proj', 'folder\\..\\keep.txt', /"\.\." segment/],
+  ['\\\\server\\share\\proj', '\\\\server\\share\\proj\\inside.txt', /absolute/],
+  ['C:\\proj', 'C:inside.txt', /drive/],
+]) {
+  test('Windows installer paths reject ' + input, () => {
+    assert.throws(() => checkProjectPath(root, input, { pathRules: path.win32 }), (error) => {
+      assert.equal(error.constructor, Error);
+      assert.ok(error.message.includes('installer path "' + input + '"'), error.message);
+      assert.match(error.message, reason);
+      assert.match(error.message, /relative path below the project root/);
+      return true;
+    });
+  });
+}
+
+test('mixed Windows separators expose every parent for link checks', () => {
+  const checked = checkProjectPath('C:\\proj\\', '..dots/parent\\nested\\file.txt', { pathRules: path.win32 });
+  assert.deepEqual(checked, {
+    base: 'C:\\proj',
+    destination: 'C:\\proj\\..dots\\parent\\nested\\file.txt',
+    components: ['..dots', 'parent', 'nested', 'file.txt'],
+  });
+});
+
+test('POSIX paths at the filesystem root preserve literal backslashes and colons', () => {
+  const checked = checkProjectPath('/', './..dots//back\\slash/C:x', { pathRules: path.posix });
+  assert.deepEqual(checked, {
+    base: '/',
+    destination: '/..dots/back\\slash/C:x',
+    components: ['..dots', 'back\\slash', 'C:x'],
+  });
+});
+
+test('a nested parent traversal cannot read a file outside the project', () => fixture(async (parent) => {
+  const root = path.join(parent, 'proj');
+  await mkdir(path.join(root, 'nested'), { recursive: true });
+  await write(parent, 'outside.txt', 'Private outside contents');
+  const input = 'nested/../../outside.txt';
+  await assert.rejects(readProjectFile(root, input), (error) => {
+    assert.ok(error.message.includes('installer path "' + input + '"'), error.message);
+    assert.match(error.message, /"\.\." segment.*relative path/);
+    assert.doesNotMatch(error.message, /Private outside contents/);
+    return true;
+  });
+  assert.equal(await read(parent, 'outside.txt'), 'Private outside contents');
 }));
 
 test('transaction restores earlier files if a later operation fails', () => fixture(async (root) => {

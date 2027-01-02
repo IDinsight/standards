@@ -36,6 +36,35 @@ maintainer chooses the release version. Adding, removing, or renaming a role is
 a major change, and so is any change to the runtime files or record formats that
 an existing installation's files would no longer pass.
 
+## Project Containment
+
+Install, upgrade, reset, and uninstall must read, create, replace, and remove
+project files only inside the project directory. These rules apply to every
+project path that a command uses:
+
+- Accept only a relative path to something below the project root. Refuse an
+  empty path, an absolute path, a path that names the root itself, such as `.`,
+  and a path that contains a `..` segment or a NUL character. Refuse an absolute
+  path or a `..` segment even when the path would end inside the project.
+- Apply the path rules of the platform. Under Windows rules, `\` also separates
+  segments, and a path that starts with a drive or a network share is refused.
+- Do not follow a symlink below the project root. Refuse to change a path that
+  is a symlink or goes through one. The project root itself may be a symlink.
+- Check a path before reading, listing, or inspecting anything there. Use the
+  functions in `lib/install-files.js`, which call `checkProjectPath`. Other
+  modules must not join a path to the project root and pass it to `node:fs`.
+- Before the first change, check every path that the command will change. If one
+  is invalid, refuse the whole command and leave the project as it was.
+- Keep staged files and backups in a transaction folder directly in the project
+  root. Its prefix must be a single name, such as `.standards-install-`. Check
+  the prefix before creating the folder.
+- In the error, show the refused path, the reason, and the kind of path that is
+  expected.
+
+Framework assets may come from outside the project. They belong to the
+`standards` package, and commands only read them. The project path that an asset
+is copied to must still follow the rules above.
+
 ## Installer File Preservation
 
 Installation must be idempotent and preserve project-owned instructions. Before

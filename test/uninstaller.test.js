@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, readlink, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import fs, { mkdir, mkdtemp, readFile, readdir, readlink, realpath, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -311,6 +312,80 @@ test('both commands refuse interrupted install and uninstall transactions', () =
   }
 }));
 
+// Creating and removing a temporary folder changes its parent's modification
+// time even if the final contents match. Use an old time to avoid clock races.
+async function assertNoDirectoryChanges(directories, run) {
+  const old = new Date('2000-01-01T00:00:00Z');
+  for (const directory of directories) await utimes(directory, old, old);
+  await run();
+  for (const directory of directories) assert.equal((await stat(directory)).mtimeMs, old.getTime(), directory);
+}
+
+test('a transaction rejects an empty file target before staging', () => fixture(async (root) => {
+  await assertNoDirectoryChanges([root], () => assert.rejects(applyOperations(root, [
+    { kind: 'file', relative: '', contents: 'New file' },
+  ]), /installer path "".*empty.*relative path below the project root/));
+}));
+
+test('a directory replacement cannot target the project root', () => fixture(async (parent) => {
+  const root = path.join(parent, 'proj');
+  const source = path.join(parent, 'assets');
+  await mkdir(root);
+  await mkdir(source);
+  await write(root, 'keep.txt', 'Original');
+  await write(source, 'asset.txt', 'New asset');
+  const before = await snapshot(root);
+  await assertNoDirectoryChanges([parent, root], () => assert.rejects(applyOperations(root, [
+    { kind: 'directory', relative: './', source },
+  ]), /installer path "\.\/".*project root itself.*relative path/));
+  assert.deepEqual(await snapshot(root), before);
+}));
+
+test('a final removal in a similarly named sibling stops the transaction before any write', () => fixture(async (parent) => {
+  const root = path.join(parent, 'proj');
+  const sibling = path.join(parent, 'proj-sibling');
+  await mkdir(root);
+  await mkdir(sibling);
+  await write(root, 'keep.txt', 'Original project file');
+  await write(sibling, 'saved.txt', 'Outside the project');
+  await write(sibling, 'other.txt', 'Also outside');
+  const projectBefore = await snapshot(root);
+  const siblingBefore = await snapshot(sibling);
+
+  await assertNoDirectoryChanges([parent, root, sibling], () => assert.rejects(applyOperations(root, [
+    { kind: 'file', relative: 'keep.txt', contents: 'Replacement' },
+    { kind: 'file', relative: 'new/nested/file.txt', contents: 'New file' },
+    { kind: 'remove', relative: '../proj-sibling/saved.txt' },
+  ]), /installer path "\.\.\/proj-sibling\/saved\.txt".*"\.\." segment.*relative path/));
+
+  assert.deepEqual(await snapshot(root), projectBefore);
+  assert.deepEqual(await snapshot(sibling), siblingBefore);
+}));
+
+test('a NUL in a removal path below a missing folder prevents earlier writes', () => fixture(async (root) => {
+  await write(root, 'keep', 'before');
+  const before = await snapshot(root);
+
+  await assertNoDirectoryChanges([root], () => assert.rejects(applyOperations(root, [
+    { kind: 'file', relative: 'keep', contents: 'after' },
+    { kind: 'remove', relative: 'missing/bad\0name' },
+  ]), /installer path "missing\/bad\\0name".*NUL.*relative path below the project root/));
+
+  assert.deepEqual(await snapshot(root), before);
+}));
+
+test('a transaction prefix cannot put the working folder below a subdirectory', () => fixture(async (root) => {
+  const nested = path.join(root, 'nested');
+  await mkdir(nested);
+  await write(root, 'keep.txt', 'Keep this file');
+  const before = await snapshot(root);
+  const relativeRoot = path.relative(process.cwd(), root) + path.sep;
+  await assertNoDirectoryChanges([root, nested], () => assert.rejects(applyOperations(relativeRoot, [
+    { kind: 'remove', relative: 'keep.txt' },
+  ], { scratchPrefix: 'nested/work-' }), /transaction folder prefix "nested\/work-".*separator.*single name/));
+  assert.deepEqual(await snapshot(root), before);
+}));
+
 test('transaction rolls back removed directories and shared-file edits when a later operation fails', () => fixture(async (root) => {
   await mkdir(path.join(root, 'owned/nested'), { recursive: true });
   await write(root, 'owned/nested/context.md', 'Saved state');
@@ -323,6 +398,50 @@ test('transaction rolls back removed directories and shared-file edits when a la
     { kind: 'file', relative: 'blocker/child', contents: 'Fail here' },
   ], { scratchPrefix: '.standards-uninstall-' }), /parent is not a normal directory/);
   assert.deepEqual(await snapshot(root), before);
+}));
+
+test('incomplete rollback reports and keeps the original file under a linked project root', (t) => fixture(async (parent) => {
+  const project = path.join(parent, 'proj');
+  const root = path.join(parent, 'alias');
+  const relativeRoot = path.relative(process.cwd(), root) + path.sep;
+  await mkdir(project);
+  await symlink(project, root, 'dir');
+  await write(project, 'keep.txt', 'Original contents');
+  await write(project, 'blocker', 'File blocking parent');
+
+  // Only the rename that restores the removed file fails. Staging, backup
+  // and the later parent conflict all use the real filesystem.
+  let backup;
+  const rename = fs.rename;
+  const fault = t.mock.method(fs, 'rename', async (from, to) => {
+    if (to === path.join(root, 'keep.txt')) {
+      backup = from;
+      throw new Error('simulated restore failure');
+    }
+    return rename(from, to);
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(applyOperations(relativeRoot, [
+      { kind: 'remove', relative: './keep.txt' },
+      { kind: 'file', relative: 'blocker/child.txt', contents: 'New file' },
+    ]), (error) => {
+      assert.match(error.cause.message, /parent is not a normal directory/);
+      assert.match(error.message, /rollback incomplete.*simulated restore failure/);
+      assert.ok(error.message.includes(path.dirname(backup)), error.message);
+      return true;
+    });
+  } finally {
+    fault.mock.restore();
+    syncBuiltinESMExports();
+  }
+
+  const scratch = path.dirname(backup);
+  assert.equal(path.dirname(scratch), root);
+  assert.match(path.basename(scratch), /^\.standards-install-/);
+  assert.equal(await readFile(backup, 'utf8'), 'Original contents');
+  const [removed] = JSON.parse(await read(scratch, 'operations.json'));
+  assert.deepEqual(removed, { kind: 'remove', relative: './keep.txt', backup: path.basename(backup) });
 }));
 
 test('CLI previews, uninstalls, and reports a repeated uninstall from the current directory', () => fixture(async (root) => {
