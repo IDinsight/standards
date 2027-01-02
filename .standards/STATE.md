@@ -1,6 +1,6 @@
 # S.T.A.N.D.A.R.D.S. Workflow State
 
-`WorkflowState`: `REVIEWING_FINAL` `CycleMode`: `STANDARD`
+`WorkflowState`: `SIGNED_OFF` `CycleMode`: `UNSET`
 `PendingCycleMode`: `UNSET` `PendingCycleRequest`: `UNSET`
 `PendingCycleBlockedOn`: `NONE`
 
@@ -50,7 +50,7 @@ this cycle's workflow state and records.`
 `Development`:
 `.standards/docs/development/enforce-project-root-containment-across-20270101T211648Z-787defbd.md`
 `PromotionReason`: `NONE` `AuditTarget`: `NONE` `BlockedOn`: `NONE`
-`PendingVerificationCadence`: `NONE` `UserStyle`: `tony.md`
+`PendingVerificationCadence`: `NONE` `UserStyle`: `NONE`
 
 `BaselineReconciliation`: `NONE`
 
@@ -62,9 +62,9 @@ Preserve existing entries; see PROTOCOL.md, Baseline Reconciliation Format.
 
 ## Handoff
 
-`Kind`: `FORWARD` `From`: `DOCUMENTING` `FailureType`: `NONE`
+`Kind`: `SIGNOFF` `From`: `AWAITING_USER_SIGNOFF` `FailureType`: `NONE`
 `Reason`:
-`Documentation passed. INSTALLER.md states project containment. Review kind FINAL_DELIVERABLE.`
+`The user signed off on installer project-root containment for issue 119.`
 
 ## Recovery
 
